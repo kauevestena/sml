@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kauevestena.github.io/str/schemas/regras.schema.json",
+  "title": "Regras de nivelamento do STR",
+  "description": "Parâmetros normativos (com fonte) e de jogo. Ver specs/002-nivelamento-geometrico/data-model.md.",
+  "type": "object",
+  "required": [
+    "versaoEsquema",
+    "visadaMaxM",
+    "visadaIdealM",
+    "difVisadasMaxM",
+    "alturaMinVisadaM",
+    "tolFioMedioM",
+    "constanteEstadimetrica",
+    "lancesPares",
+    "tolFechamentoNmm",
+    "raioTerraM",
+    "coefRefracao",
+    "comprimentoMiraM",
+    "alturaInstrumentoM",
+    "lanceMinM",
+    "passoAmostragemM",
+    "erro",
+    "estrelas"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "versaoEsquema": { "const": 1 },
+    "visadaMaxM": { "$ref": "#/$defs/paramNumero" },
+    "visadaIdealM": { "$ref": "#/$defs/paramNumero" },
+    "difVisadasMaxM": { "$ref": "#/$defs/paramNumero" },
+    "alturaMinVisadaM": { "$ref": "#/$defs/paramNumero" },
+    "tolFioMedioM": { "$ref": "#/$defs/paramNumero" },
+    "constanteEstadimetrica": { "$ref": "#/$defs/paramNumero" },
+    "lancesPares": { "$ref": "#/$defs/paramBooleano" },
+    "tolFechamentoNmm": { "$ref": "#/$defs/paramNumero" },
+    "raioTerraM": { "$ref": "#/$defs/paramNumero" },
+    "coefRefracao": { "$ref": "#/$defs/paramNumero" },
+    "comprimentoMiraM": { "$ref": "#/$defs/paramNumero" },
+    "alturaInstrumentoM": { "$ref": "#/$defs/paramNumero" },
+    "lanceMinM": { "$ref": "#/$defs/paramNumero" },
+    "passoAmostragemM": { "$ref": "#/$defs/paramNumero" },
+    "erro": {
+      "type": "object",
+      "required": [
+        "sigmaEstimativaMm",
+        "sigmaPorMetroMm",
+        "colimacaoMaxSeg",
+        "indiceMaxMm",
+        "inclinacaoMaxGraus",
+        "velParadoPxQ",
+        "perturbacaoPmMm"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sigmaEstimativaMm": { "$ref": "#/$defs/paramNumero" },
+        "sigmaPorMetroMm": { "$ref": "#/$defs/paramNumero" },
+        "colimacaoMaxSeg": { "$ref": "#/$defs/paramNumero" },
+        "indiceMaxMm": { "$ref": "#/$defs/paramNumero" },
+        "inclinacaoMaxGraus": { "$ref": "#/$defs/paramNumero" },
+        "velParadoPxQ": { "$ref": "#/$defs/paramNumero" },
+        "perturbacaoPmMm": { "$ref": "#/$defs/paramIntervalo" }
+      }
+    },
+    "estrelas": {
+      "type": "object",
+      "required": ["valor", "fonte", "tipo"],
+      "additionalProperties": false,
+      "properties": {
+        "valor": {
+          "type": "array",
+          "items": { "type": "number", "exclusiveMinimum": 0 },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "fonte": { "type": "string" },
+        "tipo": { "const": "jogo" }
+      }
+    }
+  },
+  "$defs": {
+    "paramNumero": {
+      "type": "object",
+      "required": ["valor", "fonte", "tipo"],
+      "additionalProperties": false,
+      "properties": {
+        "valor": { "type": "number" },
+        "fonte": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Ex.: 'NBR 13133 5.17.1 (Veiga et al. 2012, p. 211)'"
+        },
+        "tipo": { "enum": ["norma", "jogo"] }
+      }
+    },
+    "paramBooleano": {
+      "type": "object",
+      "required": ["valor", "fonte", "tipo"],
+      "additionalProperties": false,
+      "properties": {
+        "valor": { "type": "boolean" },
+        "fonte": { "type": "string", "minLength": 1 },
+        "tipo": { "enum": ["norma", "jogo"] }
+      }
+    },
+    "paramIntervalo": {
+      "type": "object",
+      "required": ["valor", "fonte", "tipo"],
+      "additionalProperties": false,
+      "properties": {
+        "valor": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "fonte": { "type": "string", "minLength": 1 },
+        "tipo": { "enum": ["norma", "jogo"] }
+      }
+    }
+  }
+}

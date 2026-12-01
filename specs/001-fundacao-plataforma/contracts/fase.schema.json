@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kauevestena.github.io/str/schemas/fase.schema.json",
+  "title": "Fase do STR",
+  "description": "Formato de fase. Unidades em metros; z = cota no mesmo referencial das RNs. Extensões de entidades nas specs 005 e 007.",
+  "type": "object",
+  "required": ["versaoEsquema", "id", "mundo", "nome", "perfil", "rns", "inicio", "limites"],
+  "additionalProperties": false,
+  "properties": {
+    "versaoEsquema": { "const": 1 },
+    "id": { "type": "string", "pattern": "^([0-9]-[0-9B]|teste-[0-9]{3})$" },
+    "mundo": { "type": "integer", "minimum": 0, "maximum": 2, "description": "0 = fases técnicas de teste" },
+    "nome": { "$ref": "#/$defs/textoBilingue" },
+    "regras": {
+      "type": "object",
+      "description": "Sobrescritas por fase de parâmetros de regras (spec 002), ex.: visadaMaxM.",
+      "additionalProperties": { "type": ["number", "boolean"] }
+    },
+    "perfil": {
+      "type": "object",
+      "required": ["trechos"],
+      "additionalProperties": false,
+      "properties": {
+        "trechos": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["vertices"],
+            "additionalProperties": false,
+            "properties": {
+              "vertices": {
+                "type": "array",
+                "minItems": 2,
+                "items": { "$ref": "#/$defs/pontoXZ" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "plataformas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["x", "zTopo", "largura", "altura", "tipo"],
+        "additionalProperties": false,
+        "properties": {
+          "x": { "type": "number" },
+          "zTopo": { "type": "number" },
+          "largura": { "type": "number", "exclusiveMinimum": 0 },
+          "altura": { "type": "number", "exclusiveMinimum": 0 },
+          "tipo": { "enum": ["solida", "atravessavel"] }
+        }
+      }
+    },
+    "rns": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["id", "x", "cota", "tipo"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "x": { "type": "number" },
+          "cota": { "type": "number", "description": "Deve coincidir com z(x) do perfil (±0,0005 m)." },
+          "tipo": { "enum": ["inicial", "final", "intermediaria", "alternativa"] },
+          "revelaAresta": { "type": "string", "description": "Para RN alternativa: aresta do mapa revelada (spec 006)." }
+        }
+      }
+    },
+    "obstaculos": {
+      "type": "array",
+      "description": "Trechos onde não se pode montar nível nem fincar mira (água, rocha solta, lama).",
+      "items": {
+        "type": "object",
+        "required": ["tipo", "x0", "x1"],
+        "additionalProperties": false,
+        "properties": {
+          "tipo": { "enum": ["agua", "rocha", "lama"] },
+          "x0": { "type": "number" },
+          "x1": { "type": "number" }
+        }
+      }
+    },
+    "obstrucoesVisada": {
+      "type": "array",
+      "description": "Objetos que bloqueiam a linha de visada (spec 002 FR-004d).",
+      "items": {
+        "type": "object",
+        "required": ["tipo", "x0", "x1", "zTopo"],
+        "additionalProperties": false,
+        "properties": {
+          "tipo": { "enum": ["arvore", "rocha", "construcao"] },
+          "x0": { "type": "number" },
+          "x1": { "type": "number" },
+          "zTopo": { "type": "number" }
+        }
+      }
+    },
+    "abismos": {
+      "type": "array",
+      "description": "Lacunas do perfil que exigem nivelamento trigonométrico (spec 003). Devem coincidir com lacunas entre trechos.",
+      "items": {
+        "type": "object",
+        "required": ["id", "x0", "x1"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "x0": { "type": "number" },
+          "x1": { "type": "number" },
+          "hsM": { "type": "number", "description": "Altura do sinal (prisma) se fixa por fase (spec 003 FR-011)." }
+        }
+      }
+    },
+    "entidades": {
+      "type": "array",
+      "description": "Inimigos, caixas de equipamento, piquetes (specs 005/007).",
+      "items": {
+        "type": "object",
+        "required": ["tipo", "x"],
+        "properties": {
+          "tipo": { "type": "string" },
+          "x": { "type": "number" },
+          "z": { "type": "number" },
+          "props": { "type": "object" }
+        }
+      }
+    },
+    "inicio": {
+      "type": "object",
+      "required": ["xRomario"],
+      "additionalProperties": false,
+      "properties": { "xRomario": { "type": "number" } }
+    },
+    "limites": {
+      "type": "object",
+      "required": ["xMin", "xMax", "zQueda"],
+      "additionalProperties": false,
+      "properties": {
+        "xMin": { "type": "number" },
+        "xMax": { "type": "number" },
+        "zQueda": { "type": "number", "description": "Abaixo desta cota o personagem 'caiu'." }
+      }
+    }
+  },
+  "$defs": {
+    "pontoXZ": {
+      "type": "array",
+      "prefixItems": [{ "type": "number" }, { "type": "number" }],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "textoBilingue": {
+      "type": "object",
+      "required": ["pt-BR", "en"],
+      "additionalProperties": false,
+      "properties": {
+        "pt-BR": { "type": "string", "minLength": 1 },
+        "en": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}
