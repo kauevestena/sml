@@ -27,6 +27,7 @@ import {
   miraRecolhida,
   nivelTripe,
   QUADROS_LAGARTONHO,
+  piquete,
 } from './topografia.ts';
 
 export const ARVORES = 3;
@@ -95,6 +96,7 @@ export function gerarTexturas(cena: Phaser.Scene): void {
   registrar(cena, 'bastao', bastao);
   registrar(cena, 'estacao', estacaoTotal);
   registrar(cena, 'fita', fitaZebrada);
+  registrar(cena, 'piquete', piquete);
   registrar(cena, 'lagartonho', folhaLagartonho, { nomes: QUADROS_LAGARTONHO, largura: LARGURA_LAGARTONHO });
   registrar(cena, 'ceu', () => ceu(216));
   registrar(cena, 'nuvens', () => nuvens());

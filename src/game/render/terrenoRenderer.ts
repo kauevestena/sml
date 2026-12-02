@@ -24,6 +24,17 @@ export const PROFUNDIDADE = {
 
 const posicoesRecorte = new Map<string, { x: number; y: number }>();
 
+/** Objetos do cenário, para o desmoronamento do Speedrun (spec 004): recortes de terreno e objetos soltos. */
+export interface ObjetosCenario {
+  /** Imagens com origem (0, 0) que são recortadas pela frente de colapso. */
+  readonly recortes: Phaser.GameObjects.Image[];
+  /** Objetos que caem quando a frente passa por `x` (px). */
+  readonly soltos: {
+    readonly obj: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;
+    readonly x: number;
+  }[];
+}
+
 const px = (sub: number) => sub / SUB;
 
 /** Superfície por coluna de px; fora dos limites da fase o chão continua (sem parede na borda da tela). */
@@ -48,10 +59,11 @@ export function desenharCenario(
   fase: FaseCarregada,
   larguraPx: number,
   alturaPx: number,
-): void {
+): ObjetosCenario {
   const { mundo, def } = fase;
   const topoDe = topoDaFase(fase);
   const id = def.id;
+  const objetos: ObjetosCenario = { recortes: [], soltos: [] };
 
   for (let i = 0; i * LARGURA_RECORTE < larguraPx; i++) {
     const chave = `terreno:${id}:${i}`;
@@ -62,7 +74,10 @@ export function desenharCenario(
       posicoesRecorte.set(chave, { x: recorte.x, y: recorte.y });
     }
     const pos = posicoesRecorte.get(chave);
-    if (pos) cena.add.image(pos.x, pos.y, chave).setOrigin(0, 0).setDepth(PROFUNDIDADE.terreno);
+    if (pos)
+      objetos.recortes.push(
+        cena.add.image(pos.x, pos.y, chave).setOrigin(0, 0).setDepth(PROFUNDIDADE.terreno),
+      );
   }
 
   mundo.plataformas.forEach((p, i) => {
@@ -80,7 +95,10 @@ export function desenharCenario(
     } else {
       registrar(cena, chave, () => pintarBlocoConcreto(w, h));
     }
-    cena.add.image(x, y, chave).setOrigin(0, 0).setDepth(PROFUNDIDADE.plataforma);
+    objetos.soltos.push({
+      obj: cena.add.image(x, y, chave).setOrigin(0, 0).setDepth(PROFUNDIDADE.plataforma),
+      x: x + w / 2,
+    });
   });
 
   // Obstáculos ao nivelamento: água, lama, rocha solta (spec 002 US4).
@@ -91,19 +109,24 @@ export function desenharCenario(
     const recorte = pintarObstaculo(o.tipo, topoDe, x0, x1);
     if (!recorte) return;
     registrar(cena, chave, recorte.img);
-    cena.add
-      .image(recorte.x, recorte.y, chave)
-      .setOrigin(0, 0)
-      .setDepth(PROFUNDIDADE.terreno + 1);
+    objetos.recortes.push(
+      cena.add
+        .image(recorte.x, recorte.y, chave)
+        .setOrigin(0, 0)
+        .setDepth(PROFUNDIDADE.terreno + 1),
+    );
   });
 
   for (const rn of def.rns) {
     const x = Math.round(px(mundo.xDeMetros(rn.x)));
     const y = Math.round(px(mundo.yDeZ(rn.cota)));
-    cena.add
-      .image(x, y + 2, 'marco-rn')
-      .setOrigin(0.5, 1)
-      .setDepth(PROFUNDIDADE.marco);
+    objetos.soltos.push({
+      obj: cena.add
+        .image(x, y + 2, 'marco-rn')
+        .setOrigin(0.5, 1)
+        .setDepth(PROFUNDIDADE.marco),
+      x,
+    });
     if (rn.tipo === 'final') {
       cena.add
         .sprite(x + 9, y + 2, 'baliza', '0')
@@ -113,7 +136,8 @@ export function desenharCenario(
     }
   }
 
-  desenharDecoracao(cena, fase, topoDe, larguraPx);
+  desenharDecoracao(cena, fase, topoDe, larguraPx, objetos);
+  return objetos;
 }
 
 const SORTEIO: readonly [string, number, number][] = [
@@ -128,7 +152,13 @@ const SORTEIO: readonly [string, number, number][] = [
   ['arvore', 9, 24],
 ];
 
-function desenharDecoracao(cena: Phaser.Scene, fase: FaseCarregada, topoDe: TopoDe, larguraPx: number): void {
+function desenharDecoracao(
+  cena: Phaser.Scene,
+  fase: FaseCarregada,
+  topoDe: TopoDe,
+  larguraPx: number,
+  objetos: ObjetosCenario,
+): void {
   const { mundo, def } = fase;
   const rng = criarRng(semente(def.id));
   const pesoTotal = SORTEIO.reduce((s, [, p]) => s + p, 0);
@@ -161,10 +191,13 @@ function desenharDecoracao(cena: Phaser.Scene, fase: FaseCarregada, topoDe: Topo
     if (sobreAbismo || !Number.isFinite(base)) continue;
     const chave = nome === 'arvore' ? `arvore-${rng.inteiro(0, ARVORES - 1)}` : nome;
     const afundar = nome === 'arvore' || nome === 'deco-cupinzeiro' || nome === 'deco-arbusto' ? 3 : 2;
-    cena.add
-      .image(x, Math.round(base) + afundar, chave)
-      .setOrigin(0.5, 1)
-      .setFlipX(rng.proximo() < 0.5)
-      .setDepth(PROFUNDIDADE.decoracao);
+    objetos.soltos.push({
+      obj: cena.add
+        .image(x, Math.round(base) + afundar, chave)
+        .setOrigin(0.5, 1)
+        .setFlipX(rng.proximo() < 0.5)
+        .setDepth(PROFUNDIDADE.decoracao),
+      x,
+    });
   }
 }

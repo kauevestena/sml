@@ -1,0 +1,4 @@
+/**
+ * Fases disponíveis na lista provisória (spec 004; o mapa-múndi com caminhos é a spec 006).
+ */
+export const FASES_DISPONIVEIS = ['teste-001', 'teste-002', 'teste-003', 'teste-004'] as const;

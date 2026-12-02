@@ -1,0 +1,234 @@
+{
+  "versaoEsquema": 1,
+  "id": "teste-004",
+  "mundo": 0,
+  "nome": {
+    "pt-BR": "Fase de teste: travessia longa",
+    "en": "Test stage: long traverse"
+  },
+  "regras": {
+    "visadaMaxM": 50
+  },
+  "perfil": {
+    "trechos": [
+      {
+        "vertices": [
+          [0, 100],
+          [30, 100],
+          [60, 101],
+          [100, 101],
+          [130, 100.5],
+          [160, 100.5],
+          [200, 102],
+          [228, 102]
+        ]
+      },
+      {
+        "vertices": [
+          [233, 102.6],
+          [270, 102.6],
+          [300, 101.8],
+          [360, 101.8]
+        ]
+      }
+    ]
+  },
+  "rns": [
+    {
+      "id": "RN-A",
+      "x": 5,
+      "cota": 100.0,
+      "tipo": "inicial"
+    },
+    {
+      "id": "RN-M",
+      "x": 150,
+      "cota": 100.5,
+      "tipo": "intermediaria"
+    },
+    {
+      "id": "RN-B",
+      "x": 345,
+      "cota": 101.8,
+      "tipo": "final"
+    }
+  ],
+  "obstaculos": [
+    {
+      "tipo": "agua",
+      "x0": 84,
+      "x1": 86
+    },
+    {
+      "tipo": "lama",
+      "x0": 262,
+      "x1": 264
+    }
+  ],
+  "abismos": [
+    {
+      "id": "abismo-1",
+      "x0": 228,
+      "x1": 233
+    }
+  ],
+  "entidades": [
+    {
+      "tipo": "piquete",
+      "x": 18
+    },
+    {
+      "tipo": "piquete",
+      "x": 20
+    },
+    {
+      "tipo": "piquete",
+      "x": 22
+    },
+    {
+      "tipo": "piquete",
+      "x": 24
+    },
+    {
+      "tipo": "piquete",
+      "x": 44
+    },
+    {
+      "tipo": "piquete",
+      "x": 46
+    },
+    {
+      "tipo": "piquete",
+      "x": 48
+    },
+    {
+      "tipo": "piquete",
+      "x": 70,
+      "z": 103.2
+    },
+    {
+      "tipo": "piquete",
+      "x": 71.5,
+      "z": 103.2
+    },
+    {
+      "tipo": "piquete",
+      "x": 73,
+      "z": 103.2
+    },
+    {
+      "tipo": "piquete",
+      "x": 112
+    },
+    {
+      "tipo": "piquete",
+      "x": 114
+    },
+    {
+      "tipo": "piquete",
+      "x": 116
+    },
+    {
+      "tipo": "piquete",
+      "x": 118
+    },
+    {
+      "tipo": "piquete",
+      "x": 175,
+      "z": 104.4
+    },
+    {
+      "tipo": "piquete",
+      "x": 176.5,
+      "z": 104.4
+    },
+    {
+      "tipo": "piquete",
+      "x": 178,
+      "z": 104.4
+    },
+    {
+      "tipo": "piquete",
+      "x": 205
+    },
+    {
+      "tipo": "piquete",
+      "x": 207
+    },
+    {
+      "tipo": "piquete",
+      "x": 209
+    },
+    {
+      "tipo": "piquete",
+      "x": 211
+    },
+    {
+      "tipo": "piquete",
+      "x": 229.5,
+      "z": 104.2
+    },
+    {
+      "tipo": "piquete",
+      "x": 231,
+      "z": 104.2
+    },
+    {
+      "tipo": "piquete",
+      "x": 232.5,
+      "z": 104.2
+    },
+    {
+      "tipo": "piquete",
+      "x": 250
+    },
+    {
+      "tipo": "piquete",
+      "x": 252
+    },
+    {
+      "tipo": "piquete",
+      "x": 254
+    },
+    {
+      "tipo": "piquete",
+      "x": 256
+    },
+    {
+      "tipo": "piquete",
+      "x": 285
+    },
+    {
+      "tipo": "piquete",
+      "x": 287
+    },
+    {
+      "tipo": "piquete",
+      "x": 289
+    },
+    {
+      "tipo": "piquete",
+      "x": 320
+    },
+    {
+      "tipo": "piquete",
+      "x": 322
+    },
+    {
+      "tipo": "piquete",
+      "x": 324
+    },
+    {
+      "tipo": "piquete",
+      "x": 326
+    }
+  ],
+  "inicio": {
+    "xRomario": 8
+  },
+  "limites": {
+    "xMin": 0,
+    "xMax": 360,
+    "zQueda": 95
+  }
+}

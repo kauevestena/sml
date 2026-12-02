@@ -13,6 +13,8 @@ export interface AcoesPausa {
   sair(): void;
   /** Caderneta parcial (spec 002 US5), se a fase tiver levantamento. */
   caderneta?: () => HTMLElement;
+  /** Etiquetas de motivo (002 US3), opção do save ativo (spec 004 US1.3). */
+  motivos?: { ligado(): boolean; alternar(): void };
 }
 
 export class TelaPausa {
@@ -62,6 +64,20 @@ export class TelaPausa {
         { rotulo: () => t('pausa.continuar'), acao: () => this.acoes.continuar() },
         ...(this.acoes.caderneta
           ? [{ rotulo: () => t('pausa.caderneta'), acao: () => this.abrirCaderneta() }]
+          : []),
+        ...(this.acoes.motivos
+          ? [
+              {
+                rotulo: () =>
+                  t('pausa.motivos', {
+                    estado: t(this.acoes.motivos!.ligado() ? 'pausa.ligado' : 'pausa.desligado'),
+                  }),
+                acao: () => {
+                  this.acoes.motivos!.alternar();
+                  this.menu?.desenhar();
+                },
+              },
+            ]
           : []),
         {
           rotulo: () => t('menu.opcoes'),

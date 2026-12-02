@@ -1,3 +1,4 @@
+import { piquete } from '../../../src/game/arte/topografia.ts';
 import { describe, expect, it } from 'vitest';
 import { arbustos, ceu, chapadas, LARGURA_CENARIO, morros, nuvens } from '../../../src/game/arte/cenario.ts';
 import {
@@ -148,6 +149,13 @@ describe('objetos', () => {
     ).toBe(true);
     for (const nome of NOMES_DECORACOES) expect(temConteudo(decoracao(nome)), nome).toBe(true);
     expect(() => decoracao('cacto')).toThrow();
+  });
+
+  it('piquete (spec 004): estaca contornada com cabeça laranja', () => {
+    const p = piquete();
+    expect([p.largura, p.altura]).toEqual([6, 14]);
+    expect(corEm(p, 2, 2)).toBe(0xff8a2a);
+    expect(corEm(p, 0, 0)).toBeNull();
   });
 });
 

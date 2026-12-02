@@ -26,11 +26,13 @@ test('título carrega, menu em PT-BR e troca para EN (US1, US3)', async ({ page 
   await page.goto('./?e2e=1');
   await expect(page.locator('canvas')).toBeVisible();
   await expect(page.locator('.menu-titulo')).toHaveText('STR — Super Topógrafo Romário');
-  await expect(page.locator('.menu-item').first()).toHaveText('Jogar fase de teste');
+  // Spec 004: os dois saves, cada um com o resumo.
+  await expect(page.locator('.menu-item').first()).toContainText('Treinamento');
+  await expect(page.locator('.menu-item').nth(1)).toContainText('Speedrun');
   await page.getByRole('menuitem', { name: /Idioma/ }).click();
-  await expect(page.locator('.menu-item').first()).toHaveText('Play test stage');
+  await expect(page.locator('.menu-item').first()).toContainText('Training');
   await page.reload();
-  await expect(page.locator('.menu-item').first()).toHaveText('Play test stage');
+  await expect(page.locator('.menu-item').first()).toContainText('Training');
   expect(erros).toEqual([]);
 });
 
@@ -39,6 +41,9 @@ test('Enter inicia a fase; Romário anda, corre e pula (US1)', async ({ page }) 
   await page.goto('./?e2e=1');
   // Espera o menu existir antes de apertar Enter (um jogador também só aperta depois de ver o menu).
   await expect(page.locator('.menu-item.ativo')).toBeVisible();
+  await page.keyboard.press('Enter');
+  // Save Treinamento → lista de fases (spec 004) → primeira fase.
+  await expect(page.locator('.menu-mapa .menu-item.ativo')).toBeVisible();
   await page.keyboard.press('Enter');
   await expect.poll(async () => (await jogador(page).catch(() => null))?.noChao).toBe(true);
   const inicio = await jogador(page);

@@ -35,6 +35,16 @@ listada aqui, com a referência do procedimento real, para o professor comentar 
 | Quem cai no abismo depois da medição reaparece sobre o último PM, já do outro lado. | — | decisão 8 do `docs/decisoes.md` (Treinamento); Speedrun na spec 004 |
 | A paridade de lances (erro de índice) é conferida por trecho geométrico, entre a RN e os lances trigonométricos. | idem: cada trecho entre pontos de cota conhecida. | NBR 13133:1994, 5.17.3 |
 
+## Modos e dificuldades (spec 004)
+
+| No jogo | No campo | Referência |
+|---|---|---|
+| No Speedrun, o terreno "desaba" atrás de Romário e derrota quem deixa a mira de ré ser alcançada antes da leitura. | Não existe: é pressão de jogo para decidir rápido. A lição real é que a ré precisa estar firme e estável até ser lida. | mecânica de jogo (draft do autor) |
+| A fase pode ter RNs intermediárias: cada seção fecha na sua RN, com tolerância t = n·√k própria e caderneta recomeçando na cota conhecida. | Igual: seções curtas ajustadas a RNs de apoio limitam a propagação dos erros. | Veiga et al. 2012, p. 194 e 215 |
+| A RN intermediária fechada vira checkpoint: depois de uma derrota, a seção recomeça nela com a caderneta preservada. | Uma seção fechada não precisa ser refeita se a próxima der errado. | prática de campo |
+| Seção rejeitada (\|Ec\| ≥ 1,00 m) recomeça na sua RN inicial: sem custo no Treinamento, com perda de vida no Speedrun. | Refaz-se o trecho. | spec 002 FR-017c |
+| Vidas, piquetes, tempos de graça e velocidades do colapso. | — | parâmetros de jogo (`public/data/modos.json`) |
+
 ## Arte
 
 - **Lagartonho:** cerca de 2 m de comprimento contando a cauda, maior que o 1,2 m da spec 008, para o colete e o

@@ -8,6 +8,8 @@ import { el } from './overlay.ts';
 export interface ItemMenu {
   readonly rotulo: () => string;
   readonly acao: () => void;
+  /** Linha secundária, menor (ex.: resumo do save, recorde da fase). */
+  readonly detalhe?: () => string;
 }
 
 export interface OpcoesMenu {
@@ -18,6 +20,8 @@ export interface OpcoesMenu {
   readonly rodape?: () => string;
   readonly aoVoltar?: () => void;
   readonly classe?: string;
+  /** Item selecionado ao abrir (ex.: a última dificuldade escolhida — spec 004 FR-001). */
+  readonly inicial?: number;
 }
 
 export class Menu {
@@ -32,6 +36,7 @@ export class Menu {
     this.ctx = ctx;
     this.itens = itens;
     this.opcoes = opcoes;
+    this.selecionado = Math.min(Math.max(0, opcoes.inicial ?? 0), Math.max(0, itens.length - 1));
     this.raiz = el('div', `menu ${opcoes.classe ?? ''}`);
     this.raiz.setAttribute('role', 'menu');
     pai.appendChild(this.raiz);
@@ -69,11 +74,14 @@ export class Menu {
       const botao = el('button', i === this.selecionado ? 'menu-item ativo' : 'menu-item', item.rotulo());
       botao.type = 'button';
       botao.setAttribute('role', 'menuitem');
+      if (item.detalhe) botao.appendChild(el('span', 'menu-item-detalhe', item.detalhe()));
       botao.addEventListener('click', () => {
         this.selecionado = i;
         this.confirmar();
       });
-      botao.addEventListener('pointerenter', () => {
+      // pointermove (não pointerenter): um menu que abre sob o cursor parado não rouba a seleção do teclado.
+      botao.addEventListener('pointermove', () => {
+        if (this.selecionado === i) return;
         this.selecionado = i;
         this.marcar();
       });

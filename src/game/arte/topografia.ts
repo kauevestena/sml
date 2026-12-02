@@ -267,3 +267,17 @@ export function fitaZebrada(): Imagem {
   }
   return contornar(img, CONTORNO);
 }
+
+/**
+ * Piquete de madeira (estaca de demarcação) com a cabeça pintada de laranja: coletável, 100 = +1 vida (spec 004
+ * US4.3; antecipado da 005 FR-008).
+ */
+export function piquete(): Imagem {
+  return contornar(
+    deMatriz(
+      ['.oO.', 'oOOO', 'OOOR', 'RRRR', 'MlMm', 'MlMm', 'MlMm', 'MlMm', 'MlMm', 'MlMm', '.Mm.', '.M..'],
+      { o: 0xffd08a, O: 0xff8a2a, R: 0xc4541c, M: 0xb07a44, l: 0xd6a466, m: 0x7a4e2a },
+    ),
+    CONTORNO,
+  );
+}

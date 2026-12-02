@@ -76,3 +76,17 @@ Data: 2026-12-01. Draft: [`draft-original.md`](./draft-original.md).
 | Árvores e visada | "As árvores podem ser utilizadas como elemento meramente decorativo, como se estivessem num plano para trás do personagem." | Árvores não bloqueiam a visada. O tipo `arvore` sai de `obstrucoesVisada` (esquema de fase); só rochas e construções obstruem. |
 | PRs | "Sempre abra PRs" | Todo trabalho concluído vira PR para a `main` (`CLAUDE.md`). |
 
+### Spec 004 (modos, dificuldades, vidas e checkpoints)
+
+Decisões tomadas na implementação, registradas em `specs/004-modos-dificuldade/research.md`:
+
+| Tema | Decisão | Por quê |
+|---|---|---|
+| Vidas e piquetes | Ficam no save Speedrun e passam de uma fase para a outra; no fim de jogo, as vidas voltam a 5. | A spec fala em "vidas restauradas" ao voltar ao mapa (US4.2). |
+| O que a frente não pode alcançar | A mira de ré enquanto não for lida (ou a estação total no trigonométrico); depois da leitura, o novo PM. | O draft fala em ser derrotado "se você não instalar as réguas a tempo". |
+| Seção rejeitada | Recomeça dentro da fase, na RN em que começou: no Treinamento sem custo, no Speedrun com perda de vida. A tela de resultado passa a ser só de conclusão. | Igual para RN intermediária e final (002 FR-017c). |
+| Inimigos, piquetes, mapa | Inimigos ficam para a 005; o Difícil só liga a chave. Piquetes entram em forma mínima, antecipados da 005 FR-008. O mapa-múndi da 006 é, por enquanto, uma lista de fases por save. | Dependências ainda não implementadas. |
+| "Fantasma" da SC-002 | É uma corrida de referência calculada com os tempos das animações, e não entradas gravadas. | Não quebra a cada recalibração da física; roda no `validar-fases`. |
+| Beco sem saída perto da RN (correção da 002) | Fechar na RN final vale mesmo a menos do lance mínimo (4 m). | Um PM fincado a 1–4 m da RN deixava a faixa vazia. O bug foi achado pelo "fantasma". |
+| Menus | O mouse só muda a seleção quando se move (`pointermove`). | Um menu que abria sob o cursor parado roubava a seleção feita pelo teclado. |
+

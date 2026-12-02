@@ -10,6 +10,7 @@ import '@fontsource/pixelify-sans/latin-ext-700.css';
 import './estilo.css';
 import { definirIdioma, detectarIdioma } from './i18n/i18n.ts';
 import { carregarConfig, salvarConfig, type Armazenamento } from './persistencia/config.ts';
+import { carregarSave, gravarSave } from './persistencia/saves.ts';
 import { CHAVE_CONTEXTO, type Contexto } from './game/contexto.ts';
 import { ControladorEntrada } from './game/input/acoes.ts';
 import { FonteGamepad } from './game/input/gamepad.ts';
@@ -17,6 +18,7 @@ import { FonteTeclado } from './game/input/teclado.ts';
 import { FonteToque } from './game/input/toque.ts';
 import { CenaBoot } from './game/scenes/Boot.ts';
 import { CenaFase } from './game/scenes/FaseTeste.ts';
+import { CenaMapa } from './game/scenes/Mapa.ts';
 import { CenaTitulo } from './game/scenes/Titulo.ts';
 import { Overlay } from './game/ui/overlay.ts';
 
@@ -49,6 +51,16 @@ const contexto: Contexto = {
     this.config = config;
     salvarConfig(armazenamento, config);
   },
+  modos: null,
+  saves: {
+    obter(modo) {
+      if (!contexto.modos) throw new Error('Parâmetros dos modos ainda não carregados.');
+      return carregarSave(armazenamento, modo, contexto.modos);
+    },
+    gravar(save) {
+      gravarSave(armazenamento, save);
+    },
+  },
   aoDesconectarGamepad: null,
 };
 contexto.toque.mostrar(false);
@@ -68,7 +80,7 @@ const jogo = new Phaser.Game({
   callbacks: {
     preBoot: (game) => game.registry.set(CHAVE_CONTEXTO, contexto),
   },
-  scene: [CenaBoot, CenaTitulo, CenaFase],
+  scene: [CenaBoot, CenaTitulo, CenaMapa, CenaFase],
 });
 
 jogo.events.on(Phaser.Core.Events.PRE_STEP, () => contexto.gamepad.atualizar());
