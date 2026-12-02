@@ -38,6 +38,14 @@ describe('faixa válida para a mira de vante (FR-004)', () => {
     expect(v).toEqual({ ok: true, xNivel: 50 });
   });
 
+  it('fechar na RN final vale mesmo a menos do lance mínimo (PM perto da RN não é beco sem saída)', () => {
+    // Ré a 2,5 m da RN final (x = 200): sem a exceção, a faixa ficaria vazia.
+    const f = calcularFaixa(plano, regras, 197.5, 200);
+    expect(f.intervalos).toEqual([{ x0: 200, x1: 200 }]);
+    expect(avaliarVante(plano, regras, 197.5, 200, 200).ok).toBe(true);
+    expect(avaliarVante(plano, regras, 197.5, 199, 200)).toEqual({ ok: false, regra: 'lanceMin' });
+  });
+
   it('em subida de greide s encolhe para ≈ 2·(hi − 0,50)/s (+2 m com o nível deslocado até 1 m)', () => {
     for (const s of [0.05, 0.1]) {
       const rampa = terreno([

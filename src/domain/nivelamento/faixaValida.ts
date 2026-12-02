@@ -93,7 +93,8 @@ function regraDaVante(c: Contexto, xr: number, xv: number, xLimite: number): Reg
   if (xv > xLimite + EPS) return 'alemDaRnFinal';
   if (c.lacunas.some((l) => l.x0 < xv - EPS && l.x1 > xr + EPS)) return 'abismo';
   if (!soloFirme(c, xv)) return 'soloMira';
-  if (xv - xr < c.r.lanceMinM - EPS) return 'lanceMin';
+  // Fechar na RN final sempre pode, mesmo a menos do lance mínimo (senão um PM perto dela seria beco sem saída).
+  if (xv - xr < c.r.lanceMinM - EPS && xv < xLimite - EPS) return 'lanceMin';
   return null;
 }
 
@@ -168,7 +169,7 @@ export function avaliarVante(
  */
 export function calcularFaixa(t: TerrenoNivelamento, regras: Regras, xRe: number, xLimite: number): Faixa {
   const c = contexto(t, regras);
-  const inicio = xRe + regras.lanceMinM;
+  const inicio = Math.min(xRe + regras.lanceMinM, xLimite);
   let fim = Math.min(xLimite, xRe + 2 * regras.visadaMaxM + regras.difVisadasMaxM, t.perfil.xMax);
   const lacuna = c.lacunas.find((l) => l.x0 >= xRe - EPS);
   if (lacuna) fim = Math.min(fim, lacuna.x0);

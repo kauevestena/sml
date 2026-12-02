@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kauevestena.github.io/str/schemas/modos.schema.json",
+  "title": "Parâmetros dos modos de jogo (spec 004)",
+  "description": "Parâmetros de jogo (sem norma) para vidas, piquetes, checkpoint e dificuldades do Speedrun.",
+  "type": "object",
+  "required": [
+    "versaoEsquema",
+    "vidasIniciais",
+    "piquetesPorVida",
+    "recuoCheckpointM",
+    "margemReferencia",
+    "dificuldades"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "versaoEsquema": { "const": 1 },
+    "nota": { "type": "string" },
+    "vidasIniciais": { "type": "integer", "minimum": 1, "maximum": 99 },
+    "piquetesPorVida": { "type": "integer", "minimum": 1 },
+    "recuoCheckpointM": { "type": "number", "minimum": 0 },
+    "margemReferencia": { "type": "number", "minimum": 0, "maximum": 2 },
+    "dificuldades": {
+      "type": "object",
+      "required": ["facil", "medio", "dificil"],
+      "additionalProperties": false,
+      "properties": {
+        "facil": { "$ref": "#/$defs/dificuldade" },
+        "medio": { "$ref": "#/$defs/dificuldade" },
+        "dificil": { "$ref": "#/$defs/dificuldade" }
+      }
+    }
+  },
+  "$defs": {
+    "dificuldade": {
+      "type": "object",
+      "required": ["gracaS", "velocidadeMS", "inimigos"],
+      "additionalProperties": false,
+      "properties": {
+        "gracaS": { "type": "number", "minimum": 0 },
+        "velocidadeMS": { "type": "number", "exclusiveMinimum": 0 },
+        "inimigos": { "type": "boolean" }
+      }
+    }
+  }
+}

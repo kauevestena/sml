@@ -91,6 +91,14 @@ describe('carregarFase', () => {
       'plataforma inválida',
       () => ({ ...base(), plataformas: [{ x: 1, zTopo: 101, largura: 0, altura: 1, tipo: 'solida' }] }),
     ],
+    [
+      'RN intermediária fora do trecho entre a inicial e a final',
+      () => {
+        const b = base();
+        const rns = b.rns as { x: number; cota: number }[];
+        return { ...b, rns: [...rns, { id: 'RN-X', x: 2, cota: 100, tipo: 'intermediaria' }] };
+      },
+    ],
     ['zQueda acima do terreno', () => ({ ...base(), limites: { xMin: 0, xMax: 260, zQueda: 200 } })],
   ])('rejeita: %s', (_nome, fabricar) => {
     expect(() => carregarFase(fabricar())).toThrow(ErroFase);
