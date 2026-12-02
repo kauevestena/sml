@@ -83,6 +83,10 @@ export class CenaTitulo extends Phaser.Scene {
       [
         { rotulo: () => t('menu.jogarTeste'), acao: () => this.scene.start('Fase', { faseId: 'teste-001' }) },
         {
+          rotulo: () => t('menu.jogarNivelamento'),
+          acao: () => this.scene.start('Fase', { faseId: 'teste-002' }),
+        },
+        {
           rotulo: () => t('menu.opcoes'),
           acao: () => {
             this.menu?.destruir();

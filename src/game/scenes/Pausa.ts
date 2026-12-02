@@ -4,12 +4,15 @@
 import { t } from '../../i18n/i18n.ts';
 import type { Contexto } from '../contexto.ts';
 import { Menu } from '../ui/menu.ts';
+import { el } from '../ui/overlay.ts';
 import { TelaOpcoes } from './Opcoes.ts';
 
 export interface AcoesPausa {
   continuar(): void;
   reiniciar(): void;
   sair(): void;
+  /** Caderneta parcial (spec 002 US5), se a fase tiver levantamento. */
+  caderneta?: () => HTMLElement;
 }
 
 export class TelaPausa {
@@ -32,12 +35,34 @@ export class TelaPausa {
     this.camada.remove();
   }
 
+  private abrirCaderneta(): void {
+    const conteudo = this.acoes.caderneta;
+    if (!conteudo) return;
+    this.menu?.destruir();
+    const voltar = () => {
+      this.menu?.destruir();
+      this.abrirMenu();
+    };
+    this.menu = new Menu(this.ctx, this.camada, [{ rotulo: () => t('menu.voltar'), acao: voltar }], {
+      cabecalho: () => {
+        const caixa = el('div', 'resultado');
+        caixa.append(el('h1', 'menu-titulo', t('caderneta.titulo')), conteudo());
+        return caixa;
+      },
+      aoVoltar: voltar,
+      classe: 'menu-resultado',
+    });
+  }
+
   private abrirMenu(): void {
     this.menu = new Menu(
       this.ctx,
       this.camada,
       [
         { rotulo: () => t('pausa.continuar'), acao: () => this.acoes.continuar() },
+        ...(this.acoes.caderneta
+          ? [{ rotulo: () => t('pausa.caderneta'), acao: () => this.abrirCaderneta() }]
+          : []),
         {
           rotulo: () => t('menu.opcoes'),
           acao: () => {

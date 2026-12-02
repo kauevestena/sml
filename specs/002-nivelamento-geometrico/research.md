@@ -70,6 +70,16 @@ Para cada visada de distância d, leitura observada L = L_verdadeira + e_col + e
   Tab. 12.1). Visadas de 10 m → ≈ 5,1 mm/km; de 80 m → ≈ 3,0 mm/km.
 - **PM perturbado** (specs 005): e_pm ~ ±U(5, 30) mm, uma vez, sinalizado.
 
+**Arredondamento ao milímetro** (decisão de implementação): a leitura anotada é arredondada ao mm, e esse
+arredondamento faz parte da estimativa do milímetro. Por isso o aleatório contínuo usa √(σ(d)² − 1/12 mm²), e a
+leitura anotada fica com erro total σ(d).
+
+Medido no teste de Monte Carlo (1 000 sementes cada):
+- **SC-002:** 96,5 % das partidas com |Ec| ≤ 0,5 t;
+- **SC-003:** |Ec| médio das más práticas = 3,2 × o das boas.
+
+Faixa válida: 0,8 ms por ponto de mudança numa fase de 1 km (SC-005).
+
 Verificação do SC-002 (boas práticas, n = 12 mm): σ ≈ 2,9·√k mm; 0,5·t = 6·√k mm ≈ 2,07σ ⇒ ≈ 96 % das partidas
 com |Ec| ≤ 0,5 t (antes dos pequenos sistemáticos residuais).
 

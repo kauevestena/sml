@@ -6,6 +6,7 @@ import type Phaser from 'phaser';
 import type { FaseCarregada } from '../../domain/fase/carregarFase.ts';
 import { SUB } from '../../domain/fisica/parametros.ts';
 import { criarRng } from '../../domain/rng.ts';
+import { pintarObstaculo } from '../arte/faixa.ts';
 import { pintarAndaime, pintarBlocoConcreto } from '../arte/objetos.ts';
 import { pintarRecorte, type TopoDe } from '../arte/terreno.ts';
 import { ARVORES, registrar } from '../arte/texturas.ts';
@@ -82,6 +83,20 @@ export function desenharCenario(
     cena.add.image(x, y, chave).setOrigin(0, 0).setDepth(PROFUNDIDADE.plataforma);
   });
 
+  // Obstáculos ao nivelamento: água, lama, rocha solta (spec 002 US4).
+  (def.obstaculos ?? []).forEach((o, i) => {
+    const chave = `obstaculo:${id}:${i}`;
+    const x0 = px(mundo.xDeMetros(o.x0));
+    const x1 = px(mundo.xDeMetros(o.x1));
+    const recorte = pintarObstaculo(o.tipo, topoDe, x0, x1);
+    if (!recorte) return;
+    registrar(cena, chave, recorte.img);
+    cena.add
+      .image(recorte.x, recorte.y, chave)
+      .setOrigin(0, 0)
+      .setDepth(PROFUNDIDADE.terreno + 1);
+  });
+
   for (const rn of def.rns) {
     const x = Math.round(px(mundo.xDeMetros(rn.x)));
     const y = Math.round(px(mundo.yDeZ(rn.cota)));
@@ -124,6 +139,8 @@ function desenharDecoracao(cena: Phaser.Scene, fase: FaseCarregada, topoDe: Topo
     const x = px(mundo.xDeMetros(rn.x));
     reservar(x - 14, x + (rn.tipo === 'final' ? 34 : 14));
   }
+  for (const o of def.obstaculos ?? [])
+    reservar(px(mundo.xDeMetros(o.x0)) - 6, px(mundo.xDeMetros(o.x1)) + 6);
   const xInicio = px(mundo.xDeMetros(def.inicio.xRomario));
   reservar(xInicio - 12, xInicio + 12);
   const ocupado = (a: number, b: number) => livres.some(([c, d]) => a < d && b > c);

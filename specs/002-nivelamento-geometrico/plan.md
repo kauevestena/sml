@@ -14,7 +14,7 @@ Veiga et al. 2012). Regras e fontes em `research.md`; entidades e algoritmos em 
 
 ## Technical Context
 
-**Language/Version**: TypeScript 7.x (strict)
+**Language/Version**: TypeScript 6.0.x (strict) — ver research §8.1 da 001
 
 **Primary Dependencies**: Phaser 4.2.x (apenas em `src/game/`); fundação da feature 001
 
@@ -76,25 +76,25 @@ src/domain/nivelamento/
 ├── secao.ts                           # acúmulo, paridade, extensão, σ propagado
 ├── fechamento.ts                      # Ec, k, t, estrelas
 └── caderneta.ts                       # linhas, CSV PT/EN
+src/domain/nivelamento/levantamento.ts # estado da seção: miras, aljava, PMs, faixa, fechamento (implementado)
+src/game/arte/topografia.ts            # mira, mira recolhida, nível no tripé, Lagartonho (implementado)
+src/game/arte/faixa.ts                 # faixa válida (cor + hachura) e obstáculos (implementado)
 src/game/nivelamento/
-├── Aljava.ts                          # estado das miras (1 e 2), retorno "mágico"
-├── MiraSprite.ts
-├── Lagartonho.ts                      # máquina de estados: correr → montar → ler → desmontar
-├── FaixaRenderer.ts                   # cor + hachura; ícones de motivo (Treinamento)
-├── LinhaVisada.ts                     # linha tracejada durante a leitura
-├── HudLevantamento.ts                 # canto superior esquerdo
+├── ControleLevantamento.ts            # aljava, miras, Lagartonho, linha de visada, HUD (implementado)
 ├── MiniPerfil.ts
-└── scenes/Resultado.ts                # caderneta, perfil, estrelas, CSV, imprimir
+└── Resultado.ts                       # tela HTML: caderneta, perfil, estrelas, CSV, imprimir
+src/game/ui/caderneta.ts               # tabela (resultado e pausa)
 tests/unit/domain/nivelamento/*.test.ts
 tests/e2e/lance.spec.ts
+tests/perf/faixa.perf.test.ts          # SC-005, fora da cobertura (`npm run perf`)
 ```
 
 **Structure Decision**: mesma fronteira domínio × jogo da 001.
 
 ## Key Design Notes
 
-- **Máquina de estados do lance**: `aguardandoVante → lagartoshiIndo → montandoNivel → lendo → retornoMira →
-  aguardandoVante` (ou `fechamento` se a vante está na RN final). O movimento de Romário nunca é travado.
+- **Máquina de estados do lance** (implementada): `livre → indo → lendoRe → lendoVante → devolvendo → livre`
+  (ou `fim` se a vante está na RN final). O movimento de Romário nunca é travado.
 - **Retorno da mira**: animação curta (arco de luz) da ré antiga até a aljava; a mira da aljava é sempre a "outra"
   (alternância automática Mira 1/Mira 2 — NBR 5.17.3).
 - **Instalação**: verificação exata no x de Romário (não só pela amostragem da faixa); se inválido, balão com o

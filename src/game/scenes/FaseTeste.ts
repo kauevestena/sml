@@ -11,13 +11,20 @@ import {
   validarParametrosFisica,
   type ParametrosFixos,
 } from '../../domain/fisica/parametros.ts';
+import { linhasCaderneta } from '../../domain/nivelamento/caderneta.ts';
+import { carregarRegras, resolverRegras, type Regras } from '../../domain/nivelamento/regras.ts';
 import { idiomaAtual, t } from '../../i18n/i18n.ts';
 import { ORIGEM_Y_PE } from '../arte/romario.ts';
 import { CameraClassica } from '../camera/cameraClassica.ts';
 import { CHAVE_CONTEXTO, type Contexto } from '../contexto.ts';
 import { PassoFixo } from '../loop/passoFixo.ts';
+import { ControleLevantamento } from '../nivelamento/ControleLevantamento.ts';
+import { MiniPerfil } from '../nivelamento/MiniPerfil.ts';
+import { TelaResultado } from '../nivelamento/Resultado.ts';
+import { tabelaCaderneta } from '../ui/caderneta.ts';
+import { nomeDaTecla } from './Opcoes.ts';
 import { camadasCerrado, Parallax } from '../render/parallax.ts';
-import { desenharCenario, PROFUNDIDADE } from '../render/terrenoRenderer.ts';
+import { desenharCenario, PROFUNDIDADE, topoDaFase } from '../render/terrenoRenderer.ts';
 import { el } from '../ui/overlay.ts';
 import { Hud } from './Hud.ts';
 import { TelaPausa } from './Pausa.ts';
@@ -42,6 +49,12 @@ export class CenaFase extends Phaser.Scene {
   private reaparecerEm = 0;
   private fimAvisado = false;
   private pausa: TelaPausa | null = null;
+  private controle: ControleLevantamento | null = null;
+  private miniPerfil: MiniPerfil | null = null;
+  private resultado: TelaResultado | null = null;
+  private encerrada = false;
+  private semente = 0;
+  private tentativa = 1;
   private retomadoEm = Number.NEGATIVE_INFINITY;
   private limpar: (() => void)[] = [];
   /** Histórico de pausas (origem), exposto só no modo e2e para depuração. */
@@ -51,8 +64,16 @@ export class CenaFase extends Phaser.Scene {
     super('Fase');
   }
 
-  init(dados: { faseId?: string }): void {
+  init(dados: { faseId?: string; semente?: number; tentativa?: number }): void {
     this.faseId = dados.faseId ?? 'teste-001';
+    const daUrl = new URLSearchParams(window.location.search).get('semente');
+    this.semente =
+      dados.semente ?? (daUrl && /^\d+$/.test(daUrl) ? Number(daUrl) : Math.floor(Math.random() * 2 ** 31));
+    this.tentativa = dados.tentativa ?? 1;
+    this.controle = null;
+    this.miniPerfil = null;
+    this.resultado = null;
+    this.encerrada = false;
     this.laco = new PassoFixo();
     this.quadros = 0;
     this.quadroAnimacao = 0;
@@ -67,15 +88,18 @@ export class CenaFase extends Phaser.Scene {
   preload(): void {
     const base = import.meta.env.BASE_URL;
     this.load.json('fisica', `${base}data/fisica.json`);
+    this.load.json('regras', `${base}data/regras.json`);
     this.load.json(`fase:${this.faseId}`, `${base}data/fases/${this.faseId}.json`);
   }
 
   create(): void {
     this.ctx = this.registry.get(CHAVE_CONTEXTO) as Contexto;
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.encerrar());
+    let regras: Regras;
     try {
       this.p = paraPontoFixo(validarParametrosFisica(this.cache.json.get('fisica')));
       this.fase = carregarFase(this.cache.json.get(`fase:${this.faseId}`));
+      regras = resolverRegras(carregarRegras(this.cache.json.get('regras')), this.fase.def.regras);
     } catch (erro) {
       this.mostrarErro((erro as Error).message);
       return;
@@ -105,6 +129,8 @@ export class CenaFase extends Phaser.Scene {
     this.fundo.atualizar(this.camera.scrollX, this.camera.scrollY, 0);
 
     this.hud = new Hud(this.ctx);
+    // Nivelamento geométrico (spec 002) nas fases sem abismo; abismos exigem o trigonométrico (spec 003).
+    if ((def.abismos ?? []).length === 0) this.iniciarLevantamento(regras);
     this.ctx.toque.mostrar(true);
     this.ctx.entrada.descartarApertos();
 
@@ -128,6 +154,8 @@ export class CenaFase extends Phaser.Scene {
     if (this.ctx.e2e) {
       (window as unknown as Record<string, unknown>).__STR__ = {
         cena: () => 'Fase',
+        levantamento: () => this.controle?.diagnostico() ?? null,
+        resultadoAberto: () => this.resultado !== null,
         idioma: idiomaAtual,
         pausado: () => this.pausa !== null,
         pausas: () => [...this.pausas],
@@ -143,7 +171,7 @@ export class CenaFase extends Phaser.Scene {
   }
 
   override update(_tempo: number, delta: number): void {
-    if (!this.jogador || this.pausa) return;
+    if (!this.jogador || this.pausa || this.encerrada) return;
     const alfa = this.laco.avancar(delta, () => this.passoFixo());
     const x = this.anterior.x + (this.jogador.x - this.anterior.x) * alfa;
     const y = this.anterior.y + (this.jogador.y - this.anterior.y) * alfa;
@@ -153,18 +181,29 @@ export class CenaFase extends Phaser.Scene {
     this.camera.atualizar(this.alvoCamera());
     this.aplicarCamera();
     this.fundo.atualizar(this.camera.scrollX, this.camera.scrollY, delta);
+    if (this.controle) {
+      const cam = this.cameras.main;
+      this.controle.atualizar(this.jogador, this.sprite.x, this.sprite.y, delta, cam.scrollX, cam.scrollY);
+      const lev = this.controle.lev;
+      this.miniPerfil?.desenhar({
+        xRomarioM: this.fase.mundo.metrosDeX(this.jogador.x),
+        faixa: this.controle.estado === 'livre' ? lev.faixa : null,
+        miras: [
+          lev.re.x,
+          ...(this.controle.estado === 'livre' ? [] : [lev.lances.at(-1)?.pontoRe.x ?? lev.re.x]),
+        ],
+        xNivelM: this.controle.estado === 'livre' ? null : (lev.lances.at(-1)?.xNivel ?? null),
+      });
+    }
     this.hud.atualizarTempo(this.quadros / 60);
   }
 
   private passoFixo(): void {
     const { entrada } = this.ctx;
     this.anterior = { x: this.jogador.x, y: this.jogador.y };
-    const eventos = passo(
-      this.jogador,
-      entrada.paraFisica(entrada.consumirApertos()),
-      this.p,
-      this.fase.mundo,
-    );
+    const apertos = entrada.consumirApertos();
+    const eventos = passo(this.jogador, entrada.paraFisica(apertos), this.p, this.fase.mundo);
+    if (this.controle && apertos.has('instalar')) this.controle.instalar(this.jogador);
     this.quadros++;
     this.quadroAnimacao++;
     this.efeitos(eventos);
@@ -180,12 +219,47 @@ export class CenaFase extends Phaser.Scene {
     }
 
     const rnFinal = this.fase.def.rns.find((r) => r.tipo === 'final');
-    if (!this.fimAvisado && rnFinal && this.jogador.noChao) {
+    if (this.controle) {
+      this.fimAvisado = this.controle.estado === 'fim';
+    } else if (!this.fimAvisado && rnFinal && this.jogador.noChao) {
       if (Math.abs(this.fase.mundo.metrosDeX(this.jogador.x) - rnFinal.x) < 1) {
         this.fimAvisado = true;
         this.hud.avisar(t('fase.fimTeste'), 5000);
       }
     }
+  }
+
+  private iniciarLevantamento(regras: Regras): void {
+    const teclas = this.ctx.config.teclado.instalar;
+    this.controle = new ControleLevantamento(this, this.fase, {
+      regras,
+      semente: this.semente,
+      tentativa: this.tentativa,
+      vCorrerPxQ: this.p.correrVelMax / SUB,
+      topoDe: topoDaFase(this.fase),
+      hud: this.hud,
+      camadaEtiquetas: this.hud.camada,
+      nomeTeclaInstalar: () => teclas.map((c) => nomeDaTecla(c)).join('/'),
+      aoFechar: (resultado, lev) => {
+        this.encerrada = true;
+        this.ctx.toque.mostrar(false);
+        this.resultado = new TelaResultado(
+          this.ctx,
+          { fase: this.fase, lev, resultado, semente: this.semente },
+          {
+            jogarDeNovo: () => this.scene.restart({ faseId: this.faseId }),
+            refazer: () =>
+              this.scene.restart({
+                faseId: this.faseId,
+                semente: this.semente,
+                tentativa: lev.tentativa + 1,
+              }),
+            sair: () => this.scene.start('Titulo'),
+          },
+        );
+      },
+    });
+    this.miniPerfil = new MiniPerfil(this.hud.camada, this.fase);
   }
 
   private quadroDoSprite(): string {
@@ -227,12 +301,21 @@ export class CenaFase extends Phaser.Scene {
   }
 
   private alvoCamera() {
+    const x = this.jogador.x / SUB;
+    // Durante a leitura, se o nível estiver perto, a câmera enquadra Romário e o nível juntos.
+    let deslocamento = 0;
+    const c = this.controle;
+    if (c && (c.estado === 'lendoRe' || c.estado === 'lendoVante')) {
+      const xNivel = this.fase.mundo.xDeMetros(c.lev.lances.at(-1)?.xNivel ?? 0) / SUB;
+      if (Math.abs(xNivel - x) < 200) deslocamento = (xNivel - x) / 2 - this.jogador.direcao * 64;
+    }
     return {
-      x: this.jogador.x / SUB,
+      x,
       y: this.jogador.y / SUB,
       direcao: this.jogador.direcao,
       movendo: this.jogador.vx !== 0,
       noChao: this.jogador.noChao,
+      deslocamento,
     };
   }
 
@@ -257,6 +340,12 @@ export class CenaFase extends Phaser.Scene {
           this.fecharPausa();
           this.scene.start('Titulo');
         },
+        caderneta: this.controle
+          ? () =>
+              tabelaCaderneta(
+                linhasCaderneta(this.controle!.lev.cfg.rnInicial.cota, this.controle!.lev.lances),
+              )
+          : undefined,
       },
       motivo,
     );
@@ -284,6 +373,10 @@ export class CenaFase extends Phaser.Scene {
 
   private encerrar(): void {
     this.fecharPausa();
+    this.resultado?.fechar();
+    this.resultado = null;
+    this.controle?.destruir();
+    this.miniPerfil?.destruir();
     this.hud?.destruir();
     for (const fn of this.limpar) fn();
     this.limpar = [];

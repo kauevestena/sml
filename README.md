@@ -6,9 +6,10 @@ nivelamento geométrico pelo método das visadas iguais e nivelamento trigonomé
 *Bilingual (PT-BR/EN) educational browser platformer for Surveying II: balanced-sight differential leveling and
 trigonometric leveling.* [English below](#english).
 
-> **Status**: spec 001 (fundação de plataforma) implementada — fase técnica de teste jogável com física estilo
-> clássico, pixel art de 16 bits própria (cerrado, obra e topografia) com fundo em parallax, teclado/gamepad/toque,
-> PT-BR/EN. Próxima etapa: spec 002 (nivelamento geométrico).
+> **Status**: specs 001 (fundação de plataforma) e 002 (nivelamento geométrico por visadas iguais) implementadas.
+> A fase de teste de nivelamento tem miras que se alternam, Lagartonho montando o nível no ponto médio, leituras
+> simuladas com erros, fechamento na RN final com tolerância n·√k e caderneta em CSV. A arte é pixel art de 16
+> bits própria (cerrado, obra e topografia). Próxima etapa: spec 003 (nivelamento trigonométrico).
 > Desenvolvimento orientado por specs com [GitHub Spec Kit](https://github.github.com/spec-kit/).
 >
 > **Jogar**: <https://kauevestena.github.io/str/> (publicado pelo GitHub Actions a cada merge na `main`).
@@ -60,19 +61,24 @@ npm ci
 npm run dev
 ```
 
-Abra <http://localhost:5173/str/>. Para ir direto à fase de teste: `?fase=teste-001`.
+Abra <http://localhost:5173/str/>. Para ir direto a uma fase: `?fase=teste-001` (plataforma) ou
+`?fase=teste-002` (nivelamento); `&semente=42` fixa os erros simulados.
 
 | Comando | O que faz |
 |---|---|
 | `npm test` | Testes unitários (Vitest) com cobertura do domínio |
+| `npm run perf` | Teste de desempenho da faixa válida (sem cobertura) |
 | `npm run e2e` | Testes de fumaça no navegador (Playwright) |
 | `npm run lint` / `npm run typecheck` / `npm run format:check` | Qualidade de código |
-| `npm run validar-fases` | Valida `public/data/fases/*.json` contra o esquema |
+| `npm run validar-fases` | Valida as fases e `regras.json` contra os esquemas e confere se as fases de nivelamento podem ser concluídas |
 | `npm run tiled-para-fase -- mapa.tmj saida.json` | Converte um mapa do Tiled para o formato de fase |
 | `npm run build && npm run orcamento` | Build de produção e checagem do limite de 3 MB |
 
 Controles padrão: setas/WASD movem, Z/Espaço pula, X/Shift corre, C instala/troca, Esc/Enter pausa
-(remapeáveis em Opções; nunca com Ctrl/Alt/Cmd). Gamepad: direcional, A pula, B/X corre, Start pausa.
+(remapeáveis em Opções; nunca com Ctrl/Alt/Cmd). Gamepad: direcional, A pula, B/X corre, Y instala, Start pausa.
+
+Nivelamento: leve a mira até a faixa ciano e aperte C (Y no controle) para fincá-la como vante. Pare antes de
+instalar, para a mira não ficar inclinada. A última mira vai sobre a RN final, com a bandeira.
 
 ## Como contribuir (Spec Kit)
 

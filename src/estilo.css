@@ -273,7 +273,7 @@ body {
 
 .hud-levantamento {
   left: calc(var(--u) * 7);
-  min-width: calc(var(--u) * 80);
+  max-width: calc(var(--u) * 116);
 }
 
 .hud-status {
@@ -313,6 +313,221 @@ body {
   box-shadow:
     0 0 0 var(--u) var(--tinta),
     inset 0 0 0 var(--u) #e53935;
+}
+
+/* Nivelamento (spec 002): etiquetas de leitura, mini-perfil, resultado e caderneta. */
+.etiqueta-leitura {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: 0 calc(var(--u) * 2);
+  font-size: calc(var(--u) * 7);
+  font-weight: 700;
+  color: #fff;
+  background: rgba(28, 20, 38, 0.8);
+  border-radius: var(--u);
+  text-shadow: none;
+  white-space: nowrap;
+}
+
+.etiqueta-motivo {
+  font-size: calc(var(--u) * 6);
+  font-weight: 400;
+  color: #e8eaee;
+  background: rgba(70, 74, 84, 0.85);
+}
+
+.mini-perfil {
+  position: absolute;
+  top: calc(var(--u) * 4);
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(var(--u) * 128);
+  height: calc(var(--u) * 24);
+  image-rendering: pixelated;
+  box-shadow: 0 0 0 var(--u) var(--tinta);
+  border-radius: var(--u);
+}
+
+.hud-levantamento .hud-valor {
+  font-size: calc(var(--u) * 6.5);
+}
+
+.menu-resultado {
+  max-width: 96%;
+  max-height: 94%;
+  padding: calc(var(--u) * 5) calc(var(--u) * 6);
+  font-size: calc(var(--u) * 7);
+}
+
+.resultado .menu-titulo {
+  font-size: calc(var(--u) * 10);
+}
+
+.resultado-situacao {
+  margin: 0 0 calc(var(--u) * 3);
+  font-size: calc(var(--u) * 10);
+  font-weight: 700;
+}
+
+.situacao-aprovado {
+  color: #8fe06a;
+}
+
+.situacao-foraTolerancia {
+  color: #ffd23a;
+}
+
+.situacao-rejeitado {
+  color: #ff6b6b;
+}
+
+.resultado-estrelas {
+  margin-left: calc(var(--u) * 6);
+  letter-spacing: calc(var(--u) * 2);
+  color: #ffd23a;
+}
+
+.resultado-resumo {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: calc(var(--u) * 1) calc(var(--u) * 8);
+  justify-content: center;
+  margin: 0 0 calc(var(--u) * 3);
+  text-align: left;
+}
+
+.resultado-resumo dt {
+  color: var(--laranja-claro);
+}
+
+.resultado-resumo dd {
+  margin: 0;
+  text-align: right;
+}
+
+.resultado-nota {
+  margin: calc(var(--u) * 2) auto;
+  max-width: calc(var(--u) * 300);
+  font-size: calc(var(--u) * 6);
+  color: var(--creme);
+}
+
+.resultado-nota.alerta {
+  color: #ffd23a;
+}
+
+.resultado-perfil {
+  margin: calc(var(--u) * 3) auto;
+  max-width: calc(var(--u) * 320);
+}
+
+.resultado-perfil figcaption {
+  font-size: calc(var(--u) * 6);
+  color: #c9c3e8;
+}
+
+.perfil-svg {
+  width: 100%;
+  background: rgba(140, 208, 248, 0.25);
+  border-radius: var(--u);
+}
+
+.perfil-terreno {
+  fill: rgba(189, 106, 58, 0.55);
+  stroke: #8fd04e;
+  stroke-width: 1;
+}
+
+.perfil-levantado {
+  fill: none;
+  stroke: var(--laranja);
+  stroke-width: 1.5;
+}
+
+.perfil-ponto {
+  fill: #fff;
+  stroke: var(--tinta);
+  stroke-width: 1;
+}
+
+.caderneta {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: calc(var(--u) * 3) 0;
+}
+
+.caderneta-tabela {
+  border-collapse: collapse;
+  font-size: calc(var(--u) * 5.5);
+  text-shadow: none;
+  white-space: nowrap;
+}
+
+.caderneta-tabela th,
+.caderneta-tabela td {
+  padding: calc(var(--u) * 0.75) calc(var(--u) * 2);
+  border: calc(var(--u) * 0.5) solid rgba(125, 112, 204, 0.6);
+  text-align: right;
+}
+
+.caderneta-tabela th {
+  color: var(--laranja-claro);
+  background: rgba(28, 20, 38, 0.6);
+}
+
+.caderneta-tabela td:first-child,
+.caderneta-tabela td:last-child {
+  text-align: left;
+}
+
+.caderneta-tabela tr.com-alerta td:last-child {
+  color: #ffd23a;
+}
+
+@media print {
+  #jogo,
+  .hud,
+  .toque,
+  .menu-itens,
+  .menu-dica {
+    display: none !important;
+  }
+
+  html,
+  body {
+    overflow: visible;
+    height: auto;
+    background: #fff;
+  }
+
+  #ui {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    --u: 2px;
+    color: #000;
+  }
+
+  .tela-resultado {
+    position: static;
+    display: block;
+    background: none;
+  }
+
+  .menu-resultado {
+    max-height: none;
+    max-width: none;
+    overflow: visible;
+    background: none;
+    box-shadow: none;
+    color: #000;
+    text-shadow: none;
+  }
+
+  .menu-resultado * {
+    color: #000 !important;
+    text-shadow: none !important;
+  }
 }
 
 /* Controles de toque */
@@ -385,7 +600,7 @@ body.com-toque .toque:not([hidden]) {
 
 .toque-pausa {
   left: 50%;
-  top: calc(var(--u) * 4);
+  top: calc(var(--u) * 32);
   transform: translateX(-50%);
   width: calc(var(--u) * 18);
   height: calc(var(--u) * 14);

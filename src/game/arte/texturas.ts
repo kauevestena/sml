@@ -17,6 +17,14 @@ import {
 } from './objetos.ts';
 import { criarImagem, pintar, type Imagem } from './pixel.ts';
 import { ALTURA_QUADRO, folhaRomario, LARGURA_QUADRO, NOMES_QUADROS } from './romario.ts';
+import {
+  folhaLagartonho,
+  LARGURA_LAGARTONHO,
+  mira,
+  miraRecolhida,
+  nivelTripe,
+  QUADROS_LAGARTONHO,
+} from './topografia.ts';
 
 export const ARVORES = 3;
 export const QUADROS_POEIRA = 4;
@@ -27,6 +35,12 @@ export function paraCanvas(img: Imagem): HTMLCanvasElement {
   canvas.height = img.altura;
   canvas.getContext('2d')!.putImageData(new ImageData(img.dados, img.largura, img.altura), 0, 0);
   return canvas;
+}
+
+/** Troca o conteúdo de uma textura (ex.: a faixa válida, redesenhada a cada ponto de mudança). */
+export function substituir(cena: Phaser.Scene, chave: string, img: Imagem): void {
+  if (cena.textures.exists(chave)) cena.textures.remove(chave);
+  cena.textures.addCanvas(chave, paraCanvas(img));
 }
 
 /** Registra a imagem como textura (se ainda não existir) com quadros opcionais em grade horizontal. */
@@ -72,6 +86,10 @@ export function gerarTexturas(cena: Phaser.Scene): void {
   for (const nome of NOMES_DECORACOES) registrar(cena, `deco-${nome}`, () => decoracao(nome));
   for (let i = 0; i < ARVORES; i++)
     registrar(cena, `arvore-${i}`, () => arvoreCerrado(i + 1, TONS_COPA, TONS_TRONCO));
+  registrar(cena, 'mira', mira);
+  registrar(cena, 'mira-aljava', miraRecolhida);
+  registrar(cena, 'nivel', nivelTripe);
+  registrar(cena, 'lagartonho', folhaLagartonho, { nomes: QUADROS_LAGARTONHO, largura: LARGURA_LAGARTONHO });
   registrar(cena, 'ceu', () => ceu(216));
   registrar(cena, 'nuvens', () => nuvens());
   registrar(cena, 'chapadas', () => chapadas(260));
@@ -84,6 +102,16 @@ export function gerarTexturas(cena: Phaser.Scene): void {
       key: 'baliza-tremular',
       frames: numeros(QUADROS_BANDEIRA).map((frame) => ({ key: 'baliza', frame })),
       frameRate: 8,
+      repeat: -1,
+    });
+  if (!anims.exists('lagartonho-correr'))
+    anims.create({
+      key: 'lagartonho-correr',
+      frames: [
+        { key: 'lagartonho', frame: 'correr1' },
+        { key: 'lagartonho', frame: 'correr2' },
+      ],
+      frameRate: 12,
       repeat: -1,
     });
   if (!anims.exists('poeira'))

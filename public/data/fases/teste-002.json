@@ -1,0 +1,88 @@
+{
+  "versaoEsquema": 1,
+  "id": "teste-002",
+  "mundo": 0,
+  "nome": {
+    "pt-BR": "Fase de teste: nivelamento",
+    "en": "Test stage: leveling"
+  },
+  "regras": {
+    "visadaMaxM": 50
+  },
+  "perfil": {
+    "trechos": [
+      {
+        "vertices": [
+          [0, 100],
+          [60, 100],
+          [90, 101.5],
+          [110, 101.5],
+          [130, 103.5],
+          [150, 103.5],
+          [158, 104.8],
+          [166, 103.5],
+          [176, 103.5],
+          [210, 101.8],
+          [270, 101.8],
+          [300, 103],
+          [340, 103]
+        ]
+      }
+    ]
+  },
+  "plataformas": [
+    {
+      "x": 96,
+      "zTopo": 104,
+      "largura": 4,
+      "altura": 0.5,
+      "tipo": "solida"
+    },
+    {
+      "x": 228,
+      "zTopo": 104.3,
+      "largura": 6,
+      "altura": 0.25,
+      "tipo": "atravessavel"
+    }
+  ],
+  "rns": [
+    {
+      "id": "RN-A",
+      "x": 5,
+      "cota": 100.0,
+      "tipo": "inicial"
+    },
+    {
+      "id": "RN-B",
+      "x": 330,
+      "cota": 103.0,
+      "tipo": "final"
+    }
+  ],
+  "obstaculos": [
+    {
+      "tipo": "agua",
+      "x0": 222,
+      "x1": 223.5
+    },
+    {
+      "tipo": "agua",
+      "x0": 247,
+      "x1": 250
+    },
+    {
+      "tipo": "lama",
+      "x0": 34,
+      "x1": 36
+    }
+  ],
+  "inicio": {
+    "xRomario": 8
+  },
+  "limites": {
+    "xMin": 0,
+    "xMax": 340,
+    "zQueda": 94
+  }
+}
