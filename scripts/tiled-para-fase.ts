@@ -82,6 +82,18 @@ export function converterTiled(mapa: MapaTiled) {
 
   const lacunas = perfil.lacunas();
   const zMin = Math.min(...trechos.flatMap((t) => t.vertices.map(([, z]) => z)));
+  const entidades = camada('entidades').map((o) => {
+    const x = xM(o.x);
+    const zChao = perfil.z(x);
+    const z = zM(o.y);
+    const props = Object.fromEntries((o.properties ?? []).map((pr) => [pr.name, pr.value]));
+    return {
+      tipo: String(o.name ?? prop(o.properties, 'tipo') ?? 'piquete'),
+      x,
+      ...(zChao !== null && Math.abs(z - zChao) <= 0.001 ? {} : { z }),
+      ...(Object.keys(props).length > 0 ? { props } : {}),
+    };
+  });
   return {
     versaoEsquema: 1,
     id: String(prop(mapa.properties, 'id') ?? 'teste-000'),
@@ -94,6 +106,7 @@ export function converterTiled(mapa: MapaTiled) {
     plataformas,
     rns,
     abismos: lacunas.map((l, i) => ({ id: `abismo-${i + 1}`, x0: l.x0, x1: l.x1 })),
+    ...(entidades.length > 0 ? { entidades } : {}),
     inicio: { xRomario: inicio ? xM(inicio.x) : arred(perfil.xMin + 2) },
     limites: {
       xMin: perfil.xMin,

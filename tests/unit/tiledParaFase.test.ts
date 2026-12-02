@@ -49,6 +49,20 @@ const mapa: MapaTiled = {
         { name: 'RN-2', x: 800, y: 144, point: true, properties: [{ name: 'tipo', value: 'final' }] },
       ],
     },
+    {
+      name: 'entidades',
+      type: 'objectgroup',
+      objects: [
+        { name: 'tatu-bola', x: 160, y: 160, point: true },
+        {
+          name: 'caixa',
+          x: 240,
+          y: 160,
+          point: true,
+          properties: [{ name: 'epi', value: 'perneira' }],
+        },
+      ],
+    },
   ],
 };
 
@@ -70,6 +84,10 @@ describe('conversor Tiled → fase', () => {
       tipo: 'atravessavel',
     });
     expect(fase.inicio.xRomario).toBe(3);
+    expect(fase.entidades).toEqual([
+      { tipo: 'tatu-bola', x: 10 },
+      { tipo: 'caixa', x: 15, props: { epi: 'perneira' } },
+    ]);
     expect(() => carregarFase(fase)).not.toThrow();
   });
 

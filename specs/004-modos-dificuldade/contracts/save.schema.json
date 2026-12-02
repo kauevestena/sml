@@ -13,6 +13,23 @@
     "piquetes": { "type": "integer", "minimum": 0 },
     "ultimaDificuldade": { "$ref": "#/$defs/dificuldade" },
     "mostrarMotivos": { "type": "boolean" },
+    "bestiario": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "tatu-bola",
+          "quero-quero",
+          "formigueiro",
+          "pernilongos",
+          "marimbondos",
+          "saci",
+          "boitata",
+          "mula-sem-cabeca"
+        ]
+      },
+      "description": "Criaturas já encontradas neste save (spec 005, FR-009)."
+    },
     "mapa": {
       "type": "object",
       "required": ["posicao", "concluidas"],

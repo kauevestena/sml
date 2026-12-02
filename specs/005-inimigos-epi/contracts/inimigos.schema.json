@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kauevestena.github.io/str/schemas/inimigos.schema.json",
+  "title": "Parâmetros de inimigos e EPIs (spec 005)",
+  "description": "Parâmetros de jogo (sem norma) para criaturas do bestiário, pisão e EPIs complementares.",
+  "type": "object",
+  "required": ["versaoEsquema", "nota", "pisaoVyPxQ", "alcanceEncontroM", "epi", "criaturas"],
+  "additionalProperties": false,
+  "properties": {
+    "versaoEsquema": { "const": 1 },
+    "nota": { "type": "string", "minLength": 1 },
+    "pisaoVyPxQ": { "type": "number", "exclusiveMaximum": 0 },
+    "alcanceEncontroM": { "type": "number", "exclusiveMinimum": 0 },
+    "epi": {
+      "type": "object",
+      "required": ["invulneravelS", "repelenteS", "alcanceCaixaM"],
+      "additionalProperties": false,
+      "properties": {
+        "invulneravelS": { "type": "number", "exclusiveMinimum": 0 },
+        "repelenteS": { "type": "number", "exclusiveMinimum": 0 },
+        "alcanceCaixaM": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "criaturas": {
+      "type": "object",
+      "required": [
+        "tatuBola",
+        "queroQuero",
+        "formigueiro",
+        "pernilongos",
+        "marimbondos",
+        "saci",
+        "boitata",
+        "mulaSemCabeca"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "tatuBola": {
+          "type": "object",
+          "required": ["velocidadeMS", "rolandoMS", "enroladoS", "gracaChuteS", "alcanceMiraM"],
+          "additionalProperties": false,
+          "properties": {
+            "velocidadeMS": { "type": "number", "exclusiveMinimum": 0 },
+            "rolandoMS": { "type": "number", "exclusiveMinimum": 0 },
+            "enroladoS": { "type": "number", "exclusiveMinimum": 0 },
+            "gracaChuteS": { "type": "number", "exclusiveMinimum": 0 },
+            "alcanceMiraM": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "queroQuero": {
+          "type": "object",
+          "required": ["gatilhoM", "rasanteMS", "alturaVooM", "pausaS"],
+          "additionalProperties": false,
+          "properties": {
+            "gatilhoM": { "type": "number", "exclusiveMinimum": 0 },
+            "rasanteMS": { "type": "number", "exclusiveMinimum": 0 },
+            "alturaVooM": { "type": "number", "exclusiveMinimum": 0 },
+            "pausaS": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "formigueiro": {
+          "type": "object",
+          "required": ["larguraM"],
+          "additionalProperties": false,
+          "properties": {
+            "larguraM": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "pernilongos": {
+          "type": "object",
+          "required": ["gatilhoM", "velocidadeMS", "fugaMS", "amplitudeM", "frequenciaHz", "alturaBaseM"],
+          "additionalProperties": false,
+          "properties": {
+            "gatilhoM": { "type": "number", "exclusiveMinimum": 0 },
+            "velocidadeMS": { "type": "number", "exclusiveMinimum": 0 },
+            "fugaMS": { "type": "number", "exclusiveMinimum": 0 },
+            "amplitudeM": { "type": "number", "exclusiveMinimum": 0 },
+            "frequenciaHz": { "type": "number", "exclusiveMinimum": 0 },
+            "alturaBaseM": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "marimbondos": {
+          "type": "object",
+          "required": ["gatilhoM", "velocidadeMS", "fugaMS", "alturaCasaM"],
+          "additionalProperties": false,
+          "properties": {
+            "gatilhoM": { "type": "number", "exclusiveMinimum": 0 },
+            "velocidadeMS": { "type": "number", "exclusiveMinimum": 0 },
+            "fugaMS": { "type": "number", "exclusiveMinimum": 0 },
+            "alturaCasaM": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "saci": {
+          "type": "object",
+          "required": ["gatilhoM", "velocidadeMS", "alcanceMiraM"],
+          "additionalProperties": false,
+          "properties": {
+            "gatilhoM": { "type": "number", "exclusiveMinimum": 0 },
+            "velocidadeMS": { "type": "number", "exclusiveMinimum": 0 },
+            "alcanceMiraM": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "boitata": {
+          "type": "object",
+          "required": ["velocidadeMS", "amplitudeM", "frequenciaHz", "patrulhaM", "alturaBaseM"],
+          "additionalProperties": false,
+          "properties": {
+            "velocidadeMS": { "type": "number", "exclusiveMinimum": 0 },
+            "amplitudeM": { "type": "number", "exclusiveMinimum": 0 },
+            "frequenciaHz": { "type": "number", "exclusiveMinimum": 0 },
+            "patrulhaM": { "type": "number", "exclusiveMinimum": 0 },
+            "alturaBaseM": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "mulaSemCabeca": {
+          "type": "object",
+          "required": ["gatilhoM", "velocidadeMS", "arenaM", "investidas", "pausaS"],
+          "additionalProperties": false,
+          "properties": {
+            "gatilhoM": { "type": "number", "exclusiveMinimum": 0 },
+            "velocidadeMS": { "type": "number", "exclusiveMinimum": 0 },
+            "arenaM": { "type": "number", "exclusiveMinimum": 0 },
+            "investidas": { "type": "integer", "minimum": 1 },
+            "pausaS": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        }
+      }
+    }
+  }
+}
+

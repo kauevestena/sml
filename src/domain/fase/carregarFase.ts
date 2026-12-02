@@ -3,6 +3,7 @@
  * Validação estrutural + consistência geométrica; o esquema JSON completo é verificado nos testes e no
  * script `npm run validar-fases` (Ajv).
  */
+import { ehEpiComplementar, ehTipoCriatura } from '../inimigos/catalogo.ts';
 import { criarMundo, type Mundo, type PlataformaDef } from '../terreno/mundo.ts';
 import { Perfil, type PontoXZ } from '../terreno/perfil.ts';
 
@@ -39,7 +40,12 @@ export interface FaseDef {
     readonly zTopo: number;
   }[];
   readonly abismos?: readonly { readonly id: string; readonly x0: number; readonly x1: number }[];
-  readonly entidades?: readonly { readonly tipo: string; readonly x: number; readonly z?: number }[];
+  readonly entidades?: readonly {
+    readonly tipo: string;
+    readonly x: number;
+    readonly z?: number;
+    readonly props?: Readonly<Record<string, unknown>>;
+  }[];
   readonly inicio: { readonly xRomario: number };
   readonly limites: { readonly xMin: number; readonly xMax: number; readonly zQueda: number };
 }
@@ -132,6 +138,19 @@ export function carregarFase(dado: unknown): FaseCarregada {
       ehNumero(p.x) && ehNumero(p.zTopo) && p.largura > 0 && p.altura > 0,
       `Fase ${def.id}: plataforma inválida em x = ${String(p.x)}.`,
     );
+  }
+
+  for (const e of def.entidades ?? []) {
+    const tipoValido = e.tipo === 'piquete' || e.tipo === 'caixa' || ehTipoCriatura(e.tipo);
+    exigir(tipoValido, `Fase ${def.id}: entidade de tipo desconhecido "${String(e.tipo)}".`);
+    exigir(
+      ehNumero(e.x) && e.x >= def.limites.xMin && e.x <= def.limites.xMax,
+      `Fase ${def.id}: entidade "${e.tipo}" fora dos limites em x = ${String(e.x)}.`,
+    );
+    if (e.z !== undefined) exigir(ehNumero(e.z), `Fase ${def.id}: z inválido na entidade "${e.tipo}".`);
+    if (e.tipo === 'caixa') {
+      exigir(ehEpiComplementar(e.props?.epi), `Fase ${def.id}: caixa em x = ${e.x} exige props.epi válido.`);
+    }
   }
 
   let zTopo = -Infinity;

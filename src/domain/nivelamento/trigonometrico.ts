@@ -4,6 +4,7 @@
  * sempre calculada e exibida, ainda que desprezível em lances curtos.
  */
 import type { Rng } from '../rng.ts';
+import type { AlertaLance } from './lance.ts';
 import { arredMm } from './leituras.ts';
 import type { Regras } from './regras.ts';
 
@@ -13,6 +14,7 @@ export interface PontoTrig {
   readonly nome: string;
   readonly x: number;
   readonly cotaVerdadeiraM: number;
+  readonly perturbacaoMm?: number;
 }
 
 export interface LanceTrigonometrico {
@@ -33,6 +35,7 @@ export interface LanceTrigonometrico {
   readonly correcaoCrMm: number;
   readonly desnivelM: number;
   readonly desnivelVerdadeiroM: number;
+  readonly alertas: readonly AlertaLance[];
   readonly componentesErro: {
     readonly angularSeg: number;
     readonly distanciaMm: number;
@@ -95,9 +98,14 @@ export function simularLanceTrig(
   const hsMm = sorteio(erro.alturaMm);
   const dh = Math.abs(pontoVante.x - pontoRe.x);
   const correcao = correcaoCurvRefrM(dh, regras);
-  // Geometria verdadeira (alturas reais) com o abaixamento aparente do alvo.
+  // Geometria verdadeira (alturas reais) com o abaixamento aparente do alvo e eventual perturbação do PM.
+  const perturbacaoM = (pontoRe.perturbacaoMm ?? 0) / 1000;
   const dv =
-    pontoVante.cotaVerdadeiraM + hs + hsMm / 1000 - (pontoRe.cotaVerdadeiraM + hi + hiMm / 1000) - correcao;
+    pontoVante.cotaVerdadeiraM +
+    hs +
+    hsMm / 1000 -
+    (pontoRe.cotaVerdadeiraM - perturbacaoM + hi + hiMm / 1000) -
+    correcao;
   const diVerdadeira = Math.hypot(dh, dv);
   const zVerdadeiro = Math.atan2(dh, dv) / RAD;
   const angularSeg = sorteio(erro.estacaoAngularSeg);
@@ -119,6 +127,7 @@ export function simularLanceTrig(
     correcaoCrMm: correcaoCurvRefrM(dhM, regras) * 1000,
     desnivelM: arredMm(desnivelTrigLongo(hi, hs, diM, zenitalGraus, regras)),
     desnivelVerdadeiroM: pontoVante.cotaVerdadeiraM - pontoRe.cotaVerdadeiraM,
+    alertas: (pontoRe.perturbacaoMm ?? 0) !== 0 ? ['perturbado'] : [],
     componentesErro: { angularSeg, distanciaMm, hiMm, hsMm },
   };
 }

@@ -1,0 +1,62 @@
+{
+  "versaoEsquema": 1,
+  "nota": "Parâmetros de jogo da spec 005 (tipo jogo, sem norma): velocidades em m/s, tempos em s e quique do pisão em px/quadro a 60 Hz. O erro de perturbação do PM (5–30 mm) fica em regras.json.",
+  "pisaoVyPxQ": -4.5,
+  "alcanceEncontroM": 14,
+  "epi": {
+    "invulneravelS": 2,
+    "repelenteS": 15,
+    "alcanceCaixaM": 1.1
+  },
+  "criaturas": {
+    "tatuBola": {
+      "velocidadeMS": 1.8,
+      "rolandoMS": 10.0,
+      "enroladoS": 8.0,
+      "gracaChuteS": 0.25,
+      "alcanceMiraM": 0.6
+    },
+    "queroQuero": {
+      "gatilhoM": 9.0,
+      "rasanteMS": 6.5,
+      "alturaVooM": 2.6,
+      "pausaS": 1.2
+    },
+    "formigueiro": {
+      "larguraM": 1.4
+    },
+    "pernilongos": {
+      "gatilhoM": 12.0,
+      "velocidadeMS": 2.2,
+      "fugaMS": 5.0,
+      "amplitudeM": 0.45,
+      "frequenciaHz": 1.2,
+      "alturaBaseM": 1.1
+    },
+    "marimbondos": {
+      "gatilhoM": 7.5,
+      "velocidadeMS": 3.6,
+      "fugaMS": 5.5,
+      "alturaCasaM": 2.4
+    },
+    "saci": {
+      "gatilhoM": 18.0,
+      "velocidadeMS": 2.6,
+      "alcanceMiraM": 0.5
+    },
+    "boitata": {
+      "velocidadeMS": 2.8,
+      "amplitudeM": 0.9,
+      "frequenciaHz": 0.8,
+      "patrulhaM": 8.0,
+      "alturaBaseM": 1.2
+    },
+    "mulaSemCabeca": {
+      "gatilhoM": 11.0,
+      "velocidadeMS": 7.2,
+      "arenaM": 10.0,
+      "investidas": 3,
+      "pausaS": 0.8
+    }
+  }
+}

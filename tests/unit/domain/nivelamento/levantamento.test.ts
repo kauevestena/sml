@@ -163,4 +163,30 @@ describe('levantamento com abismo: nivelamento trigonométrico (spec 003)', () =
   it('a fase só com plataforma (sem abismo à frente) não troca de equipamento', () => {
     expect(novo().trocarEquipamento(60)).toEqual({ ok: false, regra: 'longeDoAbismo' });
   });
+
+  it('perturbação de PM (spec 005 FR-004): soma 5–30 mm uma vez por ré e marca alerta na caderneta (geométrico e trigonométrico)', () => {
+    const l = novo(11);
+    const erroMm = l.perturbarRe();
+    expect(erroMm).not.toBeNull();
+    expect(erroMm!).toBeGreaterThanOrEqual(5);
+    expect(erroMm!).toBeLessThanOrEqual(30);
+    // Segunda batida na mesma mira não acumula erro.
+    expect(l.perturbarRe()).toBeNull();
+    const r = l.instalar(90, 0, true);
+    expect(r.ok).toBe(true);
+    if (r.ok && r.lance.tipo === 'geometrico') {
+      expect(r.lance.pontoRe.perturbacaoMm).toBeCloseTo(erroMm!, 6);
+      expect(r.lance.alertas).toContain('perturbado');
+    }
+
+    // No trigonométrico também propaga o erro e o alerta na caderneta.
+    const lt = novoTrig();
+    lt.instalar(60, 0, true);
+    lt.instalar(98, 0, true);
+    const eTrig = lt.perturbarRe();
+    expect(eTrig).not.toBeNull();
+    lt.trocarEquipamento(95);
+    const m = lt.medirTrigonometrico(120);
+    expect(m.ok && m.lance.tipo === 'trigonometrico' && m.lance.alertas).toEqual(['perturbado']);
+  });
 });

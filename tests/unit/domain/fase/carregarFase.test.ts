@@ -100,6 +100,9 @@ describe('carregarFase', () => {
       },
     ],
     ['zQueda acima do terreno', () => ({ ...base(), limites: { xMin: 0, xMax: 260, zQueda: 200 } })],
+    ['entidade de tipo desconhecido', () => ({ ...base(), entidades: [{ tipo: 'dragao', x: 10 }] })],
+    ['caixa sem epi válido', () => ({ ...base(), entidades: [{ tipo: 'caixa', x: 10, props: {} }] })],
+    ['entidade fora dos limites', () => ({ ...base(), entidades: [{ tipo: 'tatu-bola', x: 999 }] })],
   ])('rejeita: %s', (_nome, fabricar) => {
     expect(() => carregarFase(fabricar())).toThrow(ErroFase);
   });

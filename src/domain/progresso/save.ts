@@ -3,6 +3,7 @@
  * vidas, piquetes, progresso do mapa e recordes. Funções puras — a escrita em localStorage fica em
  * `src/persistencia/saves.ts`. Campos inválidos voltam ao padrão sem descartar o resto (SC-003).
  */
+import { ehTipoCriatura, type TipoCriatura } from '../inimigos/catalogo.ts';
 import {
   DIFICULDADES,
   ehDificuldade,
@@ -31,6 +32,7 @@ export interface Save {
   readonly piquetes: number;
   readonly ultimaDificuldade: Dificuldade;
   readonly mostrarMotivos: boolean;
+  readonly bestiario: readonly TipoCriatura[];
   readonly mapa: { readonly posicao: string | null; readonly concluidas: readonly string[] };
   readonly recordes: Readonly<Record<string, Readonly<Partial<Record<ChaveRecorde, Recorde>>>>>;
 }
@@ -43,6 +45,7 @@ export function saveNovo(tipo: Modo, p: ParametrosModos): Save {
     piquetes: 0,
     ultimaDificuldade: 'facil',
     mostrarMotivos: tipo === 'treinamento',
+    bestiario: [],
     mapa: { posicao: null, concluidas: [] },
     recordes: {},
   };
@@ -71,6 +74,9 @@ export function normalizarSave(bruto: unknown, tipo: Modo, p: ParametrosModos): 
   const concluidas = Array.isArray(mapa.concluidas)
     ? [...new Set(mapa.concluidas.filter((c): c is string => typeof c === 'string'))]
     : [];
+  const bestiario = Array.isArray(bruto.bestiario)
+    ? [...new Set(bruto.bestiario.filter(ehTipoCriatura))]
+    : [];
   const recordes: Record<string, Partial<Record<ChaveRecorde, Recorde>>> = {};
   if (ehObjeto(bruto.recordes)) {
     for (const [fase, porChave] of Object.entries(bruto.recordes)) {
@@ -90,6 +96,7 @@ export function normalizarSave(bruto: unknown, tipo: Modo, p: ParametrosModos): 
     piquetes: inteiroNaoNeg(bruto.piquetes) ? bruto.piquetes % p.piquetesPorVida : 0,
     ultimaDificuldade: ehDificuldade(bruto.ultimaDificuldade) ? bruto.ultimaDificuldade : 'facil',
     mostrarMotivos: typeof bruto.mostrarMotivos === 'boolean' ? bruto.mostrarMotivos : padrao.mostrarMotivos,
+    bestiario,
     mapa: { posicao: typeof mapa.posicao === 'string' ? mapa.posicao : null, concluidas },
     recordes,
   };
@@ -132,6 +139,12 @@ export function escolherDificuldade(save: Save, d: Dificuldade): Save {
 
 export function alternarMotivos(save: Save): Save {
   return { ...save, mostrarMotivos: !save.mostrarMotivos };
+}
+
+/** Registra o primeiro encontro de uma criatura no Bestiário do save (spec 005, FR-009). */
+export function encontrarCriatura(save: Save, especie: TipoCriatura): { save: Save; nova: boolean } {
+  if (save.bestiario.includes(especie)) return { save, nova: false };
+  return { save: { ...save, bestiario: [...save.bestiario, especie] }, nova: true };
 }
 
 /**

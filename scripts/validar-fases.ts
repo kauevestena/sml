@@ -9,8 +9,11 @@ import esquemaRegras from '../specs/002-nivelamento-geometrico/contracts/regras.
 import arquivoRegras from '../public/data/regras.json' with { type: 'json' };
 import esquemaModos from '../specs/004-modos-dificuldade/contracts/modos.schema.json' with { type: 'json' };
 import arquivoModos from '../public/data/modos.json' with { type: 'json' };
+import esquemaInimigos from '../specs/005-inimigos-epi/contracts/inimigos.schema.json' with { type: 'json' };
+import arquivoInimigos from '../public/data/inimigos.json' with { type: 'json' };
 import arquivoFisica from '../public/data/fisica.json' with { type: 'json' };
 import { carregarFase, type FaseCarregada } from '../src/domain/fase/carregarFase.ts';
+import { carregarParametrosInimigos } from '../src/domain/inimigos/parametros.ts';
 import { Levantamento } from '../src/domain/nivelamento/levantamento.ts';
 import { carregarRegras, resolverRegras, type Regras } from '../src/domain/nivelamento/regras.ts';
 import { carregarParametrosModos, DIFICULDADES } from '../src/domain/modos/modos.ts';
@@ -37,6 +40,14 @@ if (!validarModos(arquivoModos)) {
 }
 const modos = carregarParametrosModos(arquivoModos);
 console.log('✔ public/data/modos.json');
+
+const validarInimigos = ajv.compile(esquemaInimigos);
+if (!validarInimigos(arquivoInimigos)) {
+  console.error(`✘ public/data/inimigos.json: ${JSON.stringify(validarInimigos.errors)}`);
+  process.exit(1);
+}
+carregarParametrosInimigos(arquivoInimigos);
+console.log('✔ public/data/inimigos.json');
 /** Correr (px/quadro a 60 Hz, 16 px/m) em m/s: velocidade do jogador de referência. */
 const V_CORRER_MS = (arquivoFisica.correrVelMax * 60) / 16;
 

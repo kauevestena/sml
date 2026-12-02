@@ -241,9 +241,21 @@
           "tipo",
           "x"
         ],
+        "additionalProperties": false,
         "properties": {
           "tipo": {
-            "type": "string"
+            "enum": [
+              "piquete",
+              "caixa",
+              "tatu-bola",
+              "quero-quero",
+              "formigueiro",
+              "pernilongos",
+              "marimbondos",
+              "saci",
+              "boitata",
+              "mula-sem-cabeca"
+            ]
           },
           "x": {
             "type": "number"
@@ -252,9 +264,54 @@
             "type": "number"
           },
           "props": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "epi": {
+                "enum": [
+                  "perneira",
+                  "luvas",
+                  "repelente"
+                ]
+              },
+              "direcao": {
+                "enum": [
+                  -1,
+                  1
+                ]
+              },
+              "xMin": {
+                "type": "number"
+              },
+              "xMax": {
+                "type": "number"
+              }
+            }
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "tipo": {
+                  "const": "caixa"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "props"
+              ],
+              "properties": {
+                "props": {
+                  "required": [
+                    "epi"
+                  ]
+                }
+              }
+            }
+          }
+        ]
       }
     },
     "inicio": {

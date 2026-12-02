@@ -3,6 +3,7 @@ import arquivo from '../../../../public/data/modos.json' with { type: 'json' };
 import { carregarParametrosModos } from '../../../../src/domain/modos/modos.ts';
 import {
   coletarPiquetes,
+  encontrarCriatura,
   escolherDificuldade,
   lerSave,
   normalizarSave,
@@ -26,11 +27,27 @@ describe('save novo (FR-009, US5)', () => {
       piquetes: 0,
       ultimaDificuldade: 'facil',
       mostrarMotivos: true,
+      bestiario: [],
       mapa: { posicao: null, concluidas: [] },
       recordes: {},
     });
     expect(sr.tipo).toBe('speedrun');
     expect(sr.mostrarMotivos).toBe(false);
+  });
+
+  it('registra criaturas encontradas no Bestiário sem duplicar e normaliza entradas inválidas (spec 005 FR-009)', () => {
+    let s = saveNovo('speedrun', p);
+    const r1 = encontrarCriatura(s, 'tatu-bola');
+    expect(r1.nova).toBe(true);
+    expect(r1.save.bestiario).toEqual(['tatu-bola']);
+    const r2 = encontrarCriatura(r1.save, 'tatu-bola');
+    expect(r2.nova).toBe(false);
+    expect(r2.save.bestiario).toEqual(['tatu-bola']);
+    s = encontrarCriatura(r2.save, 'saci').save;
+    expect(s.bestiario).toEqual(['tatu-bola', 'saci']);
+
+    const norm = normalizarSave({ ...s, bestiario: ['tatu-bola', 'dragao', 42, 'tatu-bola'] }, 'speedrun', p);
+    expect(norm.bestiario).toEqual(['tatu-bola']);
   });
 });
 

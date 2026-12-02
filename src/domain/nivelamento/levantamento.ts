@@ -173,6 +173,18 @@ export class Levantamento {
     return this.resultado;
   }
 
+  /**
+   * Perturba a mira de ré atual (tatu-bola rolando ou redemoinho do Saci — spec 005 FR-004): sorteia erro
+   * vertical em `regras.erro.perturbacaoPmMm` (5–30 mm) uma única vez por ponto de mudança.
+   */
+  perturbarRe(): number | null {
+    if (this.resultado || this.re.perturbacaoMm !== 0) return null;
+    const [minMm, maxMm] = this.cfg.regras.erro.perturbacaoPmMm;
+    const erroMm = Math.round(this.rng.uniforme(minMm, maxMm) * 10) / 10;
+    this.re = { ...this.re, perturbacaoMm: erroMm };
+    return erroMm;
+  }
+
   // ——— Nivelamento trigonométrico (spec 003) ———
 
   /** Próximo abismo marcado à frente da ré atual (antes da RN final). */
