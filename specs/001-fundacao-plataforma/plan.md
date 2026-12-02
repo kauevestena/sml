@@ -42,8 +42,8 @@ Safari iOS; GitHub Pages
 | Princípio | Gate | Status |
 |---|---|---|
 | I. Correção Didática | Sem regras topográficas nesta feature; escala 1 m = 16 px documentada | ✅ |
-| II. Segurança do Trabalho | Sprite placeholder já com capacete/uniforme laranja | ✅ |
-| III. Originalidade/IP | Nenhum asset/código de terceiros além de Phaser (MIT) e placeholders CC0 registrados em `ASSETS.md` | ✅ |
+| II. Segurança do Trabalho | Sprite de Romário já com capacete/uniforme laranja e faixas refletivas | ✅ |
+| III. Originalidade/IP | Nenhum asset/código de terceiros além de Phaser (MIT) e da fonte Pixelify Sans (OFL); arte própria gerada por código, registrada em `ASSETS.md` | ✅ |
 | IV. Domínio puro testado | `src/domain/fisica` e `src/domain/terreno` sem import de Phaser; testes antes | ✅ |
 | V. Web estática leve | Vite build estático; orçamento verificado no CI | ✅ |
 | VI. Sensação clássica | Parâmetros em `fisica.json`; playtest registrado (SC-003) | ✅ |
@@ -85,10 +85,11 @@ src/
 │   └── fase/carregarFase.ts
 ├── game/
 │   ├── contexto.ts            # serviços compartilhados (registry)
-│   ├── arte/placeholders.ts   # pixel art provisória gerada por código (ASSETS.md)
+│   ├── arte/pixel.ts, romario.ts, terreno.ts, objetos.ts, cenario.ts  # pixel art 16 bits por código (puro)
+│   ├── arte/texturas.ts       # registro das imagens no TextureManager (ASSETS.md)
 │   ├── loop/passoFixo.ts
 │   ├── camera/cameraClassica.ts
-│   ├── render/terrenoRenderer.ts
+│   ├── render/terrenoRenderer.ts, parallax.ts
 │   ├── input/acoes.ts, mapeamento.ts, teclado.ts, gamepad.ts, toque.ts
 │   ├── ui/overlay.ts, menu.ts
 │   └── scenes/Boot.ts, Titulo.ts, FaseTeste.ts (cenas Phaser) + Hud.ts, Pausa.ts, Opcoes.ts (telas HTML)

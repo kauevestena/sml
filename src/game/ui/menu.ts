@@ -11,6 +11,8 @@ export interface ItemMenu {
 }
 
 export interface OpcoesMenu {
+  /** Cabeçalho personalizado (ex.: logotipo do título); substitui `titulo`. */
+  readonly cabecalho?: () => HTMLElement;
   readonly titulo?: () => string;
   readonly subtitulo?: () => string;
   readonly rodape?: () => string;
@@ -58,7 +60,8 @@ export class Menu {
 
   desenhar(): void {
     this.raiz.replaceChildren();
-    if (this.opcoes.titulo) this.raiz.appendChild(el('h1', 'menu-titulo', this.opcoes.titulo()));
+    if (this.opcoes.cabecalho) this.raiz.appendChild(this.opcoes.cabecalho());
+    else if (this.opcoes.titulo) this.raiz.appendChild(el('h1', 'menu-titulo', this.opcoes.titulo()));
     if (this.opcoes.subtitulo) this.raiz.appendChild(el('p', 'menu-subtitulo', this.opcoes.subtitulo()));
     const lista = el('ul', 'menu-itens');
     this.itens.forEach((item, i) => {

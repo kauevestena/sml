@@ -16,6 +16,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run --coverage",
+    "perf": "vitest run --config vitest.perf.config.ts",
     "test:watch": "vitest",
     "e2e": "playwright test --trace off",
     "validar-fases": "node --experimental-strip-types --no-warnings scripts/validar-fases.ts",
@@ -24,6 +25,7 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@fontsource/pixelify-sans": "5.3.0",
     "phaser": "4.2.1"
   },
   "devDependencies": {

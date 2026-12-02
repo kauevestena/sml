@@ -9,12 +9,14 @@ Guia para agentes trabalhando neste repositório.
 - Documentação em PT-BR; interface do jogo bilíngue PT-BR/EN (nenhum texto fora dos catálogos de i18n).
 - Fronteira de código: `src/domain/**` é TypeScript puro (sem `phaser`), determinístico (RNG com semente) e testado
   com Vitest antes da implementação; `src/game/**` usa Phaser.
+- Ao concluir um trabalho, abra um PR para a `main` a partir do branch de trabalho (pedido do autor).
 - Regras de nivelamento: valores normativos só em `public/data/regras.json`, cada um com fonte
   (Veiga et al. 2012 / NBR 13133). Valores sem fonte são marcados `"tipo": "jogo"`.
 - Terminologia: **fase** (stage) ≠ **nível** (instrumento). Ver `docs/glossario.md`.
 - Nunca use assets, nomes ou músicas de jogos existentes; registre todo asset em `ASSETS.md`.
 - Atalhos de teclado nunca usam Ctrl/Cmd/Alt.
-- Comandos: `npm test` (Vitest + cobertura), `npm run e2e` (Playwright, `--trace off`), `npm run lint`,
+- Comandos: `npm test` (Vitest + cobertura), `npm run perf` (desempenho, sem cobertura), `npm run e2e`
+  (Playwright, `--trace off`), `npm run lint`,
   `npm run typecheck`, `npm run format:check`, `npm run validar-fases`, `npm run build && npm run orcamento`.
 - Interface (menus, HUD, toque) é HTML sobre o canvas (`src/game/ui`, `src/estilo.css`); o mundo é Phaser.
 - Imports relativos com extensão `.ts` (scripts rodam com `node --experimental-strip-types`).

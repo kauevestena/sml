@@ -20,7 +20,7 @@ description: "Tasks — 001 Fundação de plataforma"
 - [x] T003 [P] Configurar ESLint + Prettier com regra `no-restricted-imports` de `phaser` em `src/domain/**` (FR-014)
 - [x] T004 [P] Configurar Vitest com cobertura em `vitest.config.ts` e script `npm test`
 - [x] T005 [P] Configurar Playwright em `playwright.config.ts` (usar o Chromium pré-instalado; `--trace off`) e script `npm run e2e`
-- [x] T006 [P] Criar `ASSETS.md` e placeholders (ajuste: pixel art gerada por código em `src/game/arte/placeholders.ts`, MIT, em vez de Kenney) (Princípio III)
+- [x] T006 [P] Criar `ASSETS.md` e placeholders (ajuste: pixel art de 16 bits gerada por código em `src/game/arte/`, MIT, em vez de Kenney; fonte Pixelify Sans, OFL) (Princípio III)
 - [x] T007 Workflow `.github/workflows/ci.yml`: typecheck, lint, test, build, checagem de orçamento ≤ 3 MB gzip (FR-015, SC-001)
 - [x] T008 Workflow `.github/workflows/deploy.yml`: build + `actions/deploy-pages` na `main` (FR-015)
 

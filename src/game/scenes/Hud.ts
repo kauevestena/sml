@@ -8,20 +8,21 @@ import { el } from '../ui/overlay.ts';
 
 export class Hud {
   private readonly raiz: HTMLElement;
-  private readonly levantamento: HTMLElement;
+  private readonly caixaLevantamento: HTMLElement;
   private readonly status: HTMLElement;
   private readonly aviso: HTMLElement;
   private segundos = 0;
+  private linhasLevantamento: (() => string[]) | null = null;
   private timerAviso: number | undefined;
   private readonly sairIdioma: () => void;
 
   constructor(ctx: Contexto) {
     this.raiz = ctx.overlay.camada('hud');
-    this.levantamento = el('div', 'hud-levantamento');
+    this.caixaLevantamento = el('div', 'hud-levantamento');
     this.status = el('div', 'hud-status');
     this.aviso = el('div', 'hud-aviso');
     this.aviso.setAttribute('role', 'status');
-    this.raiz.append(this.levantamento, this.status, this.aviso);
+    this.raiz.append(this.caixaLevantamento, this.status, this.aviso);
     this.sairIdioma = aoMudarIdioma(() => this.desenhar());
     this.desenhar();
   }
@@ -33,11 +34,22 @@ export class Hud {
     this.desenharStatus();
   }
 
+  /** Preenche a área de levantamento (spec 002, FR-009); a função é reavaliada ao trocar de idioma. */
+  levantamento(linhas: (() => string[]) | null): void {
+    this.linhasLevantamento = linhas;
+    this.desenhar();
+  }
+
   avisar(texto: string, duracaoMs = 2500): void {
     this.aviso.textContent = texto;
     this.aviso.classList.add('visivel');
     window.clearTimeout(this.timerAviso);
     this.timerAviso = window.setTimeout(() => this.aviso.classList.remove('visivel'), duracaoMs);
+  }
+
+  /** Camada para elementos posicionados sobre o mundo (etiquetas de leitura, mini-perfil). */
+  get camada(): HTMLElement {
+    return this.raiz;
   }
 
   destruir(): void {
@@ -47,9 +59,10 @@ export class Hud {
   }
 
   private desenhar(): void {
-    this.levantamento.replaceChildren(
+    const linhas = this.linhasLevantamento?.() ?? [t('hud.semLances')];
+    this.caixaLevantamento.replaceChildren(
       el('div', 'hud-rotulo', t('hud.levantamento')),
-      el('div', 'hud-valor', t('hud.semLances')),
+      ...linhas.map((l) => el('div', 'hud-valor', l)),
     );
     this.desenharStatus();
   }

@@ -1,28 +1,47 @@
 /**
- * Desenha o perfil do terreno (preenchido até abaixo da cota de queda), as plataformas e os marcos de RN.
- * Paleta provisória de cerrado (spec 008).
+ * Desenha a fase: terreno pintado em recortes de 256 px, plataformas (concreto aparente e andaime), marcos de RN,
+ * baliza com bandeira na RN final e decoração do cerrado sorteada com semente (spec 008, Mundo 1).
  */
-import Phaser from 'phaser';
+import type Phaser from 'phaser';
 import type { FaseCarregada } from '../../domain/fase/carregarFase.ts';
 import { SUB } from '../../domain/fisica/parametros.ts';
+import { criarRng } from '../../domain/rng.ts';
+import { pintarObstaculo } from '../arte/faixa.ts';
+import { pintarAndaime, pintarBlocoConcreto } from '../arte/objetos.ts';
+import { pintarRecorte, type TopoDe } from '../arte/terreno.ts';
+import { ARVORES, registrar } from '../arte/texturas.ts';
 
-const COR = {
-  terra: 0xa86f3d,
-  terraEscura: 0x7d4f2a,
-  estrato: 0x93602f,
-  grama: 0x7a9a2e,
-  gramaClara: 0xa5c24a,
-  solida: 0x8a7a6a,
-  solidaBorda: 0x4e4339,
-  prancha: 0xc8a165,
-  pranchaBorda: 0x7a5a2a,
-  morroLonge: 0xbcd9a0,
-  morroPerto: 0x9cc27a,
-};
+const LARGURA_RECORTE = 256;
+/** Profundidades: fundo < decoração atrás < terreno < plataformas < marcos < Romário (10) < poeira. */
+export const PROFUNDIDADE = {
+  decoracao: -5,
+  terreno: 0,
+  plataforma: 2,
+  marco: 3,
+  jogador: 10,
+  poeira: 11,
+} as const;
+
+const posicoesRecorte = new Map<string, { x: number; y: number }>();
 
 const px = (sub: number) => sub / SUB;
-const vetores = (pontos: readonly { x: number; y: number }[]) =>
-  pontos.map((p) => new Phaser.Math.Vector2(p.x, p.y));
+
+/** Superfície por coluna de px; fora dos limites da fase o chão continua (sem parede na borda da tela). */
+export function topoDaFase(fase: FaseCarregada): TopoDe {
+  const xMin = Math.ceil(fase.mundo.xMin / SUB);
+  const xMax = Math.floor(fase.mundo.xMax / SUB) - 1;
+  return (x) => {
+    const xc = Math.min(xMax, Math.max(xMin, x));
+    const y = fase.mundo.chaoY(Math.round((xc + 0.5) * SUB));
+    return y === null ? null : y / SUB;
+  };
+}
+
+function semente(texto: string): number {
+  let h = 2166136261;
+  for (const c of texto) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return h >>> 0;
+}
 
 export function desenharCenario(
   cena: Phaser.Scene,
@@ -30,70 +49,122 @@ export function desenharCenario(
   larguraPx: number,
   alturaPx: number,
 ): void {
-  // Morros ao fundo (parallax).
-  for (const [fator, cor, amplitude, base] of [
-    [0.25, COR.morroLonge, 40, 0.55],
-    [0.5, COR.morroPerto, 28, 0.68],
-  ] as const) {
-    const g = cena.add.graphics().setScrollFactor(fator, 0.1).setDepth(-10);
-    g.fillStyle(cor, 1);
-    const larguraFundo = larguraPx * fator + 800;
-    const yBase = 216 * base;
-    const pontos: { x: number; y: number }[] = [{ x: 0, y: 400 }];
-    for (let x = 0; x <= larguraFundo; x += 32) {
-      pontos.push({ x, y: yBase - amplitude * (0.5 + 0.5 * Math.sin(x / 97) * Math.cos(x / 41)) });
+  const { mundo, def } = fase;
+  const topoDe = topoDaFase(fase);
+  const id = def.id;
+
+  for (let i = 0; i * LARGURA_RECORTE < larguraPx; i++) {
+    const chave = `terreno:${id}:${i}`;
+    if (!cena.textures.exists(chave)) {
+      const recorte = pintarRecorte(topoDe, i * LARGURA_RECORTE, LARGURA_RECORTE, alturaPx + 16);
+      if (!recorte) continue;
+      registrar(cena, chave, recorte.img);
+      posicoesRecorte.set(chave, { x: recorte.x, y: recorte.y });
     }
-    pontos.push({ x: larguraFundo, y: 400 });
-    g.fillPoints(vetores(pontos), true);
+    const pos = posicoesRecorte.get(chave);
+    if (pos) cena.add.image(pos.x, pos.y, chave).setOrigin(0, 0).setDepth(PROFUNDIDADE.terreno);
   }
 
-  const { mundo, perfil } = fase;
-  const fundo = alturaPx + 64;
-  const g = cena.add.graphics().setDepth(0);
-  for (const trecho of perfil.trechos) {
-    const topo = trecho.vertices.map(([x, z]) => ({ x: px(mundo.xDeMetros(x)), y: px(mundo.yDeZ(z)) }));
-    const primeiro = topo[0]!;
-    const ultimo = topo[topo.length - 1]!;
-    g.fillStyle(COR.terra, 1);
-    g.fillPoints(vetores([...topo, { x: ultimo.x, y: fundo }, { x: primeiro.x, y: fundo }]), true);
-    // Estratos (linhas paralelas ao terreno).
-    for (const deslocamento of [14, 30, 52]) {
-      g.lineStyle(2, COR.estrato, 1);
-      g.strokePoints(vetores(topo.map((p) => ({ x: p.x, y: p.y + deslocamento }))), false);
-    }
-    // Paredes laterais mais escuras nas bordas dos abismos.
-    g.fillStyle(COR.terraEscura, 1);
-    g.fillRect(primeiro.x, primeiro.y, 3, fundo - primeiro.y);
-    g.fillRect(ultimo.x - 3, ultimo.y, 3, fundo - ultimo.y);
-    // Grama.
-    g.lineStyle(4, COR.grama, 1);
-    g.strokePoints(vetores(topo), false);
-    g.lineStyle(1, COR.gramaClara, 1);
-    g.strokePoints(vetores(topo.map((p) => ({ x: p.x, y: p.y - 1.5 }))), false);
-  }
-
-  for (const p of mundo.plataformas) {
-    const x = px(p.x0);
-    const y = px(p.yTopo);
-    const w = px(p.x1 - p.x0);
-    const h = px(p.yBase - p.yTopo);
+  mundo.plataformas.forEach((p, i) => {
+    const x = Math.round(px(p.x0));
+    const y = Math.round(px(p.yTopo));
+    const w = Math.round(px(p.x1 - p.x0));
+    const h = Math.max(1, Math.round(px(p.yBase - p.yTopo)));
+    const chave = `plataforma:${id}:${i}`;
     if (p.atravessavel) {
-      g.fillStyle(COR.prancha, 1).fillRect(x, y, w, Math.max(3, h));
-      g.lineStyle(1, COR.pranchaBorda, 1).strokeRect(x + 0.5, y + 0.5, w - 1, Math.max(3, h) - 1);
+      const apoio = (xa: number) => {
+        const chao = topoDe(xa);
+        return chao === null || chao <= y ? null : Math.round(chao - y) + 2;
+      };
+      registrar(cena, chave, () => pintarAndaime(w, h, [apoio(x + 4), apoio(x + w - 4)]));
     } else {
-      g.fillStyle(COR.solida, 1).fillRect(x, y, w, h);
-      g.lineStyle(1, COR.solidaBorda, 1).strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+      registrar(cena, chave, () => pintarBlocoConcreto(w, h));
+    }
+    cena.add.image(x, y, chave).setOrigin(0, 0).setDepth(PROFUNDIDADE.plataforma);
+  });
+
+  // Obstáculos ao nivelamento: água, lama, rocha solta (spec 002 US4).
+  (def.obstaculos ?? []).forEach((o, i) => {
+    const chave = `obstaculo:${id}:${i}`;
+    const x0 = px(mundo.xDeMetros(o.x0));
+    const x1 = px(mundo.xDeMetros(o.x1));
+    const recorte = pintarObstaculo(o.tipo, topoDe, x0, x1);
+    if (!recorte) return;
+    registrar(cena, chave, recorte.img);
+    cena.add
+      .image(recorte.x, recorte.y, chave)
+      .setOrigin(0, 0)
+      .setDepth(PROFUNDIDADE.terreno + 1);
+  });
+
+  for (const rn of def.rns) {
+    const x = Math.round(px(mundo.xDeMetros(rn.x)));
+    const y = Math.round(px(mundo.yDeZ(rn.cota)));
+    cena.add
+      .image(x, y + 2, 'marco-rn')
+      .setOrigin(0.5, 1)
+      .setDepth(PROFUNDIDADE.marco);
+    if (rn.tipo === 'final') {
+      cena.add
+        .sprite(x + 9, y + 2, 'baliza', '0')
+        .setOrigin(0, 1)
+        .setDepth(PROFUNDIDADE.marco)
+        .play('baliza-tremular');
     }
   }
 
-  for (const rn of fase.def.rns) {
+  desenharDecoracao(cena, fase, topoDe, larguraPx);
+}
+
+const SORTEIO: readonly [string, number, number][] = [
+  // [textura, peso, meia largura em px]
+  ['deco-tufo', 30, 4],
+  ['deco-flor', 14, 3],
+  ['deco-florRoxa', 10, 3],
+  ['deco-canela', 8, 4],
+  ['deco-pedra', 10, 4],
+  ['deco-arbusto', 12, 10],
+  ['deco-cupinzeiro', 5, 8],
+  ['arvore', 9, 24],
+];
+
+function desenharDecoracao(cena: Phaser.Scene, fase: FaseCarregada, topoDe: TopoDe, larguraPx: number): void {
+  const { mundo, def } = fase;
+  const rng = criarRng(semente(def.id));
+  const pesoTotal = SORTEIO.reduce((s, [, p]) => s + p, 0);
+  const livres: [number, number][] = [];
+  const reservar = (a: number, b: number) => livres.push([a, b]);
+  for (const p of mundo.plataformas) reservar(px(p.x0) - 6, px(p.x1) + 6);
+  for (const rn of def.rns) {
     const x = px(mundo.xDeMetros(rn.x));
-    const y = px(mundo.yDeZ(rn.cota));
-    cena.add.image(x, y, 'marco-rn').setOrigin(0.5, 1).setDepth(1);
-    if (rn.tipo === 'final') {
-      const bandeira = cena.add.graphics().setDepth(1);
-      bandeira.fillStyle(0x4e4339, 1).fillRect(x + 8, y - 40, 2, 40);
-      bandeira.fillStyle(0xff7a1a, 1).fillTriangle(x + 10, y - 40, x + 24, y - 35, x + 10, y - 30);
+    reservar(x - 14, x + (rn.tipo === 'final' ? 34 : 14));
+  }
+  for (const o of def.obstaculos ?? [])
+    reservar(px(mundo.xDeMetros(o.x0)) - 6, px(mundo.xDeMetros(o.x1)) + 6);
+  const xInicio = px(mundo.xDeMetros(def.inicio.xRomario));
+  reservar(xInicio - 12, xInicio + 12);
+  const ocupado = (a: number, b: number) => livres.some(([c, d]) => a < d && b > c);
+
+  for (let x = 12; x < larguraPx - 12; x += rng.inteiro(10, 36)) {
+    let sorteio = rng.uniforme(0, pesoTotal);
+    const item = SORTEIO.find(([, peso]) => (sorteio -= peso) < 0) ?? SORTEIO[0]!;
+    const [nome, , meia] = item;
+    if (ocupado(x - meia, x + meia)) continue;
+    // Apoia no ponto mais baixo da base; descarta se algum ponto da base estiver sobre abismo.
+    let base = -Infinity;
+    let sobreAbismo = false;
+    for (let xi = x - meia - 2; xi <= x + meia + 2; xi += 2) {
+      const t = topoDe(xi);
+      if (t === null) sobreAbismo = true;
+      else base = Math.max(base, t);
     }
+    if (sobreAbismo || !Number.isFinite(base)) continue;
+    const chave = nome === 'arvore' ? `arvore-${rng.inteiro(0, ARVORES - 1)}` : nome;
+    const afundar = nome === 'arvore' || nome === 'deco-cupinzeiro' || nome === 'deco-arbusto' ? 3 : 2;
+    cena.add
+      .image(x, Math.round(base) + afundar, chave)
+      .setOrigin(0.5, 1)
+      .setFlipX(rng.proximo() < 0.5)
+      .setDepth(PROFUNDIDADE.decoracao);
   }
 }

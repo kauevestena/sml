@@ -43,4 +43,23 @@ describe('CameraClassica (FR-008)', () => {
     cam.atualizar({ x: 1000, y: 300, direcao: 1, movendo: false, noChao: false });
     expect(cam.scrollY).toBeLessThan(antes);
   });
+
+  it('desloca o foco aos poucos quando pedido (enquadrar o nível na leitura)', () => {
+    const cam = new CameraClassica({
+      larguraTela: 384,
+      alturaTela: 216,
+      larguraMundo: 4000,
+      alturaMundo: 400,
+    });
+    const alvo = { x: 2000, y: 300, direcao: 1 as const, movendo: false, noChao: true };
+    cam.centralizar(alvo);
+    const antes = cam.scrollX;
+    cam.atualizar({ ...alvo, deslocamento: -120 });
+    const primeiro = cam.scrollX;
+    for (let i = 0; i < 120; i++) cam.atualizar({ ...alvo, deslocamento: -120 });
+    expect(primeiro).toBeGreaterThan(cam.scrollX - 1);
+    expect(antes - cam.scrollX).toBeGreaterThan(80);
+    for (let i = 0; i < 120; i++) cam.atualizar(alvo);
+    expect(Math.abs(cam.scrollX - antes)).toBeLessThan(20);
+  });
 });

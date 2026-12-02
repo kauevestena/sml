@@ -3,6 +3,10 @@
  * Resolução interna 384×216 (1 m = 16 px), escala inteira quando cabe ≥ 2× (FR-007).
  */
 import Phaser from 'phaser';
+import '@fontsource/pixelify-sans/latin-400.css';
+import '@fontsource/pixelify-sans/latin-700.css';
+import '@fontsource/pixelify-sans/latin-ext-400.css';
+import '@fontsource/pixelify-sans/latin-ext-700.css';
 import './estilo.css';
 import { definirIdioma, detectarIdioma } from './i18n/i18n.ts';
 import { carregarConfig, salvarConfig, type Armazenamento } from './persistencia/config.ts';

@@ -2,7 +2,7 @@
  * Gera as texturas provisórias e segue para o título (ou direto para uma fase com ?fase=<id>).
  */
 import Phaser from 'phaser';
-import { gerarTexturas } from '../arte/placeholders.ts';
+import { gerarTexturas } from '../arte/texturas.ts';
 
 export class CenaBoot extends Phaser.Scene {
   constructor() {
