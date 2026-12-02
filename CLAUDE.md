@@ -9,6 +9,7 @@ Guia para agentes trabalhando neste repositório.
 - Documentação em PT-BR; interface do jogo bilíngue PT-BR/EN (nenhum texto fora dos catálogos de i18n).
 - Fronteira de código: `src/domain/**` é TypeScript puro (sem `phaser`), determinístico (RNG com semente) e testado
   com Vitest antes da implementação; `src/game/**` usa Phaser.
+- Ao concluir um trabalho, abra um PR para a `main` a partir do branch de trabalho (pedido do autor).
 - Regras de nivelamento: valores normativos só em `public/data/regras.json`, cada um com fonte
   (Veiga et al. 2012 / NBR 13133). Valores sem fonte são marcados `"tipo": "jogo"`.
 - Terminologia: **fase** (stage) ≠ **nível** (instrumento). Ver `docs/glossario.md`.
