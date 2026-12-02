@@ -90,3 +90,14 @@ Decisões tomadas na implementação, registradas em `specs/004-modos-dificuldad
 | Beco sem saída perto da RN (correção da 002) | Fechar na RN final vale mesmo a menos do lance mínimo (4 m). | Um PM fincado a 1–4 m da RN deixava a faixa vazia. O bug foi achado pelo "fantasma". |
 | Menus | O mouse só muda a seleção quando se move (`pointermove`). | Um menu que abria sob o cursor parado roubava a seleção feita pelo teclado. |
 
+### Spec 005 (bestiário brasileiro, tatu-bola e EPIs)
+
+Decisões tomadas na implementação, registradas em `specs/005-inimigos-epi/research.md`:
+
+| Tema | Decisão | Por quê |
+|---|---|---|
+| Abertura de caixa | Botão de ação (`correr`, já rotulado "Correr / ação") ou `instalar` quando fora da faixa válida e longe da troca de prisma. | Não exige tecla extra e nunca conflita com fincar a mira na faixa válida (FR-007). |
+| Acúmulo de EPIs complementares | Perneira, luvas de raspa e repelente podem estar ativos juntos. | Reflete o uso real em campo (NR-6), onde os EPIs têm funções ortogonais. |
+| Perturbação do PM | Aplica 5–30 mm uma vez por mira de ré (`re.perturbacaoMm === 0`), tanto no lance geométrico quanto no trigonométrico. | Evita empilhar erros em quadros consecutivos quando o tatu rola pela mira e cobre também travessias de abismo após PM perturbado (FR-004). |
+| Menu EPIs e Bestiário | Acessível no Título, no Mapa e na Pausa; EPIs sempre visíveis e criaturas desbloqueadas ao 1º encontro no save. | Cumpre FR-005, FR-006 e FR-009 já antes do mapa-múndi definitivo da spec 006. |
+

@@ -1,10 +1,12 @@
 /**
  * Tela de pausa (HTML) — FR-013. A cena do Phaser fica pausada enquanto o menu está aberto.
  */
+import type { TipoCriatura } from '../../domain/inimigos/catalogo.ts';
 import { t } from '../../i18n/i18n.ts';
 import type { Contexto } from '../contexto.ts';
 import { Menu } from '../ui/menu.ts';
 import { el } from '../ui/overlay.ts';
+import { TelaBestiario } from './Bestiario.ts';
 import { TelaOpcoes } from './Opcoes.ts';
 
 export interface AcoesPausa {
@@ -13,6 +15,8 @@ export interface AcoesPausa {
   sair(): void;
   /** Caderneta parcial (spec 002 US5), se a fase tiver levantamento. */
   caderneta?: () => HTMLElement;
+  /** Criaturas já encontradas no save ativo, para o menu EPIs e Bestiário (spec 005). */
+  bestiario?: () => ReadonlySet<TipoCriatura>;
   /** Etiquetas de motivo (002 US3), opção do save ativo (spec 004 US1.3). */
   motivos?: { ligado(): boolean; alternar(): void };
 }
@@ -64,6 +68,18 @@ export class TelaPausa {
         { rotulo: () => t('pausa.continuar'), acao: () => this.acoes.continuar() },
         ...(this.acoes.caderneta
           ? [{ rotulo: () => t('pausa.caderneta'), acao: () => this.abrirCaderneta() }]
+          : []),
+        ...(this.acoes.bestiario
+          ? [
+              {
+                rotulo: () => t('menu.bestiario'),
+                acao: () => {
+                  this.menu?.destruir();
+                  this.menu = null;
+                  new TelaBestiario(this.ctx, this.acoes.bestiario!(), () => this.abrirMenu());
+                },
+              },
+            ]
           : []),
         ...(this.acoes.motivos
           ? [

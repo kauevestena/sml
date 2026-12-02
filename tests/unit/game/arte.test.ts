@@ -1,4 +1,18 @@
 import { piquete } from '../../../src/game/arte/topografia.ts';
+import {
+  folhaCaixa,
+  folhaQueroQuero,
+  folhaSaci,
+  folhaTatuBola,
+  iconeEpi,
+  QUADROS_CAIXA,
+  QUADROS_QUERO,
+  QUADROS_SACI,
+  QUADROS_TATU,
+  retratoCriatura,
+  TIPOS_CRIATURA,
+  TODOS_EPIS,
+} from '../../../src/game/arte/inimigos.ts';
 import { describe, expect, it } from 'vitest';
 import { arbustos, ceu, chapadas, LARGURA_CENARIO, morros, nuvens } from '../../../src/game/arte/cenario.ts';
 import {
@@ -156,6 +170,18 @@ describe('objetos', () => {
     expect([p.largura, p.altura]).toEqual([6, 14]);
     expect(corEm(p, 2, 2)).toBe(0xff8a2a);
     expect(corEm(p, 0, 0)).toBeNull();
+  });
+
+  it('inimigos, caixas e EPIs (spec 005): conteúdo opaco em todas as espécies/EPIs e 0 quadros de morte (SC-001)', () => {
+    for (const q of [...QUADROS_TATU, ...QUADROS_QUERO, ...QUADROS_SACI, ...QUADROS_CAIXA]) {
+      expect(q).not.toMatch(/mort|dead|esmag/i);
+    }
+    expect(temConteudo(folhaTatuBola())).toBe(true);
+    expect(temConteudo(folhaQueroQuero())).toBe(true);
+    expect(temConteudo(folhaSaci())).toBe(true);
+    expect(temConteudo(folhaCaixa())).toBe(true);
+    for (const tipo of TIPOS_CRIATURA) expect(temConteudo(retratoCriatura(tipo)), tipo).toBe(true);
+    for (const epi of TODOS_EPIS) expect(temConteudo(iconeEpi(epi)), epi).toBe(true);
   });
 });
 

@@ -52,6 +52,7 @@ const contexto: Contexto = {
     salvarConfig(armazenamento, config);
   },
   modos: null,
+  inimigos: null,
   saves: {
     obter(modo) {
       if (!contexto.modos) throw new Error('Parâmetros dos modos ainda não carregados.');

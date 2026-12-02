@@ -123,6 +123,7 @@ export class ControleLevantamento {
   private previsto: Trajetoria | null = null;
   private voo: { t: Trajetoria; i: number } | null = null;
   private pulando = false;
+  private puloTatuS = 0;
   private ultimoJogador: EstadoJogador | null = null;
   /** Onde está a estação total no trigonométrico (ponto protegido enquanto mede — spec 004). */
   private xEstacaoM = 0;
@@ -685,6 +686,48 @@ export class ControleLevantamento {
     return pontoProtegido(this.estado, { xReAtual: l.re.x, xReLance });
   }
 
+  /**
+   * Posição da mira de ré atual (m) entre a leitura de vante e a de ré (Veiga et al. 2012, p. 209–210),
+   * vulnerável ao tatu-bola rolando e ao Saci (spec 005 FR-004).
+   */
+  get xMiraReAtiva(): number | null {
+    const aguardandoRe =
+      this.estado === 'livre' ||
+      this.estado === 'prisma' ||
+      this.estado === 'mirando' ||
+      this.estado === 'voando' ||
+      this.estado === 'retornando';
+    if (!aguardandoRe || this.lev.resultado) return null;
+    return this.lev.re.x;
+  }
+
+  /**
+   * Perturba a mira de ré atual (spec 005 US2.3, US3.1, FR-004): sacode e inclina levemente a mira,
+   * registra o erro de 5–30 mm na seção e exibe a explicação didática (Veiga et al. 2012, p. 209–210).
+   */
+  perturbarMira(causa: 'tatu-bola' | 'saci'): number | null {
+    const erroMm = this.lev.perturbarRe();
+    if (erroMm === null) return null;
+    const sprite = this.miras.get(this.lev.re.miraId);
+    if (sprite) {
+      this.cena.tweens.add({
+        targets: sprite,
+        angle: { from: -9, to: 3.5 },
+        duration: 280,
+        ease: 'Sine.easeOut',
+      });
+    }
+    this.atualizarHud();
+    this.op.hud.avisar(t(`nivel.pmPerturbado.${causa}`, { mm: fmt(erroMm, 1) }), 6000);
+    return erroMm;
+  }
+
+  /** Edge case 3 da spec 005: Lagartonho pula por cima do tatu-bola rolando sem interromper a leitura. */
+  pularSobreTatu(xTatuM: number): void {
+    if (this.puloTatuS > 0) return;
+    if (Math.abs(this.xM(this.lagarto.x) - xTatuM) <= 1.2) this.puloTatuS = 0.35;
+  }
+
   /** Lagartonho nunca é derrotado: se a frente de colapso chega a ele, salta para a frente dela (edge case 004). */
   salvarDoColapso(xFrenteM: number): void {
     if (this.pulando || !this.ultimoJogador) return;
@@ -819,6 +862,11 @@ export class ControleLevantamento {
 
     const livreParaSeguir = this.estado === 'livre' || this.estado === 'devolvendo' || this.estado === 'fim';
     if (livreParaSeguir && !this.pulando) this.seguir(xJogPx, dir, deltaMs);
+    if (this.puloTatuS > 0) {
+      this.puloTatuS = Math.max(0, this.puloTatuS - deltaMs / 1000);
+      const arco = Math.sin((this.puloTatuS / 0.35) * Math.PI) * 14;
+      this.lagarto.setY(this.yChao(this.lagarto.x) + 1 - arco);
+    }
     this.avisarFita(this.xM(xJogPx));
 
     for (const e of this.etiquetas) {
@@ -945,6 +993,7 @@ export class ControleLevantamento {
       lances: this.lev.lances.length,
       aljava: this.lev.aljava,
       xRe: this.lev.re.x,
+      perturbacaoReMm: this.lev.re.perturbacaoMm,
       rnFinal: this.lev.cfg.rnFinal.x,
       faixa: this.lev.faixa.intervalos.map((i) => [i.x0, i.x1]),
       resultado: this.lev.resultado,

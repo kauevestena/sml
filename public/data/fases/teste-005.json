@@ -1,0 +1,136 @@
+{
+  "versaoEsquema": 1,
+  "id": "teste-005",
+  "mundo": 0,
+  "nome": {
+    "pt-BR": "Fase de teste: inimigos e EPIs",
+    "en": "Test stage: enemies and PPE"
+  },
+  "regras": {
+    "visadaMaxM": 50
+  },
+  "perfil": {
+    "trechos": [
+      {
+        "vertices": [
+          [0, 100],
+          [70, 100],
+          [110, 100.8],
+          [150, 100.6],
+          [200, 100.6]
+        ]
+      }
+    ]
+  },
+  "plataformas": [
+    {
+      "x": 96,
+      "zTopo": 102.3,
+      "largura": 5,
+      "altura": 0.4,
+      "tipo": "atravessavel"
+    }
+  ],
+  "rns": [
+    {
+      "id": "RN-A",
+      "x": 5,
+      "cota": 100.0,
+      "tipo": "inicial"
+    },
+    {
+      "id": "RN-B",
+      "x": 185,
+      "cota": 100.6,
+      "tipo": "final"
+    }
+  ],
+  "entidades": [
+    {
+      "tipo": "caixa",
+      "x": 14,
+      "props": {
+        "epi": "perneira"
+      }
+    },
+    {
+      "tipo": "quero-quero",
+      "x": 36
+    },
+    {
+      "tipo": "caixa",
+      "x": 43,
+      "props": {
+        "epi": "luvas"
+      }
+    },
+    {
+      "tipo": "tatu-bola",
+      "x": 52,
+      "props": {
+        "direcao": -1,
+        "xMin": 47,
+        "xMax": 58
+      }
+    },
+    {
+      "tipo": "saci",
+      "x": 84
+    },
+    {
+      "tipo": "caixa",
+      "x": 98,
+      "props": {
+        "epi": "repelente"
+      }
+    },
+    {
+      "tipo": "pernilongos",
+      "x": 116
+    },
+    {
+      "tipo": "formigueiro",
+      "x": 142
+    },
+    {
+      "tipo": "marimbondos",
+      "x": 166
+    },
+    {
+      "tipo": "piquete",
+      "x": 20
+    },
+    {
+      "tipo": "piquete",
+      "x": 22
+    },
+    {
+      "tipo": "piquete",
+      "x": 97,
+      "z": 103.1
+    },
+    {
+      "tipo": "piquete",
+      "x": 98.5,
+      "z": 103.1
+    },
+    {
+      "tipo": "piquete",
+      "x": 100,
+      "z": 103.1
+    },
+    {
+      "tipo": "piquete",
+      "x": 142,
+      "z": 102.2
+    }
+  ],
+  "inicio": {
+    "xRomario": 8
+  },
+  "limites": {
+    "xMin": 0,
+    "xMax": 200,
+    "zQueda": 94
+  }
+}

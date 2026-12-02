@@ -47,11 +47,16 @@ import { NivelamentoFase, type RetomadaNivelamento } from '../../domain/nivelame
 import {
   alternarMotivos,
   coletarPiquetes,
+  encontrarCriatura,
   perderVida,
   registrarConclusao,
   type Estrelas,
   type Save,
 } from '../../domain/progresso/save.ts';
+import type { TipoCriatura } from '../../domain/inimigos/catalogo.ts';
+import { naFaixa } from '../../domain/nivelamento/faixaValida.ts';
+import { TOLERANCIA_RN_M } from '../../domain/nivelamento/levantamento.ts';
+import { ControleInimigos } from '../inimigos/ControleInimigos.ts';
 import { idiomaAtual, t } from '../../i18n/i18n.ts';
 import { ORIGEM_Y_PE } from '../arte/romario.ts';
 import { CameraClassica } from '../camera/cameraClassica.ts';
@@ -116,6 +121,7 @@ export class CenaFase extends Phaser.Scene {
   private controle: ControleLevantamento | null = null;
   private miniPerfil: MiniPerfil | null = null;
   private resultado: TelaResultado | null = null;
+  private inimigos: ControleInimigos | null = null;
   private encerrada = false;
   private instalarSegurado = false;
   private semente = 0;
@@ -166,6 +172,7 @@ export class CenaFase extends Phaser.Scene {
     this.controle = null;
     this.miniPerfil = null;
     this.resultado = null;
+    this.inimigos = null;
     this.encerrada = false;
     this.laco = new PassoFixo();
     this.quadros = 0;
@@ -245,6 +252,30 @@ export class CenaFase extends Phaser.Scene {
     // Levantamento (specs 002 e 003) em toda fase com nivelamento; fases só de plataforma declaram "nivelamento": false.
     if (this.nivelamento) this.iniciarLevantamento(regras, this.nivelamento);
     this.criarPiquetes();
+    if (this.partida.inimigos && this.ctx.inimigos) {
+      const teclasAcao = this.ctx.config.teclado.correr;
+      this.inimigos = new ControleInimigos(this, this.fase, {
+        params: this.ctx.inimigos,
+        hud: this.hud,
+        camadaEtiquetas: this.hud.camada,
+        nomeTeclaAcao: () => teclasAcao.map((c) => nomeDaTecla(c)).join('/'),
+        aoEncontrar: (especie) => {
+          const r = encontrarCriatura(this.save, especie);
+          if (r.nova) {
+            this.gravar(r.save);
+            this.hud.avisar(t('criatura.encontro', { nome: t(`criatura.${especie}.nome`) }), 3500);
+          }
+        },
+        aoDerrotaDano: () => this.derrota('dano'),
+        aoPisar: (xPx, yPx) => {
+          this.poeira(xPx - 4, yPx, -1);
+          this.poeira(xPx + 4, yPx, 1);
+        },
+      });
+      for (const cr of this.inimigos.criaturas) {
+        if (this.save.bestiario.includes(cr.tipo)) cr.encontrada = true;
+      }
+    }
     // Frente de colapso (Speedrun): parte do xMin da fase ou atrás do checkpoint (FR-003).
     const c = this.partida.colapso;
     if (c) {
@@ -252,6 +283,7 @@ export class CenaFase extends Phaser.Scene {
       this.frente = criarFrente(x0, c);
       this.colapso = new RenderColapso(this, objetos, topoDaFase(this.fase));
       for (const sp of this.spritesPiquete.values()) this.colapso.adicionar(sp);
+      this.inimigos?.registrarNoColapso(this.colapso);
       this.hud.avisar(
         t('colapso.aviso', { dificuldade: t(`dificuldade.${this.dificuldade}`), s: c.gracaS }),
         Math.min(6000, c.gracaS * 1000),
@@ -283,6 +315,7 @@ export class CenaFase extends Phaser.Scene {
       (window as unknown as Record<string, unknown>).__STR__ = {
         cena: () => 'Fase',
         levantamento: () => this.controle?.diagnostico() ?? null,
+        inimigos: () => this.inimigos?.diagnostico() ?? null,
         sessao: () => ({
           modo: this.modo,
           dificuldade: this.dificuldade,
@@ -340,6 +373,7 @@ export class CenaFase extends Phaser.Scene {
     }
     if (this.frente && this.colapso)
       this.colapso.atualizar(this.fase.mundo.xDeMetros(this.frente.x) / SUB, !emGraca(this.frente), delta);
+    this.inimigos?.atualizarRender(this.sprite, this.jogador, this.camera.scrollX, this.camera.scrollY);
     this.atualizarStatus();
   }
 
@@ -356,6 +390,7 @@ export class CenaFase extends Phaser.Scene {
         : emGraca(f)
           ? { gracaS: restanteGracaS(f) }
           : { distanciaM: this.terminou ? null : (protegido ?? xR) - f.x },
+      epis: this.inimigos?.episHud(),
     });
   }
 
@@ -382,18 +417,45 @@ export class CenaFase extends Phaser.Scene {
     // Enquanto mira o arremesso (spec 003), Romário fica parado e cima/baixo ajustam o ângulo.
     const fisica = c?.mirando ? ENTRADA_NEUTRA : entrada.paraFisica(apertos);
     const eventos = passo(this.jogador, fisica, this.p, this.fase.mundo);
+    if (this.inimigos && apertos.has('correr')) {
+      this.inimigos.tentarAbrirCaixa(this.jogador);
+    }
     if (c) {
-      if (apertos.has('instalar')) c.apertarInstalar(this.jogador);
+      if (apertos.has('instalar')) {
+        const xJogM = this.fase.mundo.metrosDeX(this.jogador.x);
+        const podeFincarOuTrocar =
+          c.estado !== 'livre' ||
+          Math.abs(xJogM - c.lev.cfg.rnFinal.x) <= TOLERANCIA_RN_M ||
+          naFaixa(c.lev.faixa, xJogM) ||
+          c.lev.podeTrocar(xJogM);
+        if (podeFincarOuTrocar || !this.inimigos?.tentarAbrirCaixa(this.jogador)) {
+          c.apertarInstalar(this.jogador);
+        }
+      }
       const segurando = entrada.ativa('instalar');
       if (!segurando && this.instalarSegurado) c.soltarInstalar();
       this.instalarSegurado = segurando;
       c.ajustarMira(entrada.ativa('cima'), entrada.ativa('baixo'), 1 / 60);
+    } else if (this.inimigos && apertos.has('instalar')) {
+      this.inimigos.tentarAbrirCaixa(this.jogador);
     }
     this.quadros++;
     this.quadroAnimacao++;
     if (!this.terminou) this.tempoS += DT;
     this.efeitos(eventos);
     this.recolherPiquetes();
+    if (this.inimigos && !this.terminou && !this.derrotado) {
+      this.inimigos.passoFixo(
+        DT,
+        this.jogador,
+        this.p,
+        entrada.ativa('pular'),
+        entrada.ativa('correr'),
+        this.controle,
+        this.frente && !emGraca(this.frente) ? this.frente.x : null,
+      );
+      if (this.derrotado) return;
+    }
 
     // Frente de colapso (Speedrun): derrota se alcançar a mira protegida ou Romário (FR-004).
     const f = this.frente;
@@ -706,6 +768,7 @@ export class CenaFase extends Phaser.Scene {
           this.scene.start('Mapa', { modo: this.modo });
         },
         caderneta: this.nivelamento ? () => tabelaCaderneta(this.nivelamento!.linhasCaderneta()) : undefined,
+        bestiario: (): ReadonlySet<TipoCriatura> => new Set(this.save.bestiario),
         motivos: this.controle
           ? {
               ligado: () => this.save.mostrarMotivos,
@@ -742,6 +805,8 @@ export class CenaFase extends Phaser.Scene {
     this.resultado?.fechar();
     this.resultado = null;
     this.controle?.destruir();
+    this.inimigos?.destruir();
+    this.inimigos = null;
     this.miniPerfil?.destruir();
     this.hud?.destruir();
     for (const fn of this.limpar) fn();

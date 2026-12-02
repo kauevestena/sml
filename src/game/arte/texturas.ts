@@ -18,6 +18,7 @@ import {
 import { criarImagem, pintar, type Imagem } from './pixel.ts';
 import { ALTURA_QUADRO, folhaRomario, LARGURA_QUADRO, NOMES_QUADROS } from './romario.ts';
 import {
+  ALTURA_LAGARTONHO,
   bastao,
   estacaoTotal,
   fitaZebrada,
@@ -29,6 +30,34 @@ import {
   QUADROS_LAGARTONHO,
   piquete,
 } from './topografia.ts';
+import {
+  casaMarimbondos,
+  EPIS_COMPLEMENTARES,
+  folhaBoitata,
+  folhaCaixa,
+  folhaMarimbondos,
+  folhaMula,
+  folhaPernilongos,
+  folhaQueroQuero,
+  folhaSaci,
+  folhaTatuBola,
+  formigueiro,
+  iconeEpi,
+  LARGURA_BOITATA,
+  LARGURA_CAIXA,
+  LARGURA_INSETOS,
+  LARGURA_MULA,
+  LARGURA_QUERO,
+  LARGURA_SACI,
+  LARGURA_TATU,
+  QUADROS_BOITATA,
+  QUADROS_CAIXA,
+  QUADROS_INSETOS,
+  QUADROS_MULA,
+  QUADROS_QUERO,
+  QUADROS_SACI,
+  QUADROS_TATU,
+} from './inimigos.ts';
 
 export const ARVORES = 3;
 export const QUADROS_POEIRA = 4;
@@ -98,6 +127,17 @@ export function gerarTexturas(cena: Phaser.Scene): void {
   registrar(cena, 'fita', fitaZebrada);
   registrar(cena, 'piquete', piquete);
   registrar(cena, 'lagartonho', folhaLagartonho, { nomes: QUADROS_LAGARTONHO, largura: LARGURA_LAGARTONHO });
+  registrar(cena, 'tatu-bola', folhaTatuBola, { nomes: QUADROS_TATU, largura: LARGURA_TATU });
+  registrar(cena, 'quero-quero', folhaQueroQuero, { nomes: QUADROS_QUERO, largura: LARGURA_QUERO });
+  registrar(cena, 'formigueiro', formigueiro);
+  registrar(cena, 'pernilongos', folhaPernilongos, { nomes: QUADROS_INSETOS, largura: LARGURA_INSETOS });
+  registrar(cena, 'casa-marimbondos', casaMarimbondos);
+  registrar(cena, 'marimbondos', folhaMarimbondos, { nomes: QUADROS_INSETOS, largura: LARGURA_INSETOS });
+  registrar(cena, 'saci', folhaSaci, { nomes: QUADROS_SACI, largura: LARGURA_SACI });
+  registrar(cena, 'boitata', folhaBoitata, { nomes: QUADROS_BOITATA, largura: LARGURA_BOITATA });
+  registrar(cena, 'mula-sem-cabeca', folhaMula, { nomes: QUADROS_MULA, largura: LARGURA_MULA });
+  registrar(cena, 'caixa-epi', folhaCaixa, { nomes: QUADROS_CAIXA, largura: LARGURA_CAIXA });
+  for (const epi of EPIS_COMPLEMENTARES) registrar(cena, `epi-${epi}`, () => iconeEpi(epi));
   registrar(cena, 'ceu', () => ceu(216));
   registrar(cena, 'nuvens', () => nuvens());
   registrar(cena, 'chapadas', () => chapadas(260));
@@ -128,6 +168,24 @@ export function gerarTexturas(cena: Phaser.Scene): void {
       frames: numeros(QUADROS_POEIRA).map((frame) => ({ key: 'poeira', frame })),
       frameRate: 14,
     });
+  for (const [key, tex, quadros, frameRate] of [
+    ['tatu-andar', 'tatu-bola', ['andar1', 'andar2'], 8],
+    ['tatu-rolar', 'tatu-bola', ['bola1', 'bola2'], 16],
+    ['quero-voar', 'quero-quero', ['voo1', 'voo2'], 10],
+    ['pernilongos-voar', 'pernilongos', ['0', '1'], 10],
+    ['marimbondos-voar', 'marimbondos', ['0', '1'], 14],
+    ['saci-girar', 'saci', ['0', '1', '2'], 12],
+    ['boitata-ondular', 'boitata', ['0', '1'], 8],
+    ['mula-galopar', 'mula-sem-cabeca', ['0', '1'], 12],
+  ] as const) {
+    if (!anims.exists(key))
+      anims.create({
+        key,
+        frames: quadros.map((frame) => ({ key: tex, frame })),
+        frameRate,
+        repeat: -1,
+      });
+  }
 }
 
-export { ALTURA_BALIZA, ALTURA_QUADRO };
+export { ALTURA_BALIZA, ALTURA_LAGARTONHO, ALTURA_QUADRO };

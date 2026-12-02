@@ -57,4 +57,10 @@ quando aplicável.
 | Piquete | Stake | Coletável (100 = 1 vida). |
 | Save | Save file | Progresso independente: um para Treinamento e outro para Speedrun (spec 004). |
 | EPI | PPE | Equipamento de proteção individual (NR-6). |
+| Perneira | Safety gaiters | EPI complementar que protege canelas; no jogo, absorve 1 dano com 2 s de invulnerabilidade (spec 005). |
+| Luvas de raspa | Split-leather gloves | EPI complementar para proteção das mãos; no jogo, permite carregar e arremessar o tatu-bola enrolado (spec 005). |
+| Repelente | Insect repellent | Proteção complementar; afugenta pernilongos e marimbondos por 15 s (spec 005). |
+| Caixa de equipamento | Equipment box | Caixa de campo aberta com o botão de ação no Speedrun Difícil (spec 005). |
+| PM perturbado | Disturbed TP | Ponto de mudança cuja mira se deslocou antes da leitura de ré, somando erro ao lance (Veiga p. 209–210; spec 005). |
+| Bestiário | Bestiary | Fichas culturais e de conservação das criaturas encontradas (spec 005). |
 | Lagartonho | Lagartonho (nickname from *lagarto*, "lizard") | Teiú (lagarto-do-papo-amarelo) auxiliar de topografia. |

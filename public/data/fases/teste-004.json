@@ -221,6 +221,40 @@
     {
       "tipo": "piquete",
       "x": 326
+    },
+    {
+      "tipo": "caixa",
+      "x": 14,
+      "props": {
+        "epi": "perneira"
+      }
+    },
+    {
+      "tipo": "tatu-bola",
+      "x": 62,
+      "props": {
+        "xMin": 55,
+        "xMax": 72
+      }
+    },
+    {
+      "tipo": "quero-quero",
+      "x": 124
+    },
+    {
+      "tipo": "caixa",
+      "x": 158,
+      "props": {
+        "epi": "repelente"
+      }
+    },
+    {
+      "tipo": "pernilongos",
+      "x": 190
+    },
+    {
+      "tipo": "saci",
+      "x": 295
     }
   ],
   "inicio": {

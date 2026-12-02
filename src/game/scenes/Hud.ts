@@ -14,6 +14,8 @@ export interface StatusHud {
   readonly piquetes: number;
   /** Colapso: contagem da graça, ou distância da frente ao ponto protegido (m); null sem colapso. */
   readonly colapso: { readonly gracaS: number } | { readonly distanciaM: number | null } | null;
+  /** EPIs complementares ativos no momento (spec 005 FR-006). */
+  readonly epis?: readonly string[];
 }
 
 /** Abaixo desta distância (m) o colapso aparece em alerta. */
@@ -86,6 +88,7 @@ export class Hud {
     const linhas: [string, string][] = [['', `${t('hud.tempo')} ${formatarTempo(s.tempoS)}`]];
     linhas.push(['', s.vidas === null ? t('hud.semVidas') : `${t('hud.vidas')} ×${s.vidas}`]);
     linhas.push(['', `${t('hud.piquetes')} ×${s.piquetes}`]);
+    for (const epi of s.epis ?? []) linhas.push(['hud-epi', epi]);
     const c = s.colapso;
     if (c && 'gracaS' in c) linhas.push(['hud-colapso', t('hud.colapsoEm', { s: Math.ceil(c.gracaS) })]);
     else if (c && c.distanciaM !== null) {

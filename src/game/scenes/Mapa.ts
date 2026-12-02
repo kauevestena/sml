@@ -13,6 +13,7 @@ import { FASES_DISPONIVEIS } from '../fases.ts';
 import type { Parallax } from '../render/parallax.ts';
 import { Menu } from '../ui/menu.ts';
 import { estrelasTexto, formatarTempo } from '../ui/tempo.ts';
+import { TelaBestiario } from './Bestiario.ts';
 import { cenarioDeFundo } from './Titulo.ts';
 
 const LETRA: Record<Dificuldade, string> = { facil: 'F', medio: 'M', dificil: 'D' };
@@ -109,6 +110,14 @@ export class CenaMapa extends Phaser.Scene {
           detalhe: () => this.recordes(id),
           acao: () => this.escolherFase(id),
         })),
+        {
+          rotulo: () => t('menu.bestiario'),
+          acao: () => {
+            this.menu?.destruir();
+            this.menu = null;
+            new TelaBestiario(this.ctx, new Set(this.save.bestiario), () => this.abrirLista());
+          },
+        },
         { rotulo: () => t('mapa.voltarTitulo'), acao: () => this.scene.start('Titulo') },
       ],
       {

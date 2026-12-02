@@ -1,6 +1,7 @@
 /**
  * Serviços compartilhados entre as cenas (guardados no registry do Phaser).
  */
+import type { ParametrosInimigos } from '../domain/inimigos/parametros.ts';
 import type { Modo, ParametrosModos } from '../domain/modos/modos.ts';
 import type { Save } from '../domain/progresso/save.ts';
 import type { Config } from '../persistencia/config.ts';
@@ -21,6 +22,8 @@ export interface Contexto {
   salvarConfig(config: Config): void;
   /** Parâmetros dos modos (spec 004), carregados no Boot. */
   modos: ParametrosModos | null;
+  /** Parâmetros de inimigos e EPIs (spec 005), carregados no Boot. */
+  inimigos: ParametrosInimigos | null;
   /** Saves Treinamento/Speedrun (spec 004, FR-009): leitura e gravação imediata no localStorage. */
   readonly saves: {
     obter(modo: Modo): Save;

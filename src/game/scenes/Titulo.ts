@@ -13,6 +13,7 @@ import { CHAVE_CONTEXTO, type Contexto } from '../contexto.ts';
 import { camadasCerrado, Parallax } from '../render/parallax.ts';
 import { el } from '../ui/overlay.ts';
 import { Menu } from '../ui/menu.ts';
+import { TelaBestiario } from './Bestiario.ts';
 import { alternarIdioma, TelaOpcoes } from './Opcoes.ts';
 
 export class CenaTitulo extends Phaser.Scene {
@@ -65,6 +66,18 @@ export class CenaTitulo extends Phaser.Scene {
       [
         item('treinamento'),
         item('speedrun'),
+        {
+          rotulo: () => t('menu.bestiario'),
+          acao: () => {
+            this.menu?.destruir();
+            this.menu = null;
+            const uniao = new Set([
+              ...ctx.saves.obter('treinamento').bestiario,
+              ...ctx.saves.obter('speedrun').bestiario,
+            ]);
+            new TelaBestiario(ctx, uniao, () => this.abrirMenu(ctx));
+          },
+        },
         {
           rotulo: () => t('menu.opcoes'),
           acao: () => {

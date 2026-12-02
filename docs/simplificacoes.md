@@ -45,6 +45,14 @@ listada aqui, com a referência do procedimento real, para o professor comentar 
 | Seção rejeitada (\|Ec\| ≥ 1,00 m) recomeça na sua RN inicial: sem custo no Treinamento, com perda de vida no Speedrun. | Refaz-se o trecho. | spec 002 FR-017c |
 | Vidas, piquetes, tempos de graça e velocidades do colapso. | — | parâmetros de jogo (`public/data/modos.json`) |
 
+## Inimigos e EPIs (spec 005)
+
+| No jogo | No campo | Referência |
+|---|---|---|
+| EPIs complementares (perneira, luvas de raspa e repelente) aparecem como power-ups em caixas de equipamento no Speedrun Difícil. | Todos os EPIs exigidos pela análise de risco do serviço são vestidos antes de iniciar o trabalho, e não coletados pelo caminho. | NR-6; Princípio II |
+| Quando o tatu-bola rolando ou o redemoinho do Saci toca a mira de ré, soma-se um erro vertical sorteado entre 5 e 30 mm e a linha recebe alerta na caderneta. | Se o ponto de mudança se move ou afunda antes da leitura de ré, interrompe-se a seção e refaz-se desde o último ponto firme (usa-se sapata para evitar recalque). | Veiga et al. 2012, p. 209–210 |
+| Pisar em tatu-bola ou quero-quero os faz enrolar ou fugir voando. | Animais silvestres nunca são pisados ou molestados; desvia-se a caminhada respeitando ninhos e fauna nativa. | Princípio VII; Lei 9.605/1998 |
+
 ## Arte
 
 - **Lagartonho:** cerca de 2 m de comprimento contando a cauda, maior que o 1,2 m da spec 008, para o colete e o

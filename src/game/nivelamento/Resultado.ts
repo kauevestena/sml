@@ -150,6 +150,18 @@ export class TelaResultado {
     );
     if (nf.situacao === 'foraTolerancia')
       raiz.appendChild(el('p', 'resultado-nota alerta', t('resultado.foraDica')));
+    const perturbados = lances.filter((l) => l.alertas.includes('perturbado'));
+    if (perturbados.length > 0) {
+      raiz.appendChild(
+        el(
+          'p',
+          'resultado-nota alerta',
+          t('resultado.notaPerturbado', {
+            pontos: [...new Set(perturbados.map((l) => l.pontoRe.nome))].join(', '),
+          }),
+        ),
+      );
+    }
     // Lances trigonométricos: a correção de curvatura e refração é calculada e mostrada (spec 003 FR-006, US3).
     for (const l of lances) {
       if (l.tipo !== 'trigonometrico') continue;

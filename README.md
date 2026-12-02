@@ -7,9 +7,9 @@ nivelamento geométrico pelo método das visadas iguais e nivelamento trigonomé
 trigonometric leveling.* [English below](#english).
 
 > **Status**: specs 001 (fundação de plataforma), 002 (nivelamento geométrico por visadas iguais), 003
-> (nivelamento trigonométrico para atravessar abismos) e 004 (modos, dificuldades, vidas e checkpoints)
-> implementadas.
-> - **Fases de teste:** plataforma, nivelamento, abismo e travessia longa (com RN intermediária).
+> (nivelamento trigonométrico para atravessar abismos), 004 (modos, dificuldades, vidas e checkpoints) e 005
+> (bestiário brasileiro, tatu-bola e EPIs) implementadas.
+> - **Fases de teste:** plataforma, nivelamento, abismo, travessia longa e inimigos/EPIs.
 > - **Nivelamento geométrico:** miras que se alternam, Lagartonho montando o nível no ponto médio, leituras
 >   simuladas com erros, fechamento na RN final com tolerância n·√k e caderneta em CSV.
 > - **Abismos:** fita zebrada; bastão com prisma arremessado para a zona-alvo e estação total sobre o último PM,
@@ -18,9 +18,15 @@ trigonometric leveling.* [English below](#english).
 >   - dois saves independentes, Treinamento (sem perigos) e Speedrun;
 >   - no Speedrun, o terreno desaba atrás de Romário em Fácil, Médio ou Difícil;
 >   - vidas, piquetes, checkpoint nas RNs intermediárias e recordes locais.
-> - **Arte:** pixel art de 16 bits própria (cerrado, obra e topografia).
+> - **Inimigos e EPIs (Difícil):**
+>   - bestiário brasileiro sem nenhuma animação de morte (pisão apenas afugenta ou enrola o tatu-bola);
+>   - tatu-bola enrolado pode ser chutado ou carregado/arremessado com luvas de raspa;
+>   - tatu rolando e redemoinho do Saci perturbam a mira de ré (+5–30 mm na caderneta; Veiga p. 209–210);
+>   - EPIs básicos permanentes (NR-6) e complementares (perneira, luvas de raspa e repelente) em caixas de
+>     equipamento, com enciclopédia **EPIs e Bestiário**.
+> - **Arte:** pixel art de 16 bits própria (cerrado, obra, fauna, folclore e topografia).
 >
-> Próxima etapa: spec 005 (inimigos e EPIs).
+> Próxima etapa: spec 006 (mapa-múndi).
 > Desenvolvimento orientado por specs com [GitHub Spec Kit](https://github.github.com/spec-kit/).
 >
 > **Jogar**: <https://kauevestena.github.io/str/> (publicado pelo GitHub Actions a cada merge na `main`).
@@ -50,8 +56,8 @@ conhecida), o jogo entrega a **caderneta de campo**, o erro de fechamento e a to
 | [001 — Fundação de plataforma](specs/001-fundacao-plataforma/spec.md) | Motor, física estilo clássico, controles, i18n, deploy — com [plano](specs/001-fundacao-plataforma/plan.md) e [tarefas](specs/001-fundacao-plataforma/tasks.md) |
 | [002 — Nivelamento geométrico](specs/002-nivelamento-geometrico/spec.md) | Visadas iguais, faixa válida, erros, caderneta — com [plano](specs/002-nivelamento-geometrico/plan.md) e [tarefas](specs/002-nivelamento-geometrico/tasks.md) |
 | [003 — Nivelamento trigonométrico](specs/003-nivelamento-trigonometrico/spec.md) | Abismos, bastão com prisma, estação total |
-| [004 — Modos e dificuldades](specs/004-modos-dificuldade/spec.md) | Treinamento, Speedrun, vidas, checkpoints |
-| [005 — Inimigos e EPIs](specs/005-inimigos-epi/spec.md) | Bestiário brasileiro, tatu-bola, power-ups |
+| [004 — Modos e dificuldades](specs/004-modos-dificuldade/spec.md) | Treinamento, Speedrun, vidas, checkpoints — com [plano](specs/004-modos-dificuldade/plan.md) e [tarefas](specs/004-modos-dificuldade/tasks.md) |
+| [005 — Inimigos e EPIs](specs/005-inimigos-epi/spec.md) | Bestiário brasileiro, tatu-bola, power-ups — com [plano](specs/005-inimigos-epi/plan.md) e [tarefas](specs/005-inimigos-epi/tasks.md) |
 | [006 — Mapa-múndi](specs/006-mapa-mundi/spec.md) | Caminhos guiados com bifurcações |
 | [007 — Fases](specs/007-fases/spec.md) | Formato de fase e campanha de 12 fases |
 | [008 — Identidade visual e áudio](specs/008-identidade-visual-audio/spec.md) | Romário, Lagartonho, paleta, áudio |
@@ -82,6 +88,7 @@ Para ir direto a uma fase, use `?fase=<id>`:
 | `teste-002` | Nivelamento geométrico |
 | `teste-003` | Abismo (nivelamento trigonométrico) |
 | `teste-004` | Travessia longa, com RN intermediária, abismo e piquetes |
+| `teste-005` | Inimigos e EPIs (Speedrun Difícil: tatu-bola, quero-quero, Saci, pernilongos, formigueiro, marimbondos e caixas) |
 
 - **Modo:** o acesso direto abre no Treinamento; `&modo=speedrun&dificuldade=facil|medio|dificil` joga no
   Speedrun.
@@ -93,7 +100,7 @@ Para ir direto a uma fase, use `?fase=<id>`:
 | `npm run perf` | Teste de desempenho da faixa válida (sem cobertura) |
 | `npm run e2e` | Testes de fumaça no navegador (Playwright) |
 | `npm run lint` / `npm run typecheck` / `npm run format:check` | Qualidade de código |
-| `npm run validar-fases` | Valida as fases, `regras.json` e `modos.json` contra os esquemas. Confere se as fases de nivelamento podem ser concluídas e calcula a margem do "fantasma" de referência sobre o colapso: Difícil ≥ 20 % (spec 004, SC-002) |
+| `npm run validar-fases` | Valida as fases, `regras.json`, `modos.json` e `inimigos.json` contra os esquemas. Confere se as fases de nivelamento podem ser concluídas e calcula a margem do "fantasma" de referência sobre o colapso: Difícil ≥ 20 % (spec 004, SC-002) |
 | `npm run tiled-para-fase -- mapa.tmj saida.json` | Converte um mapa do Tiled para o formato de fase |
 | `npm run build && npm run orcamento` | Build de produção e checagem do limite de 3 MB |
 
@@ -121,7 +128,7 @@ Modos (spec 004):
 
 As skills do Spec Kit estão em `.claude/skills/` (Claude Code). Fluxo por feature:
 `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement`.
-As specs 001–004 estão implementadas. A próxima é a 005; as specs 005–008 ainda precisam de plano e tarefas.
+As specs 001–005 estão implementadas. A próxima é a 006; as specs 006–008 ainda precisam de plano e tarefas.
 
 ## Pendências / Open questions
 
@@ -138,8 +145,9 @@ line: plant the foresight staff inside the highlighted valid zone, and your part
 sets up the level at the midpoint, reads both staffs and computes the height difference. From stage 3 on, chasms
 require **trigonometric leveling** with a prism pole and a total station. Reaching the final benchmark yields the
 field book, the misclosure and the allowable tolerance. Modes: Training, and Speedrun (the world collapses behind
-you) in Easy/Medium/Hard (Hard will add Brazilian wildlife and folklore enemies). Each mode has its own save, with
-lives, checkpoints at intermediate benchmarks and local records. Built with Phaser 4 + TypeScript, hosted on
+you) in Easy/Medium/Hard (Hard features Brazilian wildlife and folklore challenges, zero animal deaths, and
+complementary PPE power-ups in equipment boxes). Each mode has its own save, with lives, checkpoints at intermediate
+benchmarks, bestiary entries and local records. Built with Phaser 4 + TypeScript, hosted on
 GitHub Pages. Specs (in Portuguese) live in [`specs/`](specs/); project principles in the
 [constitution](.specify/memory/constitution.md).
 
