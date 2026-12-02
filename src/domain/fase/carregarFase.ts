@@ -21,6 +21,8 @@ export interface FaseDef {
   readonly id: string;
   readonly mundo: number;
   readonly nome: { readonly 'pt-BR': string; readonly en: string };
+  /** false em fases só de plataforma (sem levantamento nem fita zebrada) — spec 003. */
+  readonly nivelamento?: boolean;
   readonly regras?: Readonly<Record<string, number | boolean>>;
   readonly perfil: { readonly trechos: readonly { readonly vertices: readonly PontoXZ[] }[] };
   readonly plataformas?: readonly PlataformaDef[];
@@ -31,7 +33,7 @@ export interface FaseDef {
     readonly x1: number;
   }[];
   readonly obstrucoesVisada?: readonly {
-    readonly tipo: 'arvore' | 'rocha' | 'construcao';
+    readonly tipo: 'rocha' | 'construcao';
     readonly x0: number;
     readonly x1: number;
     readonly zTopo: number;
@@ -47,6 +49,9 @@ export interface FaseCarregada {
   readonly perfil: Perfil;
   readonly mundo: Mundo;
 }
+
+/** A fita zebrada fica esta distância antes da borda do abismo (spec 003). */
+export const RECUO_FITA_M = 0.5;
 
 /** Margem acima do ponto mais alto, em metros, para o topo do mundo (≈ 1 tela). */
 const MARGEM_TOPO_M = 14;
@@ -128,6 +133,15 @@ export function carregarFase(dado: unknown): FaseCarregada {
   for (const p of plataformas) zTopo = Math.max(zTopo, p.zTopo);
   exigir(def.limites.zQueda < zTopo, `Fase ${def.id}: zQueda deve ficar abaixo do terreno.`);
 
-  const mundo = criarMundo({ perfil, plataformas, limites: def.limites, zRef: zTopo + MARGEM_TOPO_M });
+  // Fita zebrada antes de cada abismo marcado, só em fases com nivelamento (spec 003 FR-002).
+  const barreiras =
+    def.nivelamento === false ? [] : (def.abismos ?? []).map((a) => ({ id: a.id, x: a.x0 - RECUO_FITA_M }));
+  const mundo = criarMundo({
+    perfil,
+    plataformas,
+    limites: def.limites,
+    zRef: zTopo + MARGEM_TOPO_M,
+    barreiras,
+  });
   return { def, perfil, mundo };
 }

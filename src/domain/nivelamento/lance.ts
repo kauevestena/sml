@@ -7,6 +7,7 @@ import type { Perfil } from '../terreno/perfil.ts';
 import { arredMm, distanciaEstadimetrica, fiosConferem, verificacaoFios } from './leituras.ts';
 import { leituraObservada, type ComponentesErroMm } from './modeloErro.ts';
 import type { Regras } from './regras.ts';
+import type { LanceTrigonometrico } from './trigonometrico.ts';
 
 export type IdMira = 1 | 2;
 
@@ -39,7 +40,8 @@ export interface Leitura {
 
 export type AlertaLance = 'difVisadas' | 'fios' | 'inclinada' | 'perturbado';
 
-export interface Lance {
+export interface LanceGeometrico {
+  readonly tipo: 'geometrico';
   readonly n: number;
   readonly re: Leitura;
   readonly vante: Leitura;
@@ -52,6 +54,9 @@ export interface Lance {
   readonly difVisadasM: number;
   readonly alertas: readonly AlertaLance[];
 }
+
+/** Lance da seção: geométrico (spec 002) ou trigonométrico (spec 003). */
+export type Lance = LanceGeometrico | LanceTrigonometrico;
 
 function ler(
   zVisadaM: number,
@@ -102,7 +107,7 @@ export function simularLance(
   instrumento: InstrumentoSecao,
   regras: Regras,
   rng: Rng,
-): Lance {
+): LanceGeometrico {
   const zNivel = perfil.z(xNivel);
   if (zNivel === null) throw new Error(`nível sobre lacuna em x = ${xNivel}`);
   const zVisada = zNivel + regras.alturaInstrumentoM;
@@ -117,6 +122,7 @@ export function simularLance(
   if (pontoRe.inclinacaoGraus > 0 || pontoVante.inclinacaoGraus > 0) alertas.push('inclinada');
   if (pontoRe.perturbacaoMm !== 0 || pontoVante.perturbacaoMm !== 0) alertas.push('perturbado');
   return {
+    tipo: 'geometrico',
     n,
     re,
     vante,

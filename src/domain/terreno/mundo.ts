@@ -23,6 +23,14 @@ export interface PlataformaSub {
   readonly atravessavel: boolean;
 }
 
+/** Barreira de segurança (fita zebrada) na borda de um abismo: parede de altura total enquanto ativa (spec 003). */
+export interface Barreira {
+  readonly id: string;
+  /** Posição da parede (subpixels). */
+  readonly x: number;
+  ativa: boolean;
+}
+
 export interface LimitesDef {
   readonly xMin: number;
   readonly xMax: number;
@@ -33,6 +41,7 @@ export interface Mundo {
   readonly perfil: Perfil;
   readonly zRef: number;
   readonly plataformas: readonly PlataformaSub[];
+  readonly barreiras: Barreira[];
   /** Limites horizontais (subpixels). */
   readonly xMin: number;
   readonly xMax: number;
@@ -54,6 +63,8 @@ export function criarMundo(def: {
   limites: LimitesDef;
   /** Cota que corresponde a y = 0 (topo do mundo). */
   zRef: number;
+  /** Barreiras (fita zebrada), posição em metros. */
+  barreiras?: readonly { id: string; x: number }[];
 }): Mundo {
   const { perfil, zRef } = def;
   const yDeZ = (z: number) => Math.round((zRef - z) * SUB_POR_METRO);
@@ -72,6 +83,7 @@ export function criarMundo(def: {
     perfil,
     zRef,
     plataformas,
+    barreiras: (def.barreiras ?? []).map((b) => ({ id: b.id, x: xDeMetros(b.x), ativa: true })),
     xMin: xDeMetros(def.limites.xMin),
     xMax: xDeMetros(def.limites.xMax),
     yQueda: yDeZ(def.limites.zQueda),

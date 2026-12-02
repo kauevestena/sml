@@ -174,15 +174,31 @@ export function calcularFaixa(t: TerrenoNivelamento, regras: Regras, xRe: number
   if (lacuna) fim = Math.min(fim, lacuna.x0);
   if (inicio > fim + EPS) return { xRe, intervalos: [], motivos: [] };
 
-  const amostras: { x: number; a: Avaliacao }[] = [];
-  const passo = regras.passoAmostragemM;
+  const { intervalos, motivos } = varrer(inicio, fim, regras.passoAmostragemM, (x) =>
+    avaliar(c, xRe, x, xLimite),
+  );
+  return { xRe, intervalos, motivos };
+}
+
+/**
+ * Varre [inicio, fim] a cada `passo`, agrupa amostras de mesmo resultado e refina por bissecção (até 1/16 m) as
+ * bordas dos trechos válidos. Usado pela faixa válida (002) e pela zona-alvo do prisma (003).
+ */
+export function varrer<R extends string>(
+  inicio: number,
+  fim: number,
+  passo: number,
+  avaliacao: (x: number) => { readonly ok: true } | { readonly ok: false; readonly regra: R },
+): { intervalos: Intervalo[]; motivos: (Intervalo & { regra: R })[] } {
+  type Amostra = { x: number; ok: boolean; regra: R | null };
+  const amostras: Amostra[] = [];
   for (let k = 0; ; k++) {
     const x = Math.min(fim, inicio + k * passo);
-    amostras.push({ x, a: avaliar(c, xRe, x, xLimite) });
+    const a = avaliacao(x);
+    amostras.push({ x, ok: a.ok, regra: a.ok ? null : a.regra });
     if (x >= fim - EPS) break;
   }
-
-  const valido = (x: number) => avaliar(c, xRe, x, xLimite).ok;
+  const valido = (x: number) => avaliacao(x).ok;
   /** Fronteira entre `a` (válido = va) e `b` (válido = !va); devolve o ponto válido mais próximo dela. */
   const borda = (a: number, b: number, va: boolean): number => {
     let ok = va ? a : b;
@@ -194,27 +210,29 @@ export function calcularFaixa(t: TerrenoNivelamento, regras: Regras, xRe: number
     }
     return ok;
   };
-
   const intervalos: Intervalo[] = [];
-  const motivos: (Intervalo & { regra: RegraFaixa })[] = [];
+  const motivos: (Intervalo & { regra: R })[] = [];
   let i = 0;
   while (i < amostras.length) {
     const atual = amostras[i]!;
     let j = i;
-    const mesmo = (s: { a: Avaliacao }) =>
-      s.a.ok === atual.a.ok && (s.a.ok || (!atual.a.ok && s.a.regra === atual.a.regra));
-    while (j + 1 < amostras.length && mesmo(amostras[j + 1]!)) j++;
+    while (
+      j + 1 < amostras.length &&
+      amostras[j + 1]!.ok === atual.ok &&
+      amostras[j + 1]!.regra === atual.regra
+    )
+      j++;
     const ultimo = amostras[j]!;
-    if (atual.a.ok) {
+    if (atual.ok) {
       const x0 = i > 0 ? borda(amostras[i - 1]!.x, atual.x, false) : atual.x;
       const x1 = j + 1 < amostras.length ? borda(ultimo.x, amostras[j + 1]!.x, true) : ultimo.x;
       intervalos.push({ x0, x1 });
     } else {
-      motivos.push({ x0: atual.x, x1: ultimo.x, regra: atual.a.regra });
+      motivos.push({ x0: atual.x, x1: ultimo.x, regra: atual.regra! });
     }
     i = j + 1;
   }
-  return { xRe, intervalos, motivos };
+  return { intervalos, motivos };
 }
 
 /** O x está dentro de algum intervalo da faixa? */

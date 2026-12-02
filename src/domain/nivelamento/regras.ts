@@ -24,6 +24,9 @@ const CHAVES_NUMERO = [
   'alturaPrismaM',
   'lanceMinM',
   'passoAmostragemM',
+  'distTrigMaxM',
+  'folgaVisadaTrigM',
+  'greideMaxPrisma',
 ] as const;
 
 const CHAVES_ERRO = [
@@ -33,6 +36,10 @@ const CHAVES_ERRO = [
   'indiceMaxMm',
   'inclinacaoMaxGraus',
   'velParadoPxQ',
+  'estacaoAngularSeg',
+  'estacaoDistanciaMm',
+  'estacaoDistanciaPpm',
+  'alturaMm',
 ] as const;
 
 type ChaveNumero = (typeof CHAVES_NUMERO)[number];

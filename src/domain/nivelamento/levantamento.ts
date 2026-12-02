@@ -12,12 +12,22 @@ import {
 } from './faixaValida.ts';
 import { fecharSecao, type ResultadoFechamento } from './fechamento.ts';
 import { simularLance, type IdMira, type InstrumentoSecao, type Lance, type PontoMudanca } from './lance.ts';
+import { simularLanceTrig } from './trigonometrico.ts';
+import { avaliarAlvo, calcularZonaAlvo, type RegraZona, type ZonaAlvo } from './zonaAlvo.ts';
 import { inclinacaoAoFincar, sortearErrosInstrumento } from './modeloErro.ts';
 import type { Regras } from './regras.ts';
 import { desnivelAcumuladoM, extensaoKm, paridadeOk, sigmaPropagadoMm } from './secao.ts';
 
 /** Romário a até esta distância da RN final finca a mira sobre ela (parâmetro de jogo). */
 export const TOLERANCIA_RN_M = 1;
+/** A troca mira ↔ bastão com prisma só vale até esta distância antes de um abismo marcado (parâmetro de jogo). */
+export const DIST_TROCA_M = 12;
+
+export interface AbismoSecao {
+  readonly id: string;
+  readonly x0: number;
+  readonly x1: number;
+}
 
 export interface RNSecao {
   readonly id: string;
@@ -30,6 +40,8 @@ export interface ConfigLevantamento {
   readonly regras: Regras;
   readonly rnInicial: RNSecao;
   readonly rnFinal: RNSecao;
+  /** Abismos marcados na fase: só se atravessam pelo nivelamento trigonométrico (spec 003). */
+  readonly abismos?: readonly AbismoSecao[];
   readonly semente: number;
   /** Velocidade de corrida em px/quadro (referência para a inclinação ao fincar em movimento). */
   readonly vCorrerPxQ: number;
@@ -37,7 +49,15 @@ export interface ConfigLevantamento {
   readonly tentativa?: number;
 }
 
-export type MotivoRecusa = RegraFaixa | 'noAr' | 'semMira' | 'encerrado';
+export type MotivoRecusa = RegraFaixa | 'noAr' | 'semMira' | 'encerrado' | 'modoPrisma';
+
+export type ResultadoTroca =
+  | { readonly ok: true; readonly modo: 'mira' | 'prisma' }
+  | { readonly ok: false; readonly regra: 'longeDoAbismo' | 'semMira' | 'encerrado' };
+
+export type ResultadoMedicao =
+  | { readonly ok: false; readonly regra: RegraZona | 'semPrisma' | 'encerrado' }
+  | { readonly ok: true; readonly lance: Lance; readonly fechamento: ResultadoFechamento | null };
 
 export type ResultadoInstalacao =
   | { readonly ok: false; readonly regra: MotivoRecusa }
@@ -49,10 +69,13 @@ export class Levantamento {
   lances: Lance[] = [];
   re!: PontoMudanca;
   aljava: IdMira | null = 2;
+  /** "mira" (nivelamento geométrico) ou "prisma" (bastão com prisma e estação total sobre a ré). */
+  modo: 'mira' | 'prisma' = 'mira';
   resultado: ResultadoFechamento | null = null;
   tentativa = 0;
   private rng!: Rng;
   private faixaCache: Faixa | null = null;
+  private zonaCache: ZonaAlvo | null = null;
 
   constructor(cfg: ConfigLevantamento) {
     this.cfg = cfg;
@@ -69,6 +92,8 @@ export class Levantamento {
     this.lances = [];
     this.resultado = null;
     this.aljava = 2;
+    this.modo = 'mira';
+    this.zonaCache = null;
     const { rnInicial } = this.cfg;
     this.re = {
       nome: rnInicial.id,
@@ -90,6 +115,7 @@ export class Levantamento {
   /** Tenta fincar a mira da aljava no x de Romário (checagem exata — FR-003, FR-013). */
   instalar(x: number, vxPxQ: number, noChao: boolean): ResultadoInstalacao {
     if (this.resultado) return { ok: false, regra: 'encerrado' };
+    if (this.modo === 'prisma') return { ok: false, regra: 'modoPrisma' };
     if (!noChao) return { ok: false, regra: 'noAr' };
     if (this.aljava === null) return { ok: false, regra: 'semMira' };
     const { cfg } = this;
@@ -121,21 +147,101 @@ export class Levantamento {
     this.aljava = this.re.miraId;
     this.re = vante;
     this.faixaCache = null;
-    let fechamento: ResultadoFechamento | null = null;
-    if (naRn) {
-      fechamento = fecharSecao(
-        {
-          cotaCalculadaM: cfg.rnInicial.cota + this.desnivelAcumuladoM,
-          cotaConhecidaM: cfg.rnFinal.cota,
-          extensaoKm: this.extensaoKm,
-          sigmaPropagadoMm: this.sigmaPropagadoMm,
-        },
-        cfg.regras,
-      );
-      this.resultado = fechamento;
-      this.aljava = null;
+    return { ok: true, lance, fechamento: naRn ? this.fechar() : null };
+  }
+
+  private fechar(): ResultadoFechamento {
+    const { cfg } = this;
+    this.resultado = fecharSecao(
+      {
+        cotaCalculadaM: cfg.rnInicial.cota + this.desnivelAcumuladoM,
+        cotaConhecidaM: cfg.rnFinal.cota,
+        extensaoKm: this.extensaoKm,
+        sigmaPropagadoMm: this.sigmaPropagadoMm,
+      },
+      cfg.regras,
+    );
+    this.aljava = null;
+    return this.resultado;
+  }
+
+  // ——— Nivelamento trigonométrico (spec 003) ———
+
+  /** Próximo abismo marcado à frente da ré atual (antes da RN final). */
+  abismoAFrente(): AbismoSecao | null {
+    const ab = (this.cfg.abismos ?? [])
+      .filter((a) => a.x0 >= this.re.x - 1e-9 && a.x0 < this.cfg.rnFinal.x)
+      .sort((a, b) => a.x0 - b.x0);
+    return ab[0] ?? null;
+  }
+
+  /** A troca para o bastão com prisma só vale perto (até DIST_TROCA_M antes) de um abismo marcado. */
+  podeTrocar(xRomario: number): boolean {
+    const ab = this.abismoAFrente();
+    return ab !== null && xRomario <= ab.x0 + 1e-9 && xRomario >= ab.x0 - DIST_TROCA_M;
+  }
+
+  /** Alterna mira ↔ bastão com prisma (FR-003). A estação total vai para a ré atual (último PM). */
+  trocarEquipamento(xRomario: number): ResultadoTroca {
+    if (this.resultado) return { ok: false, regra: 'encerrado' };
+    if (this.modo === 'prisma') {
+      this.modo = 'mira';
+      this.zonaCache = null;
+      return { ok: true, modo: 'mira' };
     }
-    return { ok: true, lance, fechamento };
+    if (this.aljava === null) return { ok: false, regra: 'semMira' };
+    if (!this.podeTrocar(xRomario)) return { ok: false, regra: 'longeDoAbismo' };
+    this.modo = 'prisma';
+    return { ok: true, modo: 'prisma' };
+  }
+
+  /** Zona-alvo do prisma do outro lado do abismo (só no modo prisma). */
+  get zonaAlvo(): ZonaAlvo | null {
+    if (this.modo !== 'prisma') return null;
+    const ab = this.abismoAFrente();
+    if (!ab) return null;
+    this.zonaCache ??= calcularZonaAlvo(this.cfg.terreno, this.cfg.regras, this.re.x, ab, this.cfg.rnFinal.x);
+    return this.zonaCache;
+  }
+
+  /** Regra violada pelo pouso do prisma em `xPouso` (null = válido), sem registrar a medição. */
+  avaliarPrisma(xPouso: number): RegraZona | null {
+    const ab = this.abismoAFrente();
+    if (!ab) return 'abismo';
+    const { cfg } = this;
+    const x = Math.abs(xPouso - cfg.rnFinal.x) <= TOLERANCIA_RN_M ? cfg.rnFinal.x : xPouso;
+    return avaliarAlvo(cfg.terreno, cfg.regras, this.re.x, ab, x, cfg.rnFinal.x);
+  }
+
+  /**
+   * O bastão cravou em `xPouso`: se estiver na zona-alvo, Lagartonho mede Z e Di com a estação sobre a ré e o
+   * ponto vira o novo PM; o bastão volta a ser mira (de ré) e a mira do PM antigo vai para a aljava (FR-008).
+   */
+  medirTrigonometrico(xPouso: number): ResultadoMedicao {
+    if (this.resultado) return { ok: false, regra: 'encerrado' };
+    const ab = this.abismoAFrente();
+    if (this.modo !== 'prisma' || this.aljava === null || !ab) return { ok: false, regra: 'semPrisma' };
+    const { cfg } = this;
+    const naRn = Math.abs(xPouso - cfg.rnFinal.x) <= TOLERANCIA_RN_M;
+    const x = naRn ? cfg.rnFinal.x : xPouso;
+    const regra = avaliarAlvo(cfg.terreno, cfg.regras, this.re.x, ab, x, cfg.rnFinal.x);
+    if (regra) return { ok: false, regra };
+    const vante: PontoMudanca = {
+      nome: naRn ? cfg.rnFinal.id : `PM${this.lances.length + 1}`,
+      x,
+      cotaVerdadeiraM: naRn ? cfg.rnFinal.cota : cfg.terreno.perfil.z(x)!,
+      miraId: this.aljava,
+      inclinacaoGraus: 0,
+      perturbacaoMm: 0,
+    };
+    const lance = simularLanceTrig(this.lances.length + 1, this.re, vante, cfg.regras, this.rng);
+    this.lances.push(lance);
+    this.aljava = this.re.miraId;
+    this.re = vante;
+    this.modo = 'mira';
+    this.faixaCache = null;
+    this.zonaCache = null;
+    return { ok: true, lance, fechamento: naRn ? this.fechar() : null };
   }
 
   get desnivelAcumuladoM(): number {
