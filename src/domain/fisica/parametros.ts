@@ -85,7 +85,8 @@ const CAMPOS_NAO_NEGATIVOS = [
 
 function numero(obj: Record<string, unknown>, campo: string): number {
   const v = obj[campo];
-  if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`fisica.json: "${campo}" deve ser número.`);
+  if (typeof v !== 'number' || !Number.isFinite(v))
+    throw new Error(`fisica.json: "${campo}" deve ser número.`);
   return v;
 }
 
@@ -106,7 +107,8 @@ export function validarParametrosFisica(dado: unknown): ParametrosFisica {
     throw new Error('fisica.json: exige andarVelMax ≤ correrVelMax ≤ disparadaVelMax.');
   }
   const pulo = obj.puloVelInicial;
-  if (!Array.isArray(pulo) || pulo.length === 0) throw new Error('fisica.json: "puloVelInicial" deve ser lista.');
+  if (!Array.isArray(pulo) || pulo.length === 0)
+    throw new Error('fisica.json: "puloVelInicial" deve ser lista.');
   let anterior = -Infinity;
   for (const faixa of pulo as Record<string, unknown>[]) {
     const ate = numero(faixa, 'velXAte');

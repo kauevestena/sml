@@ -62,7 +62,12 @@ export function rodar(
 }
 
 /** Aperta "pular" num quadro e segura por `segurar` quadros (0 = toque). Devolve a altura máxima subida em px. */
-export function alturaDoPulo(estado: EstadoJogador, mundo: Mundo, segurar: number, base: Partial<Entrada> = {}) {
+export function alturaDoPulo(
+  estado: EstadoJogador,
+  mundo: Mundo,
+  segurar: number,
+  base: Partial<Entrada> = {},
+) {
   const y0 = estado.y;
   let menorY = y0;
   passo(estado, entrada({ ...base, pular: true, pularPressionado: true }), P, mundo);

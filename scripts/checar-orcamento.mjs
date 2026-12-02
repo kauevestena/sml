@@ -25,7 +25,9 @@ linhas.sort((a, b) => b[1] - a[1]);
 for (const [arquivo, tamanho] of linhas.slice(0, 8)) {
   console.log(`${(tamanho / 1024).toFixed(1).padStart(9)} KB  ${arquivo}`);
 }
-console.log(`Total gzip: ${(total / 1024 / 1024).toFixed(2)} MB (limite ${(LIMITE_BYTES / 1024 / 1024).toFixed(0)} MB)`);
+console.log(
+  `Total gzip: ${(total / 1024 / 1024).toFixed(2)} MB (limite ${(LIMITE_BYTES / 1024 / 1024).toFixed(0)} MB)`,
+);
 if (total > LIMITE_BYTES) {
   console.error('Orçamento de tamanho excedido.');
   process.exit(1);

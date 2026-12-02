@@ -25,7 +25,11 @@ export interface FaseDef {
   readonly perfil: { readonly trechos: readonly { readonly vertices: readonly PontoXZ[] }[] };
   readonly plataformas?: readonly PlataformaDef[];
   readonly rns: readonly RNDef[];
-  readonly obstaculos?: readonly { readonly tipo: 'agua' | 'rocha' | 'lama'; readonly x0: number; readonly x1: number }[];
+  readonly obstaculos?: readonly {
+    readonly tipo: 'agua' | 'rocha' | 'lama';
+    readonly x0: number;
+    readonly x1: number;
+  }[];
   readonly obstrucoesVisada?: readonly {
     readonly tipo: 'arvore' | 'rocha' | 'construcao';
     readonly x0: number;
@@ -63,7 +67,10 @@ export function carregarFase(dado: unknown): FaseCarregada {
   const def = dado as FaseDef;
   exigir(def.versaoEsquema === 1, 'Fase: versaoEsquema deve ser 1.');
   exigir(typeof def.id === 'string' && def.id.length > 0, 'Fase: "id" ausente.');
-  exigir(typeof def.nome?.['pt-BR'] === 'string' && typeof def.nome?.en === 'string', `Fase ${def.id}: "nome" PT/EN.`);
+  exigir(
+    typeof def.nome?.['pt-BR'] === 'string' && typeof def.nome?.en === 'string',
+    `Fase ${def.id}: "nome" PT/EN.`,
+  );
   exigir(Array.isArray(def.perfil?.trechos), `Fase ${def.id}: "perfil.trechos" ausente.`);
   exigir(Array.isArray(def.rns), `Fase ${def.id}: "rns" ausente.`);
   exigir(ehNumero(def.inicio?.xRomario), `Fase ${def.id}: "inicio.xRomario" inválido.`);
@@ -102,7 +109,10 @@ export function carregarFase(dado: unknown): FaseCarregada {
     );
   }
 
-  exigir(def.limites.xMin <= perfil.xMin && def.limites.xMax >= perfil.xMax, `Fase ${def.id}: limites menores que o perfil.`);
+  exigir(
+    def.limites.xMin <= perfil.xMin && def.limites.xMax >= perfil.xMax,
+    `Fase ${def.id}: limites menores que o perfil.`,
+  );
   exigir(perfil.z(def.inicio.xRomario) !== null, `Fase ${def.id}: Romário começa fora do terreno.`);
 
   const plataformas = def.plataformas ?? [];

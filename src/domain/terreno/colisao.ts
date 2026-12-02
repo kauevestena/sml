@@ -29,7 +29,14 @@ export const sobrepoeVertical = (y: number, altura: number, p: PlataformaSub) =>
  * O terreno à frente funciona como parede se, na borda dianteira do corpo, o chão estiver acima do pé
  * mais do que a tolerância de degrau (meia largura × greide máximo caminhável + 1 px).
  */
-function paredeDoTerreno(mundo: Mundo, x: number, y: number, sentido: number, meiaLargura: number, tolerancia: number) {
+function paredeDoTerreno(
+  mundo: Mundo,
+  x: number,
+  y: number,
+  sentido: number,
+  meiaLargura: number,
+  tolerancia: number,
+) {
   const chao = mundo.chaoY(x + sentido * meiaLargura);
   return chao !== null && chao < y - tolerancia;
 }

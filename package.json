@@ -20,7 +20,8 @@
     "e2e": "playwright test --trace off",
     "validar-fases": "node --experimental-strip-types --no-warnings scripts/validar-fases.ts",
     "tiled-para-fase": "node --experimental-strip-types --no-warnings scripts/tiled-para-fase.ts",
-    "orcamento": "node scripts/checar-orcamento.mjs"
+    "orcamento": "node scripts/checar-orcamento.mjs",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "phaser": "4.2.1"

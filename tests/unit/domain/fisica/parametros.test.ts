@@ -17,7 +17,14 @@ describe('parâmetros de física (FR-003)', () => {
     expect(p.altura).toBe(28 * SUB);
     expect(p.puloVelInicial[0]).toEqual({ velXAte: 256, vy: -1280 });
     // Todos os valores do arquivo são múltiplos exatos de 1/256 px.
-    for (const chave of ['andarVelMax', 'correrVelMax', 'aceleracaoChao', 'atritoChao', 'derrapagem', 'gravidade'] as const) {
+    for (const chave of [
+      'andarVelMax',
+      'correrVelMax',
+      'aceleracaoChao',
+      'atritoChao',
+      'derrapagem',
+      'gravidade',
+    ] as const) {
       expect(Number.isInteger(fisicaJson[chave] * SUB)).toBe(true);
     }
   });
@@ -29,7 +36,16 @@ describe('parâmetros de física (FR-003)', () => {
     ['valor negativo', () => ({ ...base(), coyoteQuadros: -1 })],
     ['ordem andar ≤ correr ≤ disparada', () => ({ ...base(), correrVelMax: 9 })],
     ['tabela de pulo vazia', () => ({ ...base(), puloVelInicial: [] })],
-    ['tabela de pulo não crescente', () => ({ ...base(), puloVelInicial: [{ velXAte: 2, vy: -5 }, { velXAte: 1, vy: -5 }] })],
+    [
+      'tabela de pulo não crescente',
+      () => ({
+        ...base(),
+        puloVelInicial: [
+          { velXAte: 2, vy: -5 },
+          { velXAte: 1, vy: -5 },
+        ],
+      }),
+    ],
     ['pulo para baixo', () => ({ ...base(), puloVelInicial: [{ velXAte: 2, vy: 5 }] })],
     ['hitbox inválida', () => ({ ...base(), hitbox: { largura: 0, altura: 28 } })],
   ])('rejeita: %s', (_nome, fabricar) => {

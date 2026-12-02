@@ -5,7 +5,8 @@ import esquema from '../../../../specs/001-fundacao-plataforma/contracts/fase.sc
 import { carregarFase, ErroFase } from '../../../../src/domain/fase/carregarFase.ts';
 
 const DIR_FASES = 'public/data/fases';
-const lerFase = (arquivo: string) => JSON.parse(readFileSync(`${DIR_FASES}/${arquivo}`, 'utf8')) as Record<string, unknown>;
+const lerFase = (arquivo: string) =>
+  JSON.parse(readFileSync(`${DIR_FASES}/${arquivo}`, 'utf8')) as Record<string, unknown>;
 const base = () => lerFase('teste-001.json');
 
 describe('contrato: fases do repositório seguem fase.schema.json (FR-016)', () => {
@@ -39,15 +40,57 @@ describe('carregarFase', () => {
     ['sem rns', () => ({ ...base(), rns: undefined })],
     ['início inválido', () => ({ ...base(), inicio: {} })],
     ['limites inválidos', () => ({ ...base(), limites: { xMin: 0 } })],
-    ['perfil com x decrescente', () => ({ ...base(), perfil: { trechos: [{ vertices: [[0, 100], [-1, 100]] }] } })],
-    ['duas RNs iniciais', () => ({ ...base(), rns: [...(base().rns as object[]), { id: 'X', x: 5, cota: 100, tipo: 'inicial' }] })],
+    [
+      'perfil com x decrescente',
+      () => ({
+        ...base(),
+        perfil: {
+          trechos: [
+            {
+              vertices: [
+                [0, 100],
+                [-1, 100],
+              ],
+            },
+          ],
+        },
+      }),
+    ],
+    [
+      'duas RNs iniciais',
+      () => ({
+        ...base(),
+        rns: [...(base().rns as object[]), { id: 'X', x: 5, cota: 100, tipo: 'inicial' }],
+      }),
+    ],
     ['sem RN final', () => ({ ...base(), rns: [{ id: 'A', x: 3, cota: 100, tipo: 'inicial' }] })],
-    ['RN fora do terreno', () => ({ ...base(), rns: [{ id: 'A', x: 152, cota: 100, tipo: 'inicial' }, { id: 'B', x: 250, cota: 104, tipo: 'final' }] })],
-    ['RN com cota errada', () => ({ ...base(), rns: [{ id: 'A', x: 3, cota: 100.01, tipo: 'inicial' }, { id: 'B', x: 250, cota: 104, tipo: 'final' }] })],
+    [
+      'RN fora do terreno',
+      () => ({
+        ...base(),
+        rns: [
+          { id: 'A', x: 152, cota: 100, tipo: 'inicial' },
+          { id: 'B', x: 250, cota: 104, tipo: 'final' },
+        ],
+      }),
+    ],
+    [
+      'RN com cota errada',
+      () => ({
+        ...base(),
+        rns: [
+          { id: 'A', x: 3, cota: 100.01, tipo: 'inicial' },
+          { id: 'B', x: 250, cota: 104, tipo: 'final' },
+        ],
+      }),
+    ],
     ['abismo fora da lacuna', () => ({ ...base(), abismos: [{ id: 'z', x0: 10, x1: 12 }] })],
     ['limites menores que o perfil', () => ({ ...base(), limites: { xMin: 0, xMax: 100, zQueda: 94 } })],
     ['início na lacuna', () => ({ ...base(), inicio: { xRomario: 152 } })],
-    ['plataforma inválida', () => ({ ...base(), plataformas: [{ x: 1, zTopo: 101, largura: 0, altura: 1, tipo: 'solida' }] })],
+    [
+      'plataforma inválida',
+      () => ({ ...base(), plataformas: [{ x: 1, zTopo: 101, largura: 0, altura: 1, tipo: 'solida' }] }),
+    ],
     ['zQueda acima do terreno', () => ({ ...base(), limites: { xMin: 0, xMax: 260, zQueda: 200 } })],
   ])('rejeita: %s', (_nome, fabricar) => {
     expect(() => carregarFase(fabricar())).toThrow(ErroFase);

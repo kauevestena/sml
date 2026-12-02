@@ -27,13 +27,7 @@ export const ENTRADA_NEUTRA: Entrada = {
 export type EventoFisica = 'pulou' | 'aterrissou' | 'caiuNaLacuna' | 'bateuCabeca';
 
 export type EstadoAnimacao =
-  | 'parado'
-  | 'andando'
-  | 'correndo'
-  | 'disparada'
-  | 'derrapando'
-  | 'subindo'
-  | 'caindo';
+  'parado' | 'andando' | 'correndo' | 'disparada' | 'derrapando' | 'subindo' | 'caindo';
 
 export interface EstadoJogador {
   /** Centro horizontal (subpixels). */

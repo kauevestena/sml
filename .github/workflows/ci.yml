@@ -22,6 +22,8 @@ jobs:
         run: npm run typecheck
       - name: Lint
         run: npm run lint
+      - name: Formatação
+        run: npm run format:check
       - name: Testes do domínio (com cobertura)
         run: npm test
       - name: Validar fases
