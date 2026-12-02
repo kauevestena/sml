@@ -1,0 +1,29 @@
+{
+  "versaoEsquema": 1,
+  "nota": "Valores iniciais em px/quadro (60 Hz), a calibrar em playtest. Ver specs/001-fundacao-plataforma/data-model.md.",
+  "andarVelMax": 1.25,
+  "correrVelMax": 2.25,
+  "disparadaVelMax": 3.0,
+  "disparadaQuadros": 112,
+  "aceleracaoChao": 0.09375,
+  "atritoChao": 0.0625,
+  "derrapagem": 0.1875,
+  "aceleracaoAr": 0.09375,
+  "puloVelInicial": [
+    { "velXAte": 1.0, "vy": -5.0 },
+    { "velXAte": 2.0, "vy": -5.25 },
+    { "velXAte": 2.75, "vy": -5.5 },
+    { "velXAte": 99, "vy": -5.75 }
+  ],
+  "gravidadeSegurando": 0.1875,
+  "gravidade": 0.375,
+  "quedaMax": 4.0,
+  "coyoteQuadros": 6,
+  "bufferPuloQuadros": 6,
+  "correcaoCantoPx": 3,
+  "snapDescidaPx": 4,
+  "greideMaxCaminhavel": 1.0,
+  "fatorSubida": 0.5,
+  "fatorDescida": 0.25,
+  "hitbox": { "largura": 12, "altura": 28 }
+}

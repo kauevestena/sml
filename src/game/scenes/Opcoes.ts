@@ -1,0 +1,112 @@
+/**
+ * Tela de opções (HTML): remapeamento de teclas sem Ctrl/Meta/Alt e sem conflitos (FR-009, FR-010),
+ * idioma (FR-011) e restauração dos padrões.
+ */
+import { definirIdioma, idiomaAtual, t, type Idioma } from '../../i18n/i18n.ts';
+import type { Contexto } from '../contexto.ts';
+import { ACOES, MAPA_PADRAO, remapear, type Acao, type MapaTeclado } from '../input/mapeamento.ts';
+import { Menu, type ItemMenu } from '../ui/menu.ts';
+
+const NOMES_TECLAS: Readonly<Record<string, string>> = {
+  ArrowLeft: '←',
+  ArrowRight: '→',
+  ArrowUp: '↑',
+  ArrowDown: '↓',
+  Escape: 'Esc',
+  ShiftLeft: 'Shift',
+  ShiftRight: 'Shift ▸',
+  Enter: 'Enter',
+  Backspace: '⌫',
+  Tab: 'Tab',
+};
+
+export function nomeDaTecla(codigo: string): string {
+  if (codigo === 'Space') return t('tecla.espaco');
+  if (NOMES_TECLAS[codigo]) return NOMES_TECLAS[codigo];
+  const letra = /^Key([A-Z])$/.exec(codigo) ?? /^Digit(\d)$/.exec(codigo);
+  if (letra) return letra[1]!;
+  const numpad = /^Numpad(\w+)$/.exec(codigo);
+  if (numpad) return `Num ${numpad[1]}`;
+  return codigo;
+}
+
+const outroIdioma = (i: Idioma): Idioma => (i === 'pt-BR' ? 'en' : 'pt-BR');
+
+export function alternarIdioma(ctx: Contexto): void {
+  const novo = outroIdioma(idiomaAtual());
+  definirIdioma(novo);
+  ctx.salvarConfig({ ...ctx.config, idioma: novo });
+}
+
+export class TelaOpcoes {
+  private readonly camada: HTMLElement;
+  private readonly menu: Menu;
+  private mensagem = '';
+  private readonly ctx: Contexto;
+  private readonly aoFechar: () => void;
+
+  constructor(ctx: Contexto, aoFechar: () => void) {
+    this.ctx = ctx;
+    this.aoFechar = aoFechar;
+    this.camada = ctx.overlay.camada('tela tela-opcoes');
+    const itens: ItemMenu[] = [
+      ...ACOES.map((acao) => ({
+        rotulo: () => `${t(`acao.${acao}`)}: ${ctx.config.teclado[acao].map(nomeDaTecla).join(' / ')}`,
+        acao: () => this.capturar(acao),
+      })),
+      {
+        rotulo: () => t('menu.idioma', { idioma: t(`idioma.${idiomaAtual()}`) }),
+        acao: () => alternarIdioma(ctx),
+      },
+      { rotulo: () => t('opcoes.restaurar'), acao: () => this.restaurar() },
+      { rotulo: () => t('menu.voltar'), acao: () => this.fechar() },
+    ];
+    this.menu = new Menu(ctx, this.camada, itens, {
+      titulo: () => t('opcoes.titulo'),
+      subtitulo: () => t('opcoes.teclado'),
+      rodape: () => this.mensagem,
+      aoVoltar: () => this.fechar(),
+      classe: 'menu-opcoes',
+    });
+  }
+
+  fechar(): void {
+    this.ctx.teclado.cancelarCaptura();
+    this.menu.destruir();
+    this.camada.remove();
+    this.aoFechar();
+  }
+
+  private aplicar(mapa: MapaTeclado): void {
+    this.ctx.salvarConfig({ ...this.ctx.config, teclado: mapa });
+    this.ctx.teclado.definirMapa(mapa);
+  }
+
+  private restaurar(): void {
+    this.aplicar(MAPA_PADRAO);
+    this.mensagem = t('opcoes.restaurado');
+    this.menu.desenhar();
+  }
+
+  private capturar(acao: Acao): void {
+    const nome = t(`acao.${acao}`);
+    this.mensagem = t('opcoes.pressioneTecla', { acao: nome });
+    this.menu.desenhar();
+    this.ctx.teclado.capturarProximaTecla((evento) => {
+      if (evento.code === 'Escape') {
+        this.mensagem = '';
+      } else {
+        const r = remapear(this.ctx.config.teclado, acao, evento.code);
+        if (r.ok) {
+          this.aplicar(r.mapa);
+          this.mensagem = t('opcoes.salvo', { acao: nome });
+        } else if (r.motivo === 'modificador') {
+          this.mensagem = t('opcoes.erroModificador');
+        } else {
+          this.mensagem = t('opcoes.erroConflito', { acao: t(`acao.${r.acaoConflitante}`) });
+        }
+      }
+      this.menu.desenhar();
+    });
+  }
+}

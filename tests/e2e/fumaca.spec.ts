@@ -1,0 +1,93 @@
+import { expect, test, type Page } from '@playwright/test';
+
+interface Jogador {
+  x: number;
+  z: number;
+  noChao: boolean;
+  estado: string;
+}
+
+const jogador = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __STR__: { jogador(): Jogador } }).__STR__.jogador());
+const pausado = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __STR__: { pausado(): boolean } }).__STR__.pausado());
+
+function coletarErros(page: Page): string[] {
+  const erros: string[] = [];
+  page.on('pageerror', (e) => erros.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && erros.push(m.text()));
+  return erros;
+}
+
+test.use({ locale: 'pt-BR' });
+
+test('título carrega, menu em PT-BR e troca para EN (US1, US3)', async ({ page }) => {
+  const erros = coletarErros(page);
+  await page.goto('./?e2e=1');
+  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.locator('.menu-titulo')).toHaveText('STR — Super Topógrafo Romário');
+  await expect(page.locator('.menu-item').first()).toHaveText('Jogar fase de teste');
+  await page.getByRole('menuitem', { name: /Idioma/ }).click();
+  await expect(page.locator('.menu-item').first()).toHaveText('Play test stage');
+  await page.reload();
+  await expect(page.locator('.menu-item').first()).toHaveText('Play test stage');
+  expect(erros).toEqual([]);
+});
+
+test('Enter inicia a fase; Romário anda, corre e pula (US1)', async ({ page }) => {
+  const erros = coletarErros(page);
+  await page.goto('./?e2e=1');
+  // Espera o menu existir antes de apertar Enter (um jogador também só aperta depois de ver o menu).
+  await expect(page.locator('.menu-item.ativo')).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await jogador(page).catch(() => null))?.noChao).toBe(true);
+  const inicio = await jogador(page);
+  await page.keyboard.down('ArrowRight');
+  await page.keyboard.down('KeyX');
+  await expect.poll(async () => (await jogador(page)).x).toBeGreaterThan(inicio.x + 5);
+  await page.keyboard.press('KeyZ');
+  await expect.poll(async () => (await jogador(page)).noChao).toBe(false);
+  await page.keyboard.up('ArrowRight');
+  await page.keyboard.up('KeyX');
+  await expect.poll(async () => (await jogador(page)).noChao).toBe(true);
+  expect(erros).toEqual([]);
+});
+
+test('pausa e retoma com Esc sem pausar de novo (US4, FR-013)', async ({ page }) => {
+  await page.goto('./?e2e=1&fase=teste-001');
+  await expect.poll(async () => (await jogador(page).catch(() => null))?.noChao).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect.poll(() => pausado(page)).toBe(true);
+  await expect(page.locator('.menu-titulo')).toHaveText('Pausado');
+  await page.keyboard.press('Escape');
+  await expect.poll(() => pausado(page)).toBe(false);
+  await page.waitForTimeout(300);
+  expect(await pausado(page)).toBe(false);
+});
+
+test('cair no buraco faz reaparecer no início (US1, cenário 6)', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto('./?e2e=1&fase=teste-001');
+  await expect.poll(async () => (await jogador(page).catch(() => null))?.noChao).toBe(true);
+  await page.keyboard.down('ArrowRight');
+  await page.keyboard.down('KeyX');
+  await expect.poll(async () => (await jogador(page)).z, { timeout: 40_000 }).toBeLessThan(98);
+  await page.keyboard.up('ArrowRight');
+  await page.keyboard.up('KeyX');
+  await expect.poll(async () => (await jogador(page)).x, { timeout: 10_000 }).toBeLessThan(10);
+  expect((await jogador(page)).noChao).toBe(true);
+});
+
+test.describe('toque', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 915, height: 412 } });
+
+  test('botões virtuais aparecem na fase e o botão A pula (US2)', async ({ page }) => {
+    await page.goto('./?e2e=1&fase=teste-001');
+    await expect.poll(async () => (await jogador(page).catch(() => null))?.noChao).toBe(true);
+    const botaoA = page.locator('.toque-a');
+    await expect(botaoA).toBeVisible();
+    await botaoA.dispatchEvent('pointerdown', { pointerId: 1 });
+    await expect.poll(async () => (await jogador(page)).noChao).toBe(false);
+    await botaoA.dispatchEvent('pointerup', { pointerId: 1 });
+  });
+});

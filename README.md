@@ -6,8 +6,11 @@ nivelamento geométrico pelo método das visadas iguais e nivelamento trigonomé
 *Bilingual (PT-BR/EN) educational browser platformer for Surveying II: balanced-sight differential leveling and
 trigonometric leveling.* [English below](#english).
 
-> **Status**: especificação (spec-driven development com [GitHub Spec Kit](https://github.github.com/spec-kit/)).
-> Ainda não há código de jogo.
+> **Status**: spec 001 (fundação de plataforma) implementada — fase técnica de teste jogável com física estilo
+> clássico, teclado/gamepad/toque, PT-BR/EN. Próxima etapa: spec 002 (nivelamento geométrico).
+> Desenvolvimento orientado por specs com [GitHub Spec Kit](https://github.github.com/spec-kit/).
+>
+> **Jogar**: <https://kauevestena.github.io/str/> (publicado pelo GitHub Actions a cada merge na `main`).
 
 ## O jogo
 
@@ -44,11 +47,37 @@ conhecida), o jogo entrega a **caderneta de campo**, o erro de fechamento e a to
 | [Glossário PT/EN](docs/glossario.md) | Termos de topografia e do jogo |
 | [Referências](docs/referencias.md) | Apostila, normas, engines, assets |
 
+## Rodar localmente
+
+Requer Node.js 22+.
+
+```bash
+npm ci
+```
+
+```bash
+npm run dev
+```
+
+Abra <http://localhost:5173/str/>. Para ir direto à fase de teste: `?fase=teste-001`.
+
+| Comando | O que faz |
+|---|---|
+| `npm test` | Testes unitários (Vitest) com cobertura do domínio |
+| `npm run e2e` | Testes de fumaça no navegador (Playwright) |
+| `npm run lint` / `npm run typecheck` / `npm run format:check` | Qualidade de código |
+| `npm run validar-fases` | Valida `public/data/fases/*.json` contra o esquema |
+| `npm run tiled-para-fase -- mapa.tmj saida.json` | Converte um mapa do Tiled para o formato de fase |
+| `npm run build && npm run orcamento` | Build de produção e checagem do limite de 3 MB |
+
+Controles padrão: setas/WASD movem, Z/Espaço pula, X/Shift corre, C instala/troca, Esc/Enter pausa
+(remapeáveis em Opções; nunca com Ctrl/Alt/Cmd). Gamepad: direcional, A pula, B/X corre, Start pausa.
+
 ## Como contribuir (Spec Kit)
 
 As skills do Spec Kit estão em `.claude/skills/` (Claude Code). Fluxo por feature:
 `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement`.
-Comece pela 001 (as specs 003–008 ainda precisam de plano e tarefas).
+A 001 está implementada; a próxima é a 002 (as specs 003–008 ainda precisam de plano e tarefas).
 
 ## Pendências / Open questions
 

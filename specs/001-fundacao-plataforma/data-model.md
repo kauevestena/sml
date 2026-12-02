@@ -2,8 +2,8 @@
 
 **Feature**: `001-fundacao-plataforma` | **Date**: 2026-12-01
 
-Unidades: física em **px/quadro** (60 quadros/s) e **subpixels** (1 px = 16 sub); mundo em **metros** nos arquivos
-de fase (1 m = 16 px).
+Unidades: física em **px/quadro** (60 quadros/s) no arquivo e em **ponto fixo de 1/256 px** no controlador; mundo
+em **metros** nos arquivos de fase (1 m = 16 px).
 
 ## ParametrosFisica (`public/data/fisica.json`)
 
@@ -49,8 +49,9 @@ Conferência: pulo parado segurado ≈ 67 px (≈ 4,2 m); pulo correndo cobre �
 
 ## EstadoJogador
 
-- `xSub`, `ySub` (inteiros, subpixels), `vx`, `vy` (sub/quadro), `noChao`, `direcao` (±1), `medidorDisparada`,
-  `quadrosDesdeChao` (coyote), `quadrosBufferPulo`, `segurandoPulo`, `estado`
+- `x`, `y` (inteiros em 1/256 px; `x` = centro, `y` = pé), `vx`, `vy` (1/256 px/quadro), `noChao`, `apoio`
+  (terreno/plataforma), `direcao` (±1), `medidorDisparada`, `quadrosCoyote`, `quadrosBufferPulo`, `pulando`,
+  `quadrosAtravessar`, `estado`
   (`parado|andando|correndo|disparada|derrapando|subindo|caindo`).
 - Transições disparam eventos de domínio: `pulou`, `aterrissou`, `caiuNaLacuna`, `bateuCabeca`.
 

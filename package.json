@@ -1,0 +1,44 @@
+{
+  "name": "str-super-topografo-romario",
+  "private": true,
+  "version": "0.1.0",
+  "description": "STR — Super Topógrafo Romário: jogo didático de plataforma para Topografia II (nivelamento geométrico e trigonométrico).",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "test": "vitest run --coverage",
+    "test:watch": "vitest",
+    "e2e": "playwright test --trace off",
+    "validar-fases": "node --experimental-strip-types --no-warnings scripts/validar-fases.ts",
+    "tiled-para-fase": "node --experimental-strip-types --no-warnings scripts/tiled-para-fase.ts",
+    "orcamento": "node scripts/checar-orcamento.mjs",
+    "format:check": "prettier --check ."
+  },
+  "dependencies": {
+    "phaser": "4.2.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.20.7",
+    "@vitest/coverage-v8": "5.1.2",
+    "ajv": "8.20.0",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.1.9",
+    "globals": "17.15.0",
+    "prettier": "3.10.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  }
+}
