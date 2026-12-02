@@ -15,7 +15,7 @@ réguas a tempo, será derrotado. Três dificuldades no speedrun: fácil (mundo 
 
 ### User Story 1 - Treinamento de agrimensor (Priority: P1)
 
-O estudante escolhe "Treinamento" ao entrar numa fase: não há inimigos nem colapso do mundo, não há limite de
+No save de **Treinamento** (escolhido na tela de título), não há inimigos nem colapso do mundo, não há limite de
 tempo, as dicas didáticas ficam ligadas e cair num abismo apenas o faz reaparecer no último ponto de mudança, sem
 perder vida nem dados.
 
@@ -28,6 +28,8 @@ perder vida nem dados.
 1. **Given** modo Treinamento, **Then** nenhum inimigo é instanciado e não há colapso.
 2. **Given** queda num abismo, **Then** Romário reaparece junto ao último PM com o levantamento intacto.
 3. **Given** modo Treinamento, **Then** a opção "mostrar motivos" (spec 002 US3) vem ligada por padrão.
+4. **Given** um levantamento rejeitado por erro grosseiro (spec 002 FR-017c), **Then** a seção recomeça na sua RN
+   inicial, sem custo de vida.
 
 ---
 
@@ -77,46 +79,60 @@ checkpoint (reaparece ali, com o levantamento até ela preservado). Ao perder to
    RN intermediária com a caderneta preservada até ali e o colapso reinicia atrás dela.
 2. **Given** 0 vidas, **Then** "fim de jogo" e retorno ao mapa com vidas restauradas ao padrão.
 3. **Given** 100 piquetes coletados, **Then** +1 vida.
+4. **Given** levantamento rejeitado por erro grosseiro (|Ec| ≥ 1,00 m), **Then** Romário perde uma vida e a seção
+   recomeça na sua RN inicial.
 
 ---
 
-### User Story 5 - Recordes e medalhas locais (Priority: P3)
+### User Story 5 - Um save para cada modo, com recordes locais (Priority: P2)
 
-Por fase e por modo/dificuldade, o jogo guarda o melhor tempo, as estrelas de precisão (spec 002) e exibe no mapa.
+Na tela de título o jogador escolhe o save **Treinamento** ou o save **Speedrun**. Cada save tem seu próprio
+mapa-múndi, caminhos desbloqueados, posição no mapa e recordes. No save Speedrun, a dificuldade (Fácil, Médio ou
+Difícil) é escolhida ao entrar em cada fase; o jogo guarda o melhor tempo e as melhores estrelas por fase ×
+dificuldade.
 
-**Independent Test**: completar uma fase duas vezes; verificar que só o melhor resultado fica salvo.
+**Independent Test**: avançar duas fases no save Treinamento e conferir que o save Speedrun continua no início;
+completar uma fase duas vezes e verificar que só o melhor resultado fica salvo.
 
 **Acceptance Scenarios**:
 
-1. **Given** fase concluída, **Then** tempo e estrelas são salvos por modo/dificuldade em `localStorage`.
+1. **Given** a tela de título, **Then** aparecem os dois saves com um resumo do progresso de cada um.
+2. **Given** progresso no save Treinamento, **When** o jogador abre o save Speedrun, **Then** o mapa do Speedrun
+   não foi alterado.
+3. **Given** fase concluída no Speedrun, **Then** tempo e estrelas são salvos para aquela dificuldade em `localStorage`.
 
 ### Edge Cases
 
-- Fase concluída fora da tolerância (Ec > t): ver spec 002 FR-017.
-- Colapso alcança Lagartoshi enquanto monta o nível: Lagartoshi sempre consegue se salvar (salto); só ré/Romário
+- Fase concluída fora da tolerância (t < |Ec| < 1,00 m): conta como concluída, com 0 estrelas; |Ec| ≥ 1,00 m
+  rejeita a seção (spec 002 FR-017).
+- Colapso alcança Teiúzinho enquanto monta o nível: Teiúzinho sempre consegue se salvar (salto); só ré/Romário
   contam para derrota.
 - Pausa congela o colapso; perder foco pausa.
-- Trocar de modo no meio da fase: só saindo para o mapa (fase reinicia).
+- Trocar de save: só pela tela de título (a fase em andamento é descartada).
+- Trocar de dificuldade no Speedrun: só saindo para o mapa (a fase reinicia).
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: Ao entrar numa fase, o jogador MUST escolher Treinamento ou Speedrun (Fácil/Médio/Difícil); a última
-  escolha fica pré-selecionada.
-- **FR-002**: Treinamento MUST desligar inimigos, colapso e limite de tempo; queda MUST levar ao último PM sem custo.
+- **FR-001**: Na tela de título, o jogador MUST escolher o save: Treinamento ou Speedrun. No save Speedrun, ao
+  entrar numa fase, MUST escolher Fácil, Médio ou Difícil (a última escolha fica pré-selecionada).
+- **FR-002**: Treinamento MUST desligar inimigos, colapso e limite de tempo; queda MUST levar ao último PM sem custo;
+  levantamento rejeitado (spec 002 FR-017c) recomeça a seção sem custo.
 - **FR-003**: Speedrun MUST ter frente de colapso com tempo de graça e velocidade por dificuldade, parametrizados
   (valores iniciais na tabela abaixo, a calibrar).
 - **FR-004**: Derrota no Speedrun MUST ocorrer quando: a frente alcança Romário; a frente alcança a mira de ré de um
-  lance não lido; Romário cai em abismo; Romário sofre dano sem proteção (spec 005).
+  lance não lido; Romário cai em abismo; Romário sofre dano sem proteção (spec 005); levantamento rejeitado por
+  erro grosseiro, |Ec| ≥ 1,00 m (spec 002 FR-017c).
 - **FR-005**: Inimigos MUST existir só no Speedrun Difícil.
 - **FR-006**: Vidas iniciais = 5 (parâmetro); +1 a cada 100 piquetes; game over retorna ao mapa.
 - **FR-007**: RNs intermediárias MUST funcionar como checkpoints, preservando a caderneta até elas.
 - **FR-008**: O HUD (canto superior direito) MUST mostrar tempo, vidas, piquetes e distância da frente de colapso
   até a mira de ré.
-- **FR-009**: Progresso, recordes e estrelas MUST ser salvos localmente por fase × modo × dificuldade.
-- **FR-010**: O desbloqueio do caminho no mapa MUST ocorrer ao concluir a fase em [NEEDS CLARIFICATION: qualquer
-  modo (inclusive Treinamento) ou somente em Speedrun?].
+- **FR-009**: O progresso MUST ser salvo localmente em **dois saves independentes** — Treinamento e Speedrun —, cada
+  um com mapa, caminhos desbloqueados, posição no mapa e recordes; no Speedrun, recordes por fase × dificuldade.
+- **FR-010**: Concluir uma fase MUST desbloquear o caminho seguinte apenas no save em que foi concluída; no save
+  Speedrun, concluir em qualquer dificuldade desbloqueia.
 
 | Parâmetro (jogo) | Fácil | Médio | Difícil |
 |---|---|---|---|
@@ -130,7 +146,8 @@ Referência: andar ≈ 4,7 m/s, correr ≈ 8,4 m/s, disparada ≈ 11,3 m/s (spec
 
 - **Sessão de fase**: modo, dificuldade, tempo, vidas, piquetes, checkpoint atual.
 - **Frente de colapso**: posição x, velocidade, estado.
-- **Recorde**: fase, modo, dificuldade, melhor tempo, melhores estrelas, data.
+- **Save**: tipo (`treinamento` | `speedrun`), progresso do mapa (spec 006), recordes, última dificuldade escolhida.
+- **Recorde**: fase, dificuldade (só Speedrun), melhor tempo, melhores estrelas, data.
 
 ## Success Criteria *(mandatory)*
 
@@ -140,6 +157,7 @@ Referência: andar ≈ 4,7 m/s, correr ≈ 8,4 m/s, disparada ≈ 11,3 m/s (spec
 - **SC-002**: Toda fase é concluível em Difícil por um jogador experiente com margem ≥ 20 % sobre a frente de
   colapso (verificado por "fantasma" de referência gravado).
 - **SC-003**: Nenhuma perda de dados de progresso ao recarregar a página (teste automatizado).
+- **SC-004**: Ações num save nunca alteram o outro (teste automatizado).
 
 ## Assumptions
 

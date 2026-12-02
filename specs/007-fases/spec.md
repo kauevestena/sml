@@ -59,25 +59,33 @@ fase.
   abismo marcado), e estimar nº mínimo de lances e tempo mínimo.
 - **FR-004**: A campanha inicial MUST conter as fases abaixo (nomes provisórios):
 
-  | Fase | Nome | Conteúdo didático | Relevo (greide) | Abismos/trig. |
-  |---|---|---|---|---|
-  | 1-1 | Primeiro lance | tutorial: ré, vante, nível no meio | plano (≤ 2 %) | não |
-  | 1-2 | Coxilhas | faixa encolhe em ondulações; poças no ponto médio (diferença ≤ 2 m) | ≤ 6 % | não |
-  | 1-3 | O primeiro abismo | introduz nivelamento trigonométrico | ≤ 6 % | 1 |
-  | 1-4 | Subida do morro | lances curtos em subida; paridade de lances | 8–12 % | 1 |
-  | 1-5 | Córrego (bifurcação) | obstáculos + RN alternativa | ≤ 10 % | 2 |
-  | 1-B | Bônus: Lagoa | desafio de precisão (3 estrelas) | ≤ 4 % | 0 |
-  | 2-1 | Pé da serra | greides fortes | 12–18 % | 1 |
-  | 2-2 | Ravinas | sequência de abismos | ≤ 15 % | 3 |
-  | 2-3 | Mata fechada | obstrução da linha de visada (árvores/rochas) | ≤ 15 % | 1 |
-  | 2-4 | Paredão | desníveis grandes (Z longe de 90°) | 15–25 % | 2 |
-  | 2-5 | Cânion (bifurcação) | tudo combinado + RN alternativa | ≤ 25 % | 3 |
-  | 2-B | Bônus: Pico | desafio de velocidade (Difícil) | ≤ 25 % | 2 |
+  | Fase | Nome | Conteúdo didático | Relevo (greide) | Abismos/trig. | Visada máx. (provisória) |
+  |---|---|---|---|---|---|
+  | 1-1 | Primeiro lance | tutorial: ré, vante, nível no meio | plano (≤ 2 %) | não | 30 m |
+  | 1-2 | Coxilhas | faixa encolhe em ondulações; poças no ponto médio (diferença ≤ 2 m) | ≤ 6 % | não | 30 m |
+  | 1-3 | O primeiro abismo | introduz nivelamento trigonométrico | ≤ 6 % | 1 | 35 m |
+  | 1-4 | Subida do morro | lances curtos em subida; paridade de lances | 8–12 % | 1 | 40 m |
+  | 1-5 | Córrego (bifurcação) | obstáculos + RN alternativa | ≤ 10 % | 2 | 40 m |
+  | 1-B | Bônus: Lagoa | desafio de precisão (3 estrelas; visada ideal de 60 m) | ≤ 4 % | 0 | 60 m |
+  | 2-1 | Pé da serra | greides fortes | 12–18 % | 1 | 40 m |
+  | 2-2 | Ravinas | sequência de abismos | ≤ 15 % | 3 | 40 m |
+  | 2-3 | Mata fechada | obstrução da linha de visada (árvores/rochas) | ≤ 15 % | 1 | 50 m |
+  | 2-4 | Paredão | desníveis grandes (Z longe de 90°) | 15–25 % | 2 | 50 m |
+  | 2-5 | Cânion (bifurcação) | tudo combinado + RN alternativa | ≤ 25 % | 3 | 60 m |
+  | 2-B | Bônus: Pico | desafio de velocidade (Difícil) | ≤ 25 % | 2 | 60 m |
+
+  A visada máxima de cada fase (≤ 80 m, teto da NBR — spec 002 FR-016) é ferramenta de ritmo: valores menores
+  geram mais decisões e menos caminhada; em morros, o greide já limita a visada.
 
 - **FR-005**: Greides MUST ser realistas (≤ 25 % nas fases), para manter coerência com as regras de leitura
   (Princípio I); rampas íngremes só como elementos decorativos/plataformas fora da linha de nivelamento.
 - **FR-006**: Extensão nivelada por fase MUST ficar entre 0,2 e 1,2 km (parâmetro), resultando em ≈ 4–20 lances.
-- **FR-007**: Cada fase MUST declarar inimigos (usados só em Difícil), caixas de equipamento e piquetes.
+- **FR-007**: Cada fase MUST declarar inimigos (usados só em Difícil), caixas de equipamento (só em Difícil — spec
+  005 FR-006) e piquetes.
+- **FR-008**: Toda fase MUST ser **desafiadora, nunca entediante nem impossível** (princípio de design do autor).
+  Ajustes disponíveis: visada máxima, extensão, greides, obstáculos e velocidade do colapso (spec 004). O validador
+  MUST avisar quando um lance válido exigir mais de 15 s de caminhada sem decisão (risco de tédio) ou quando o tempo
+  mínimo estimado em Difícil tiver folga < 20 % sobre o colapso (risco de impossível).
 
 ### Key Entities
 
@@ -91,6 +99,8 @@ fase.
 - **SC-001**: 100 % das fases da campanha passam no validador no CI.
 - **SC-002**: Tempo médio de conclusão em Treinamento: 3–8 min por fase (playtest).
 - **SC-003**: Um professor sem experiência prévia cria e joga uma fase simples em ≤ 30 min seguindo o guia.
+- **SC-004**: Em playtest, cada fase é avaliada como "desafiadora" por ≥ 80 % dos estudantes e como
+  "entediante" ou "impossível" por ≤ 10 %.
 
 ## Assumptions
 

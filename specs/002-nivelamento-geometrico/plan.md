@@ -6,7 +6,7 @@
 
 ## Summary
 
-Implementar o ciclo de lance (mira de ré na RN → faixa válida → fincar vante → Lagartoshi monta o nível no meio
+Implementar o ciclo de lance (mira de ré na RN → faixa válida → fincar vante → Teiúzinho monta o nível no meio
 ou a ±1 m → leituras FS/FM/FI com erros simulados → desnível → retorno da mira à aljava), o fechamento na RN final
 com tolerância n·√k, a caderneta (tela + CSV + impressão), o HUD de levantamento e o mini-perfil. Toda a
 topografia fica em `src/domain/nivelamento/` (TS puro, determinístico, testado contra os exemplos da apostila
@@ -38,8 +38,8 @@ Veiga et al. 2012). Regras e fontes em `research.md`; entidades e algoritmos em 
 | Princípio | Gate | Status |
 |---|---|---|
 | I. Correção Didática | Cada regra com fonte em `regras.json`; testes reproduzem exemplos da apostila (SC-001) | ✅ |
-| II. Segurança do Trabalho | Lagartoshi com EPI; dica do nível de cantoneira | ✅ |
-| III. Originalidade/IP | Lagartoshi não montável, não come inimigos; checklist no PR de arte | ✅ |
+| II. Segurança do Trabalho | Teiúzinho com EPI; dica do nível de cantoneira | ✅ |
+| III. Originalidade/IP | Teiúzinho não montável, não come inimigos; checklist no PR de arte | ✅ |
 | IV. Domínio puro testado | `src/domain/nivelamento/**` sem Phaser; testes antes | ✅ |
 | V. Web estática | Caderneta exportada no cliente (Blob/CSV, `window.print`) | ✅ |
 | VI. Sensação clássica | Instalar só no chão; sem travar o movimento | ✅ |
@@ -79,7 +79,7 @@ src/domain/nivelamento/
 src/game/nivelamento/
 ├── Aljava.ts                          # estado das miras (1 e 2), retorno "mágico"
 ├── MiraSprite.ts
-├── Lagartoshi.ts                      # máquina de estados: correr → montar → ler → desmontar
+├── Teiuzinho.ts                      # máquina de estados: correr → montar → ler → desmontar
 ├── FaixaRenderer.ts                   # cor + hachura; ícones de motivo (Treinamento)
 ├── LinhaVisada.ts                     # linha tracejada durante a leitura
 ├── HudLevantamento.ts                 # canto superior esquerdo

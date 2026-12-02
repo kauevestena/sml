@@ -23,7 +23,7 @@ que cita a ABNT NBR 13133:1994. Valores consolidados em `research.md`.
 
 Romário começa a fase ao lado de uma RN com a **mira de ré já instalada** e carrega a outra mira (a "aljava" de
 uma régua). O terreno à frente mostra uma **faixa destacada** onde a mira de vante pode ser fincada. Ele anda até
-a faixa e aperta "instalar": a mira de vante é fincada a prumo. Lagartoshi corre até o **ponto médio** entre as
+a faixa e aperta "instalar": a mira de vante é fincada a prumo. Teiúzinho corre até o **ponto médio** entre as
 miras, monta o nível, faz as leituras de ré e vante (fios superior, médio e inferior) e o HUD mostra o desnível do
 lance. A mira de ré volta magicamente para a aljava de Romário; a mira de vante passa a ser a nova ré (ponto de
 mudança) e a nova faixa destacada aparece à frente.
@@ -38,7 +38,7 @@ mudança) e a nova faixa destacada aparece à frente.
 1. **Given** o início da fase, **When** ela carrega, **Then** existe uma RN com cota conhecida, a mira de ré
    instalada sobre ela, Romário com uma mira na aljava e a faixa válida de vante destacada.
 2. **Given** Romário dentro da faixa destacada e parado, **When** aperta "instalar", **Then** a mira é fincada
-   verticalmente naquele ponto, Lagartoshi se instala no ponto médio, as leituras são exibidas e o desnível do
+   verticalmente naquele ponto, Teiúzinho se instala no ponto médio, as leituras são exibidas e o desnível do
    lance é somado ao desnível acumulado do HUD.
 3. **Given** o lance concluído, **When** as leituras terminam, **Then** a mira de ré antiga retorna à aljava, a
    mira de vante vira a ré do próximo lance (mesmo ponto, sem se mover) e a nova faixa válida é calculada.
@@ -52,7 +52,7 @@ mudança) e a nova faixa destacada aparece à frente.
 
 Após vários lances, Romário chega à **bandeira da RN final** (cota conhecida). O jogo calcula a cota levada pelo
 nivelamento, o **erro de fechamento**, a **tolerância** n·√k e mostra a **caderneta de campo** (estilo modelo G4
-simplificado), o perfil longitudinal levantado e o resultado (dentro/fora da tolerância), com nota em estrelas.
+simplificado), o perfil longitudinal levantado e o resultado (aprovado, fora da tolerância ou rejeitado — FR-017), com nota em estrelas.
 
 **Why this priority**: é a "entrega da precisão do levantamento" pedida no draft e o fechamento didático.
 
@@ -66,15 +66,17 @@ simplificado), o perfil longitudinal levantado e o resultado (dentro/fora da tol
 2. **Given** a tela de resultado, **When** o jogador pede, **Then** pode baixar a caderneta em CSV e imprimir.
 3. **Given** a seção concluída com número **ímpar** de lances, **Then** o resultado aponta o erro de índice das
    miras não eliminado (NBR 13133 item 5.17.3, Veiga p. 212) e o efeito numérico no erro.
+4. **Given** t < |Ec| < 1,00 m, **Then** a fase é concluída "fora da tolerância" (0 estrelas, caminho desbloqueado);
+   **Given** |Ec| ≥ 1,00 m, **Then** o levantamento é rejeitado e a seção recomeça na sua RN inicial.
 
 ---
 
 ### User Story 3 - Entender por que não dá para fincar ali (Priority: P2)
 
 Se Romário tenta instalar fora da faixa válida, a mira não é fincada e um balão explica a regra violada, com a
-fonte: "Visada maior que 80 m (NBR 13133, 5.17.1)", "Leitura abaixo de 0,50 m — reverberação (NBR 13133,
+fonte: "Visada maior que a máxima da fase (teto de 80 m, NBR 13133, 5.17.1)", "Leitura abaixo de 0,50 m — reverberação (NBR 13133,
 5.17.2)", "Leitura acima do comprimento da mira", "Linha de visada obstruída", "Lance menor que o mínimo",
-"Lagartoshi não tem onde montar o nível a ±1 m do ponto médio (diferença ré/vante > 2 m)".
+"Teiúzinho não tem onde montar o nível a ±1 m do ponto médio (diferença ré/vante > 2 m)".
 
 **Why this priority**: transforma erro do jogador em aprendizado.
 
@@ -91,7 +93,7 @@ fonte: "Visada maior que 80 m (NBR 13133, 5.17.1)", "Leitura abaixo de 0,50 m �
 
 ### User Story 4 - Obstáculo no ponto médio (Priority: P2)
 
-Se o ponto médio cai em água, rocha ou buraco, Lagartoshi procura o ponto firme mais próximo **até 1 m** do meio
+Se o ponto médio cai em água, rocha ou buraco, Teiúzinho procura o ponto firme mais próximo **até 1 m** do meio
 (diferença entre visadas de ré e vante ≤ 2 m, Veiga p. 206). Se não houver, aquela posição de vante é inválida e a
 faixa destacada já a exclui.
 
@@ -99,7 +101,7 @@ faixa destacada já a exclui.
 
 **Acceptance Scenarios**:
 
-1. **Given** um ponto médio sobre poça de 1,5 m, **When** a vante é fincada, **Then** Lagartoshi monta o nível na
+1. **Given** um ponto médio sobre poça de 1,5 m, **When** a vante é fincada, **Then** Teiúzinho monta o nível na
    borda firme (deslocamento ≤ 1 m) e a caderneta registra distâncias de ré e vante diferentes.
 2. **Given** um ponto médio sobre poça de 3 m, **Then** essa posição de vante não aparece como válida.
 
@@ -146,6 +148,8 @@ comparar Ec.
 - Jogador passa da RN final sem instalar nela: a faixa válida continua apontando a RN; a fase não termina.
 - Mira de ré atingida/deslocada antes da leitura (tatu-bola rolando, Saci): o PM fica "perturbado", um erro
   sorteado é somado ao lance e a linha é sinalizada na caderneta (detalhe na spec 005).
+- Erro de fechamento ≥ 1,00 m: na prática não ocorre com o modelo de erro (mm); o limite é uma salvaguarda contra
+  defeitos e futuros "enganos" simulados — se ocorrer, o levantamento é rejeitado (FR-017c).
 
 ## Requirements *(mandatory)*
 
@@ -161,7 +165,7 @@ comparar Ec.
 - **FR-004**: A faixa válida MUST ser recalculada a cada novo ponto de mudança e conter apenas posições x_v que
   satisfaçam simultaneamente, com o nível em x_n (ponto médio ou deslocado ≤ 1 m) e linha de visada
   Zv = z(x_n) + hi:
-  (a) visadas nível–mira ≤ visada máxima (80 m — NBR 13133, 5.17.1);
+  (a) visadas nível–mira ≤ visada máxima da fase (teto de 80 m — NBR 13133, 5.17.1; ver FR-016);
   (b) |d_ré − d_vante| ≤ 2 m (Veiga p. 206);
   (c) leituras de fio médio ≥ 0,50 m (NBR 13133, 5.17.2) e fios superior/inferior dentro do comprimento útil da mira;
   (d) linha de visada não obstruída pelo terreno/objetos (folga ≥ 0,50 m);
@@ -169,7 +173,7 @@ comparar Ec.
   (f) existe solo firme para o nível em x_n e para a mira em x_v.
 - **FR-005**: A faixa MUST ser destacada sobre o terreno com cor **e** padrão (hachura) acessível a daltônicos,
   inclusive no mini-perfil.
-- **FR-006**: Lagartoshi MUST ir ao ponto médio; se inválido, ao ponto firme mais próximo dentro de ±1 m; montar o
+- **FR-006**: Teiúzinho MUST ir ao ponto médio; se inválido, ao ponto firme mais próximo dentro de ±1 m; montar o
   nível e realizar leituras de fio superior (FS), médio (FM) e inferior (FI) em ré e vante.
 - **FR-007**: Distância nível–mira MUST ser calculada por C × S, com C = 100 e S = FS − FI (Veiga p. 207); a
   verificação |FM − (FS + FI)/2| ≤ 0,002 m (Veiga p. 206) MUST constar na caderneta.
@@ -190,13 +194,17 @@ comparar Ec.
 - **FR-014**: Todos os parâmetros normativos MUST ser lidos de `regras` (`contracts/regras.schema.json`), com campo
   de fonte para cada valor; valores de jogo marcados como tais.
 - **FR-015**: Nota em estrelas: 3 se |Ec| ≤ 0,25 t; 2 se ≤ 0,5 t; 1 se ≤ t; 0 (fora da tolerância) se > t.
-- **FR-016**: Visada máxima por fase MUST seguir [NEEDS CLARIFICATION: usar sempre 80 m (NBR) ou um valor
-  didático menor nas fases iniciais (ex.: 40 m, como em práticas de laboratório) para caber em poucas telas?].
-- **FR-017**: Fase com Ec > t MUST [NEEDS CLARIFICATION: exigir refazer a fase para avançar no mapa, ou contar
-  como concluída "sem homologação" (sem estrelas, sem saída secreta)?].
-- **FR-018**: O coeficiente n da tolerância MUST ser [NEEDS CLARIFICATION: 12 mm (classe IN da NBR, nível de
-  precisão alta) em todas as dificuldades, ou 20 mm no Treinamento/Fácil (exemplo da apostila, p. 215) e
-  12 mm no Médio/Difícil?].
+- **FR-016**: A visada máxima MUST ser definida por fase (`regras.visadaMaxM` da fase), nunca acima de 80 m
+  (teto da NBR 13133, 5.17.1); valores menores são usados para dar ritmo, de modo que a fase **nunca seja
+  entediante nem impossível, e sempre desafiadora** (calibração por playtest — spec 007).
+- **FR-017**: O resultado do fechamento MUST ter três situações:
+  (a) **aprovado** — |Ec| ≤ t: fase concluída com estrelas (FR-015);
+  (b) **fora da tolerância** — t < |Ec| < limite de erro grosseiro: fase concluída com 0 estrelas, caminho do mapa
+  desbloqueado normalmente, caderneta destaca o problema;
+  (c) **rejeitado** — |Ec| ≥ limite de erro grosseiro (1,00 m, parâmetro de jogo — salvaguarda): derrota; refazer a
+  seção desde a RN em que ela começou (no Speedrun custa uma vida — spec 004).
+- **FR-018**: O coeficiente da tolerância MUST ser n = 12 mm em todos os modos e dificuldades (classe IN da
+  NBR 13133, nível de precisão alta — Veiga p. 194).
 
 ### Key Entities
 
@@ -206,7 +214,7 @@ comparar Ec.
   inclinação.
 - **Ponto de mudança (PM)**: posição x, cota verdadeira (do terreno), cota calculada, estado (íntegro/perturbado).
 - **Lance**: x_ré, x_vante, x_nível, hi, leituras FS/FM/FI de ré e vante, distâncias, Δh, componentes de erro.
-- **Seção**: RN inicial, RN final, lances, extensão nivelada, Ec, t, resultado.
+- **Seção**: RN inicial, RN final, lances, extensão nivelada, Ec, t, situação (aprovado, fora da tolerância, rejeitado).
 - **Faixa válida**: conjunto de intervalos de x válidos + motivo de invalidade por trecho.
 - **Regras**: parâmetros normativos e de jogo com fonte.
 - **Caderneta**: visão tabular da seção para exibição/exportação.

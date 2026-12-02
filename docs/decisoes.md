@@ -19,12 +19,12 @@ Data: 2026-12-01. Draft: [`draft-original.md`](./draft-original.md).
 | # | Problema | Resolução |
 |---|---|---|
 | 1 | Amarelo + bigode + letra no boné lembra o Wario | Uniforme **laranja** de alta visibilidade, capacete de segurança (não boné), sem macacão |
-| 2 | Dinossauro parceiro lembra o Yoshi | **Lagartoshi**, um teiú (lagarto-do-papo-amarelo), não montável, não come inimigos. Nome é alusão assumida (spec 008 FR-007) |
+| 2 | Dinossauro parceiro lembra o Yoshi | **Teiúzinho**, um teiú (lagarto-do-papo-amarelo), não montável, não come inimigos (nome provisório "Lagartoshi" descartado em 2026-12-02 por aludir ao Yoshi) |
 | 3 | Uniforme contraditório (macacão × camisa + calça) | Camisa ML + calça com faixas refletivas + botina + capacete com jugular |
 | 4 | "Romário" é nome de pessoa pública | Trocadilho mantido; sem semelhança física |
 | 5 | Nível sempre no meio torna trivial a regra de diferença ré/vante | Nível no meio **salvo obstáculos**; deslocamento ≤ 1 m (diferença ≤ 2 m, Veiga p. 206) |
 | 6 | Cálculo exato ⇒ precisão sempre perfeita | **Erros simulados** + fechamento numa RN de cota conhecida, t = n·√k |
-| 7 | "Lance" × "visada" ambíguos | Definições da apostila (p. 203); visada máx. 80 m (nível–mira) |
+| 7 | "Lance" × "visada" ambíguos | Definições da apostila (p. 203); visada máx. 80 m (nível–mira) como teto, fases podem reduzir |
 | 8 | Treinamento "sem perigos" × abismos | Queda = reaparecer no último PM sem custo |
 | 9 | Ctrl conflita com atalhos do navegador | Teclas remapeáveis sem Ctrl/Meta/Alt |
 | 10 | Se o abismo é pulável, por que medir? | **Fita zebrada** bloqueia a borda até a medição |
@@ -49,9 +49,22 @@ Data: 2026-12-01. Draft: [`draft-original.md`](./draft-original.md).
 | Trigonométrico | Abismo pulável só após a medição |
 | Formato SDD | GitHub Spec Kit |
 | "Casco" | Tatu-bola |
-| Parceiro | Lagartoshi, teiú |
+| Parceiro | Teiúzinho, teiú |
 | Cor do uniforme | Laranja (alta visibilidade) |
 
-## 4. Pendências
+## 4. Respostas às pendências (2026-12-02)
 
-Ver a tabela de `[NEEDS CLARIFICATION]` no [README](../README.md#pend%C3%AAncias--open-questions).
+| Spec / requisito | Pergunta | Decisão do autor | Como ficou nas specs |
+|---|---|---|---|
+| 002 FR-016 | Visada máxima | Pode ser menor que 80 m; "o jogo não pode ser entediante nem impossível, sempre desafiador" | 80 m é teto; visada por fase (tabela da spec 007); princípio de design + SC de playtest (007 FR-008, SC-004) |
+| 002 FR-017 | Fase fora da tolerância | Derrota só se o mundo te engolir ou se muito fora da tolerância (~1 m) | Aprovado (\|Ec\| ≤ t); fora da tolerância (concluída, 0 estrelas); rejeitado se \|Ec\| ≥ 1,00 m (salvaguarda) |
+| 004 FR-004 | Queda e dano no Speedrun | Continuam tirando vida | Mantido; soma-se o erro grosseiro |
+| 002 FR-018 | Coeficiente da tolerância | 12 mm em todos | n = 12 mm em todos os modos |
+| 003 FR-011 | Altura do prisma (hs) | Fixa sempre | `alturaPrismaM` global em `regras` (1,60 m); `hsM` removido do esquema de fase |
+| 004 FR-010 | Desbloqueio por modo | Um save para cada modo — 2 saves | Saves Treinamento e Speedrun independentes; dificuldade escolhida por fase no Speedrun |
+| 005 FR-006 | EPIs complementares | Perneira, luvas de raspa, repelente; pernilongos no Difícil fogem do repelente | Pernilongos no bestiário; caixas de equipamento só no Difícil |
+| 008 FR-007 | Nome do parceiro | "Teiúzinho" | Renomeado em todo o repo (constituição 1.0.1) |
+
+## 5. Pendências
+
+- Conferir os valores normativos contra a edição 2021 da NBR 13133 (a apostila cita a de 1994).

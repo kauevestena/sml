@@ -70,7 +70,7 @@ a gira e desloca: PM perturbado. Romário pode dissipar o redemoinho atravessand
 
 ### User Story 4 - EPIs: básicos sempre, complementares como power-ups (Priority: P2)
 
-Romário e Lagartoshi **sempre** usam EPIs básicos (capacete com jugular, camisa de manga longa e calça com faixas
+Romário e Teiúzinho **sempre** usam EPIs básicos (capacete com jugular, camisa de manga longa e calça com faixas
 refletivas, botina). Tooltips explicam cada um. **EPIs complementares** são encontrados em **caixas de
 equipamento** (abertas com o botão de ação) e funcionam como power-ups.
 
@@ -82,13 +82,15 @@ equipamento** (abertas com o botão de ação) e funcionam como power-ups.
    segurança (ex.: "Romário utiliza capacete visando a segurança do trabalho").
 2. **Given** Romário com perneira, **When** sofre dano, **Then** perde a perneira (fica piscando invulnerável 2 s)
    em vez de perder vida.
-3. **Given** repelente ativo, **Then** saúvas e marimbondos não causam dano por 15 s.
+3. **Given** repelente ativo, **Then** pernilongos e marimbondos fogem de Romário por 15 s.
+4. **Given** uma nuvem de pernilongos e Romário sem repelente, **Then** ela o persegue e causa dano ao contato
+   (perneira absorve; sem perneira, perde vida — spec 004).
 
 ### Edge Cases
 
 - Inimigos nunca aparecem em Treinamento, Fácil ou Médio (spec 004).
 - Inimigo empurrado para o abismo: "foge" (sai voando/escalando), nunca cai morto.
-- Tatu-bola rolando atinge Lagartoshi: Lagartoshi pula por cima (não interrompe a leitura).
+- Tatu-bola rolando atinge Teiúzinho: Teiúzinho pula por cima (não interrompe a leitura).
 - Romário nunca aparece sem EPI básico, nem ao sofrer dano.
 
 ## Requirements *(mandatory)*
@@ -101,8 +103,9 @@ equipamento** (abertas com o botão de ação) e funcionam como power-ups.
   |---|---|---|---|---|
   | Tatu-bola | 1–2 | anda e vira na borda | sim → enrola | chutar/carregar; derruba miras |
   | Quero-quero | 1–2 | defende ninho com rasantes | sim → foge voando | dano no rasante |
-  | Formigueiro de saúvas | 1–2 | trilha de formigas no chão | não | pular por cima; repelente protege |
-  | Marimbondos | 1–2 | enxame persegue ao se aproximar da casa | não | evitar; repelente protege |
+  | Formigueiro de saúvas | 1–2 | trilha de formigas no chão | não | pular por cima |
+  | Pernilongos | 1–2 | nuvem que persegue Romário em voo lento e ondulado | não | dano ao contato; com repelente, fogem |
+  | Marimbondos | 1–2 | enxame persegue ao se aproximar da casa | não | evitar; com repelente, fogem |
   | Saci (redemoinho) | 1–2 | avança até a mira de ré | não (não é alvo) | perturba PM; dissipa em disparada |
   | Boitatá | 2 | serpente de fogo em trajetória ondulada na mata | não | evitar; tooltip sobre queimadas |
   | Mula-sem-cabeça | 2 (encontro especial) | investidas horizontais | não | sobreviver até ela fugir |
@@ -113,9 +116,10 @@ equipamento** (abertas com o botão de ação) e funcionam como power-ups.
 - **FR-004**: Perturbação de PM (por tatu rolando ou Saci) MUST somar erro sorteado (parâmetro: 5–30 mm vertical)
   ao lance e marcar a linha na caderneta, com explicação.
 - **FR-005**: EPIs básicos MUST ser permanentes e ter tooltips (NR-6) nos dois idiomas.
-- **FR-006**: EPIs complementares MUST ser [NEEDS CLARIFICATION: confirmar o conjunto proposto — perneira
-  (absorve 1 dano; proteção real contra picada de cobra), luvas de raspa (carregar tatu enrolado), repelente
-  (imunidade a insetos por 15 s) — ou incluir outros (protetor solar, garrafa d'água…)?].
+- **FR-006**: EPIs complementares MUST ser três: **perneira** (absorve 1 dano; proteção real contra picada de
+  cobra), **luvas de raspa** (carregar e arremessar o tatu enrolado) e **repelente** (por 15 s, pernilongos e
+  marimbondos fogem de Romário). Como só o Speedrun Difícil tem inimigos, as caixas de equipamento só aparecem
+  nele; nos demais modos, os EPIs complementares são apresentados no menu de EPIs/Bestiário com tooltip.
 - **FR-007**: Power-ups MUST sair de caixas de equipamento abertas com o botão de ação (não de blocos golpeados por
   baixo), para manter a identidade original.
 - **FR-008**: Piquetes (estacas) MUST ser coletáveis; 100 = 1 vida (spec 004).

@@ -10,18 +10,21 @@ Cada parâmetro é `{ "valor": …, "fonte": "…", "tipo": "norma" | "jogo" }`.
 
 | Chave | Valor padrão | Tipo | Fonte |
 |---|---|---|---|
-| `visadaMaxM` | 80 | norma | NBR 13133 5.17.1 (Veiga p. 211) — ver spec FR-016 |
+| `visadaMaxM` | 80 | norma | NBR 13133 5.17.1 (Veiga p. 211) — teto; cada fase pode reduzir (FR-016) |
 | `visadaIdealM` | 60 | norma | idem |
 | `difVisadasMaxM` | 2 | norma | Veiga p. 206 |
 | `alturaMinVisadaM` | 0.50 | norma | NBR 13133 5.17.2 (Veiga p. 212) |
 | `tolFioMedioM` | 0.002 | norma | Veiga p. 206 |
 | `constanteEstadimetrica` | 100 | norma | Veiga p. 207 |
 | `lancesPares` | true | norma | NBR 13133 5.17.3 (Veiga p. 212) |
-| `tolFechamentoNmm` | 12 | norma | Veiga p. 194 (classe IN) — ver spec FR-018 |
+| `tolFechamentoNmm` | 12 | norma | Veiga p. 194 (classe IN) — igual em todos os modos (FR-018) |
+| `limiteErroGrosseiroM` | 1.00 | jogo | salvaguarda: \|Ec\| ≥ este valor ⇒ levantamento rejeitado (FR-017c) |
 | `raioTerraM` | 6400000 | norma | Veiga p. 233 |
 | `coefRefracao` | 0.13 | norma | Veiga p. 233 |
 | `comprimentoMiraM` | 4.00 | jogo | mira comercial típica |
 | `alturaInstrumentoM` | 1.50 | jogo | — |
+| `alturaEstacaoM` | 1.50 | jogo | hi da estação total (spec 003) |
+| `alturaPrismaM` | 1.60 | jogo | hs fixo em todas as fases (spec 003 FR-011) |
 | `lanceMinM` | 4 | jogo | — |
 | `passoAmostragemM` | 0.25 | jogo | precisão da faixa (bordas refinadas a 1 px) |
 | `erro.sigmaEstimativaMm` | 0.5 | jogo | estimativa do mm (Veiga p. 198) |
@@ -33,7 +36,8 @@ Cada parâmetro é `{ "valor": …, "fonte": "…", "tipo": "norma" | "jogo" }`.
 | `erro.perturbacaoPmMm` | [5, 30] | jogo | spec 005 |
 | `estrelas` | [0.25, 0.5, 1.0] | jogo | frações de t para 3/2/1 estrelas |
 
-Sobrescritas por fase: campo `regras` da fase (ex.: `{ "visadaMaxM": 40 }`).
+Sobrescritas por fase: campo `regras` da fase (ex.: `{ "visadaMaxM": 40 }`). `visadaMaxM` sobrescrita nunca pode
+passar de 80 (validador da spec 007). `alturaPrismaM` e `tolFechamentoNmm` não aceitam sobrescrita.
 
 ## Entidades
 
@@ -66,7 +70,9 @@ Sobrescritas por fase: campo `regras` da fase (ex.: `{ "visadaMaxM": 40 }`).
 ### ResultadoFechamento
 
 - `cotaCalculada = cota(rnInicial) + secao.desnivelM`, `cotaConhecida`, `ecMm = 1000·(cotaCalculada − cotaConhecida)`,
-  `kKm = extensaoKm`, `tMm = n·√k`, `dentroTolerancia = |ec| ≤ t`, `estrelas` (FR-015), `sigmaPropagadoMm`.
+  `kKm = extensaoKm`, `tMm = n·√k`, `sigmaPropagadoMm`,
+  `situacao: "aprovado" | "foraTolerancia" | "rejeitado"` (FR-017: |ec| ≤ t; t < |ec| < limiteErroGrosseiro;
+  |ec| ≥ limiteErroGrosseiro), `estrelas` (FR-015; 0 se não aprovado).
 
 ### FaixaValida
 

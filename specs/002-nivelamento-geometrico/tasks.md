@@ -10,14 +10,11 @@ description: "Tasks — 002 Nivelamento geométrico"
 
 **Tests**: obrigatórios para `src/domain/nivelamento/**` (Princípio IV).
 
-**Pendências antes de implementar**: responder as `[NEEDS CLARIFICATION]` FR-016, FR-017 e FR-018 da spec
-(`/speckit-clarify`).
-
 ## Format: `[ID] [P?] [Story] Description`
 
 ## Phase 1: Setup
 
-- [ ] T001 Criar `public/data/regras.json` com valores e fontes do data-model e validação contra `contracts/regras.schema.json` em `src/domain/nivelamento/regras.ts` + teste (FR-014)
+- [ ] T001 Criar `public/data/regras.json` com valores e fontes do data-model e validação contra `contracts/regras.schema.json` em `src/domain/nivelamento/regras.ts`, incluindo sobrescritas por fase (visadaMaxM ≤ 80 m; sem sobrescrever n nem hs) + teste (FR-014, FR-016, FR-018)
 - [ ] T002 [P] Criar fase `public/data/fases/teste-002.json` (plano, ondulações até 10 %, poças de 1,5 m e 3 m, crista que obstrui, RN final)
 - [ ] T003 [P] Adicionar chaves i18n de nivelamento (mensagens de regra, HUD, caderneta) em `src/i18n/pt-BR.json` e `src/i18n/en.json`
 
@@ -26,7 +23,7 @@ description: "Tasks — 002 Nivelamento geométrico"
 - [ ] T004 [P] Testes de `leituras.ts`: C×S (exemplo p. 207 → 5 m), verificação dos fios ≤ 0,002 m, arredondamento ao mm em `tests/unit/domain/nivelamento/leituras.test.ts` (FR-007, SC-001)
 - [ ] T005 [P] Testes de `modeloErro.ts`: cada componente isolado; colimação e curvatura cancelam com visadas iguais; índice cancela com nº par; inclinação zero parado em `tests/unit/domain/nivelamento/modeloErro.test.ts` (FR-010)
 - [ ] T006 [P] Testes de `faixaValida.ts`: plano → limite 80 m; rampa s → d ≤ (hi − 0,50)/s; poça 1,5 m → x_n deslocado ≤ 1 m; poça 3 m → inválido; crista → obstrução; motivos corretos em `tests/unit/domain/nivelamento/faixaValida.test.ts` (FR-004, FR-006)
-- [ ] T007 [P] Testes de `fechamento.ts`: exemplo p. 215–216 (t = 9,4 mm); estrelas por fração de t em `tests/unit/domain/nivelamento/fechamento.test.ts` (FR-011, FR-015, SC-001)
+- [ ] T007 [P] Testes de `fechamento.ts`: exemplo p. 215–216 (t = 9,4 mm); estrelas por fração de t; situações aprovado / fora da tolerância / rejeitado (≥ 1,00 m) em `tests/unit/domain/nivelamento/fechamento.test.ts` (FR-011, FR-015, FR-017, FR-018, SC-001)
 - [ ] T008 Implementar `src/domain/nivelamento/leituras.ts` até T004 passar
 - [ ] T009 Implementar `src/domain/nivelamento/modeloErro.ts` até T005 passar
 - [ ] T010 Implementar `src/domain/nivelamento/faixaValida.ts` até T006 passar (amostragem + bissecção; ≤ 4 ms — SC-005)
@@ -39,16 +36,16 @@ description: "Tasks — 002 Nivelamento geométrico"
 
 - [ ] T013 [US1] Aljava com Mira 1/Mira 2 e retorno animado em `src/game/nivelamento/Aljava.ts`, `MiraSprite.ts` (FR-001, FR-002)
 - [ ] T014 [US1] Ação "instalar" só no chão e na faixa (checagem exata) na cena de fase (FR-003)
-- [ ] T015 [US1] Lagartoshi (máquina de estados: correr, montar, ler, desmontar) em `src/game/nivelamento/Lagartoshi.ts` (FR-006)
+- [ ] T015 [US1] Teiúzinho (máquina de estados: correr, montar, ler, desmontar) em `src/game/nivelamento/Teiuzinho.ts` (FR-006)
 - [ ] T016 [P] [US1] Renderizar faixa válida com cor + hachura em `src/game/nivelamento/FaixaRenderer.ts` (FR-005)
 - [ ] T017 [P] [US1] Linha de visada tracejada durante a leitura em `src/game/nivelamento/LinhaVisada.ts`
 - [ ] T018 [US1] HUD de levantamento (Δh acumulado, cota, nº de lances/paridade, extensão, σ) em `src/game/nivelamento/HudLevantamento.ts` (FR-009)
 
 ## Phase 4: User Story 2 — Fechamento e caderneta (P1)
 
-- [ ] T019 [US2] Encerrar a seção ao instalar a vante na RN final e calcular o resultado (FR-011)
+- [ ] T019 [US2] Encerrar a seção ao instalar a vante na RN final, calcular o resultado e tratar "rejeitado" (recomeçar a seção na RN inicial) (FR-011, FR-017)
 - [ ] T020 [P] [US2] Gerar caderneta e CSV PT/EN em `src/domain/nivelamento/caderneta.ts` + testes (FR-012, SC-006)
-- [ ] T021 [US2] Cena de resultado com caderneta, perfil, Ec/t, estrelas, alerta de paridade, CSV e imprimir em `src/game/nivelamento/scenes/Resultado.ts` (FR-011, FR-012, FR-015)
+- [ ] T021 [US2] Cena de resultado com caderneta, perfil, Ec/t, situação, estrelas, alerta de paridade, CSV e imprimir em `src/game/nivelamento/scenes/Resultado.ts` (FR-011, FR-012, FR-015, FR-017)
 - [ ] T022 [US2] E2E: concluir `teste-002` por roteiro de entrada e validar o CSV baixado em `tests/e2e/lance.spec.ts`
 
 ## Phase 5: User Story 3 — Motivos da invalidade (P2)
@@ -58,7 +55,7 @@ description: "Tasks — 002 Nivelamento geométrico"
 
 ## Phase 6: User Story 4 — Obstáculo no ponto médio (P2)
 
-- [ ] T025 [US4] Renderizar obstáculos (água, rocha, lama) e deslocamento de Lagartoshi; registrar visadas diferentes na caderneta (FR-006)
+- [ ] T025 [US4] Renderizar obstáculos (água, rocha, lama) e deslocamento de Teiúzinho; registrar visadas diferentes na caderneta (FR-006)
 
 ## Phase 7: User Story 5 — Mini-perfil e caderneta parcial (P3)
 

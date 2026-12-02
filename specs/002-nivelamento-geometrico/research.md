@@ -19,13 +19,13 @@ ABNT NBR 13133:1994 (Execução de levantamento topográfico).
 | Diferença ré × vante aceita | ≤ 2 m | Veiga p. 206 | faixa válida (nível ±1 m do meio) |
 | Distância nível–mira | C × S, C = 100, S = FS − FI | Veiga p. 207 (ex.: FS 1,488, FI 1,438 → 5 m) | `leituras.ts` |
 | Mira de vante vira ré sem sair do ponto | — | Veiga p. 209–210, fig. 12.20 | PM íntegro/perturbado |
-| Comprimento das visadas | ≈ iguais, máx. 80 m, ideal 60 m | NBR 13133 5.17.1 (Veiga p. 211) | faixa válida; ótimo do modelo de erro |
+| Comprimento das visadas | ≈ iguais, máx. 80 m, ideal 60 m | NBR 13133 5.17.1 (Veiga p. 211) | teto da visada máxima (fases podem reduzir — FR-016); ótimo do modelo de erro |
 | Altura mínima da visada | > 50 cm do solo (reverberação) | NBR 13133 5.17.2 (Veiga p. 212) | faixa válida (linha ≥ 0,50 m acima do solo) |
 | Alternância das miras; nº par de lances | — | NBR 13133 5.17.3 (Veiga p. 212) | aljava; paridade; erro de índice |
 | Erro de índice | ΔH = LR + iA − (LV + iB); cancela com nº par | Veiga p. 212–214, eq. 12.8 | `modeloErro.ts` |
 | Controle de qualidade | nivelamento × contranivelamento | NBR 13133 5.17.5 (Veiga p. 214) | fora do MVP (fechamento em RN) |
 | Tolerância de fechamento | t = n·√k (k em km) | Veiga p. 215, eq. 12.2 | `fechamento.ts` |
-| Classe IN (nível precisão alta) | n = 12 mm | Veiga p. 194 | dificuldade (spec FR-018) |
+| Classe IN (nível precisão alta) | n = 12 mm | Veiga p. 194 | tolerância em todos os modos (spec FR-018) |
 | Exemplo resolvido | Ec = 2 mm; Dm = 219,01 m; t = 20 mm·√0,21901 = 9,4 mm | Veiga p. 215–216 | teste SC-001 |
 | Classes de nível (desvio-padrão 1 km duplo) | baixa > 10; média ≤ 10; alta ≤ 3; muito alta ≤ 1 mm/km | Veiga p. 197, Tab. 12.1 (NBR) | calibração do erro aleatório |
 | Leitura da mira | 4 algarismos; mm estimado | Veiga p. 198 | erro de estimativa σ_est |
@@ -78,4 +78,4 @@ com |Ec| ≤ 0,5 t (antes dos pequenos sistemáticos residuais).
 - **Cálculo exato + nota por regras**: descartado pelo autor (a "precisão" perderia sentido).
 - **Contranivelamento obrigatório**: realista (NBR 5.17.5), mas dobra o tempo de fase e conflita com o colapso do
   Speedrun; fica como modo futuro.
-- **Nível posicionado pelo jogador**: mais lento; o autor preferiu Lagartoshi no meio salvo obstáculos.
+- **Nível posicionado pelo jogador**: mais lento; o autor preferiu Teiúzinho no meio salvo obstáculos.

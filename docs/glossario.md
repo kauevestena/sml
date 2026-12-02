@@ -50,5 +50,6 @@ quando aplicável.
 | Faixa válida | Valid zone | Trecho onde a vante pode ser fincada (spec 002). |
 | Frente de colapso | Collapse front | O mundo desabando atrás no Speedrun. |
 | Piquete | Stake | Coletável (100 = 1 vida). |
+| Save | Save file | Progresso independente: um para Treinamento e outro para Speedrun (spec 004). |
 | EPI | PPE | Equipamento de proteção individual (NR-6). |
-| Lagartoshi | Lagartoshi | Teiú auxiliar de topografia. |
+| Teiúzinho | Teiúzinho ("little tegu") | Teiú (lagarto-do-papo-amarelo) auxiliar de topografia. |

@@ -13,7 +13,7 @@
     "nome": { "$ref": "#/$defs/textoBilingue" },
     "regras": {
       "type": "object",
-      "description": "Sobrescritas por fase de parâmetros de regras (spec 002), ex.: visadaMaxM.",
+      "description": "Sobrescritas por fase de parâmetros de regras (spec 002), ex.: visadaMaxM (≤ 80). Não sobrescreve tolFechamentoNmm nem alturaPrismaM.",
       "additionalProperties": { "type": ["number", "boolean"] }
     },
     "perfil": {
@@ -109,8 +109,7 @@
         "properties": {
           "id": { "type": "string" },
           "x0": { "type": "number" },
-          "x1": { "type": "number" },
-          "hsM": { "type": "number", "description": "Altura do sinal (prisma) se fixa por fase (spec 003 FR-011)." }
+          "x1": { "type": "number" }
         }
       }
     },

@@ -1,17 +1,19 @@
 <!--
 Sync Impact Report
-- Versão: (template) → 1.0.0
-- Princípios criados: I–VIII (todos novos)
-- Seções adicionadas: Restrições Técnicas; Fluxo de Desenvolvimento; Governança
-- Templates: plan-template.md ✅ (Constitution Check usa os gates abaixo) | spec-template.md ✅ | tasks-template.md ✅
+- Versão: 1.0.0 → 1.0.1 (PATCH)
+- Alteração: parceiro renomeado de "Lagartoshi" para "Teiúzinho" (decisão do autor, 2026-12-02); removida a nota
+  sobre alusão de nome no checklist do Princípio III.
+- Princípios modificados: nenhum em substância.
+- Templates: plan-template.md ✅ | spec-template.md ✅ | tasks-template.md ✅
 - TODOs: nenhum
+- Histórico: 1.0.0 (2026-12-01) — criação dos princípios I–VIII e das seções de restrições, fluxo e governança.
 -->
 
 # Constituição do STR — Super Topógrafo Romário
 
 Jogo didático de plataforma, para navegador, que ensina **nivelamento geométrico pelo método das visadas
 iguais** e **nivelamento trigonométrico** (Topografia II). O jogador é Romário, um topógrafo de uniforme
-laranja de alta visibilidade, acompanhado de **Lagartoshi**, um lagarto teiú (lagarto-do-papo-amarelo) auxiliar
+laranja de alta visibilidade, acompanhado de **Teiúzinho**, um lagarto teiú (lagarto-do-papo-amarelo) auxiliar
 de topografia.
 
 ## Princípios Fundamentais
@@ -30,7 +32,7 @@ de topografia.
 
 ### II. Segurança do Trabalho como Exemplo
 
-- Romário e Lagartoshi MUST aparecer sempre com os EPIs básicos (capacete com jugular, camisa de manga longa e
+- Romário e Teiúzinho MUST aparecer sempre com os EPIs básicos (capacete com jugular, camisa de manga longa e
   calça de campo com faixas refletivas, botina). O jogo nunca mostra prática insegura como vantajosa.
 - Cada EPI MUST ter tooltip/explicação curta (ex.: "Romário utiliza capacete visando a segurança do trabalho").
 - Barreiras de segurança (fita zebrada, guarda-corpo) são parte das mecânicas e do discurso didático.
@@ -44,9 +46,8 @@ Checklist obrigatório em toda revisão de arte/áudio/fase:
 - [ ] Nenhum sprite, tile, fonte, som ou música derivado de jogos Nintendo (ou de terceiros sem licença).
 - [ ] Romário não usa boné com letra nem macacão; uniforme laranja de alta visibilidade com faixas refletivas e
       capacete de segurança; não se assemelha fisicamente a pessoas reais (inclusive ao ex-jogador Romário).
-- [ ] Lagartoshi é um teiú (padrão preto e branco, papo amarelo), **não é montável**, não tem sela e **não come
-      inimigos com a língua**. O nome é uma alusão assumida pelo autor; alternativa registrada caso se decida
-      reduzir risco: "Teiúzinho".
+- [ ] Teiúzinho é um teiú (padrão preto e branco, papo amarelo), **não é montável**, não tem sela e **não come
+      inimigos com a língua**.
 - [ ] Tatu-bola não se assemelha a mascotes registrados (ex.: Fuleco, Copa 2014).
 - [ ] Layout de fases e do mapa-múndi são originais (nenhuma fase "recriada").
 - [ ] Todo asset de terceiros tem licença compatível registrada em `ASSETS.md` (preferência CC0; CC-BY com crédito).
@@ -112,4 +113,4 @@ Checklist obrigatório em toda revisão de arte/áudio/fase:
   (SemVer: MAJOR remove/redefine princípio; MINOR adiciona princípio/seção; PATCH esclarece texto).
 - Revisões de arte, áudio e fases MUST anexar o checklist do Princípio III preenchido.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-01
+**Version**: 1.0.1 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-02
