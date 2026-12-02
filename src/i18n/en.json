@@ -1,5 +1,7 @@
 {
   "jogo.titulo": "STR — Super Topógrafo Romário",
+  "jogo.sigla": "STR",
+  "jogo.nome": "Super Topógrafo Romário",
   "jogo.subtitulo": "Educational game for Surveying II",
   "carregando": "Loading…",
   "menu.jogarTeste": "Play test stage",

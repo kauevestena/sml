@@ -7,7 +7,8 @@ nivelamento geométrico pelo método das visadas iguais e nivelamento trigonomé
 trigonometric leveling.* [English below](#english).
 
 > **Status**: spec 001 (fundação de plataforma) implementada — fase técnica de teste jogável com física estilo
-> clássico, teclado/gamepad/toque, PT-BR/EN. Próxima etapa: spec 002 (nivelamento geométrico).
+> clássico, pixel art de 16 bits própria (cerrado, obra e topografia) com fundo em parallax, teclado/gamepad/toque,
+> PT-BR/EN. Próxima etapa: spec 002 (nivelamento geométrico).
 > Desenvolvimento orientado por specs com [GitHub Spec Kit](https://github.github.com/spec-kit/).
 >
 > **Jogar**: <https://kauevestena.github.io/str/> (publicado pelo GitHub Actions a cada merge na `main`).

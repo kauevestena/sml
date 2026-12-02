@@ -6,18 +6,23 @@ Medições de 2026-12-02 sobre o build de produção (`npm run build`).
 
 | Arquivo | Bruto | gzip |
 |---|---|---|
-| `assets/index-*.js` (Phaser 4 + jogo) | 1,41 MB | 0,37 MB |
-| `assets/index-*.css` | 4 KB | 1,3 KB |
+| `assets/index-*.js` (Phaser 4 + jogo + arte gerada por código) | 1,42 MB | 0,38 MB |
+| `assets/index-*.css` | 8 KB | 2 KB |
+| Fonte Pixelify Sans (woff2 + woff, latin e latin-ext, 400 e 700) | 62 KB | ≈ 45 KB |
 | `data/` (física + fase de teste) + `index.html` | < 2 KB | < 2 KB |
-| **Total** | — | **≈ 0,35 MB** |
+| **Total** | — | **≈ 0,42 MB** |
 
 O CI falha se o total passar de 3 MB (`npm run orcamento`).
 
 ## Carga até a fase jogável (SC-001: ≤ 5 s a 10 Mbit/s)
 
-- **0,6 s** do início da navegação até Romário no chão da fase de teste, com rede emulada de 10 Mbit/s e 40 ms de
+- **0,86 s** do início da navegação até Romário no chão da fase de teste, com rede emulada de 10 Mbit/s e 40 ms de
   latência (Chromium headless, servidor local). No GitHub Pages real a latência de rede será maior; refazer a
   medição após o primeiro deploy.
+- Desse total, a geração das texturas por código leva ≈ 0,19 s na fase de teste (260 m), medido em Node:
+  - ≈ 0,07 s para sprites e fundo;
+  - ≈ 0,11 s para o terreno.
+  É feita uma vez por fase; ao reiniciar, as texturas são reaproveitadas.
 
 ## Taxa de quadros (SC-002: p95 do tempo de quadro ≤ 16,7 ms)
 

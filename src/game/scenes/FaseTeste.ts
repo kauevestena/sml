@@ -12,16 +12,18 @@ import {
   type ParametrosFixos,
 } from '../../domain/fisica/parametros.ts';
 import { idiomaAtual, t } from '../../i18n/i18n.ts';
-import { ORIGEM_Y_PE } from '../arte/placeholders.ts';
+import { ORIGEM_Y_PE } from '../arte/romario.ts';
 import { CameraClassica } from '../camera/cameraClassica.ts';
 import { CHAVE_CONTEXTO, type Contexto } from '../contexto.ts';
 import { PassoFixo } from '../loop/passoFixo.ts';
-import { desenharCenario } from '../render/terrenoRenderer.ts';
+import { camadasCerrado, Parallax } from '../render/parallax.ts';
+import { desenharCenario, PROFUNDIDADE } from '../render/terrenoRenderer.ts';
 import { el } from '../ui/overlay.ts';
 import { Hud } from './Hud.ts';
 import { TelaPausa } from './Pausa.ts';
 
 const QUADROS_ATE_REAPARECER = 45;
+const CICLO_ANDAR = ['andar1', 'andar2', 'andar1', 'andar3'] as const;
 
 export class CenaFase extends Phaser.Scene {
   private ctx!: Contexto;
@@ -31,6 +33,7 @@ export class CenaFase extends Phaser.Scene {
   private jogador!: EstadoJogador;
   private sprite!: Phaser.GameObjects.Sprite;
   private camera!: CameraClassica;
+  private fundo!: Parallax;
   private hud!: Hud;
   private laco = new PassoFixo();
   private anterior = { x: 0, y: 0 };
@@ -88,7 +91,7 @@ export class CenaFase extends Phaser.Scene {
     this.sprite = this.add
       .sprite(this.jogador.x / SUB, this.jogador.y / SUB, 'romario', 'parado')
       .setOrigin(0.5, ORIGEM_Y_PE)
-      .setDepth(5);
+      .setDepth(PROFUNDIDADE.jogador);
     this.camera = new CameraClassica({
       larguraTela: this.scale.width,
       alturaTela: this.scale.height,
@@ -97,6 +100,9 @@ export class CenaFase extends Phaser.Scene {
     });
     this.camera.centralizar(this.alvoCamera());
     this.aplicarCamera();
+    this.fundo = new Parallax(this, camadasCerrado(Math.round(this.jogador.y / SUB - this.camera.scrollY)));
+    this.fundo.referencia(this.camera.scrollY);
+    this.fundo.atualizar(this.camera.scrollX, this.camera.scrollY, 0);
 
     this.hud = new Hud(this.ctx);
     this.ctx.toque.mostrar(true);
@@ -146,6 +152,7 @@ export class CenaFase extends Phaser.Scene {
     this.sprite.setFrame(this.quadroDoSprite());
     this.camera.atualizar(this.alvoCamera());
     this.aplicarCamera();
+    this.fundo.atualizar(this.camera.scrollX, this.camera.scrollY, delta);
     this.hud.atualizarTempo(this.quadros / 60);
   }
 
@@ -160,6 +167,7 @@ export class CenaFase extends Phaser.Scene {
     );
     this.quadros++;
     this.quadroAnimacao++;
+    this.efeitos(eventos);
 
     if (eventos.includes('caiuNaLacuna')) {
       this.reaparecerEm = QUADROS_ATE_REAPARECER;
@@ -182,6 +190,7 @@ export class CenaFase extends Phaser.Scene {
 
   private quadroDoSprite(): string {
     const j = this.jogador;
+    const q = this.quadroAnimacao;
     switch (j.estado) {
       case 'subindo':
         return 'pular';
@@ -190,12 +199,31 @@ export class CenaFase extends Phaser.Scene {
       case 'derrapando':
         return 'derrapar';
       case 'parado':
-        return 'parado';
-      default: {
-        const periodo = j.estado === 'disparada' ? 4 : j.estado === 'correndo' ? 6 : 9;
-        return Math.floor(this.quadroAnimacao / periodo) % 2 === 0 ? 'andar1' : 'andar2';
-      }
+        return this.fimAvisado ? 'comemorar' : 'parado';
+      case 'disparada':
+        return `disparada${1 + (Math.floor(q / 3) % 3)}`;
+      default:
+        return CICLO_ANDAR[Math.floor(q / (j.estado === 'correndo' ? 5 : 8)) % CICLO_ANDAR.length]!;
     }
+  }
+
+  /** Poeira ao pular, aterrissar e derrapar (puramente visual). */
+  private efeitos(eventos: readonly string[]): void {
+    const x = this.jogador.x / SUB;
+    const y = this.jogador.y / SUB;
+    if (eventos.includes('pulou') || eventos.includes('aterrissou')) {
+      this.poeira(x - 5, y, -1);
+      this.poeira(x + 5, y, 1);
+    }
+    if (this.jogador.estado === 'derrapando' && this.quadroAnimacao % 4 === 0)
+      this.poeira(x + this.jogador.direcao * 6, y, 0);
+  }
+
+  private poeira(x: number, y: number, sentido: number): void {
+    const s = this.add.sprite(Math.round(x), Math.round(y), 'poeira', '0');
+    s.setOrigin(0.5, 1).setDepth(PROFUNDIDADE.poeira).play('poeira');
+    s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => s.destroy());
+    if (sentido !== 0) this.tweens.add({ targets: s, x: x + sentido * 6, duration: 280 });
   }
 
   private alvoCamera() {

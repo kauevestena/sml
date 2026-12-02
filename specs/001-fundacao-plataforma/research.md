@@ -77,7 +77,23 @@ redimensionamento (inteiro quando cabe ≥ 2×, fracionário abaixo disso), cent
 **Decision**: menus, HUD, pausa, opções e botões de toque são HTML posicionado sobre o canvas (variável CSS `--u`
 = tamanho de 1 px do jogo). **Rationale**: texto renderizado no canvas de 384×216 fica borrado/serrilhado ao
 ampliar; em HTML o texto é nítido em qualquer escala, acessível a leitores de tela e fácil de traduzir.
-O mundo do jogo continua 100 % no Phaser.
+O mundo do jogo continua 100 % no Phaser. Fonte pixelada Pixelify Sans (OFL-1.1), com contorno de 1 px do jogo
+via `text-shadow`.
+
+## 6.2 Arte gerada por código (decisão de implementação)
+
+**Decision**: em vez de placeholders Kenney, a arte é pixel art de 16 bits gerada por código em `src/game/arte/`
+(módulos puros que produzem imagens RGBA, testados com Vitest; `texturas.ts` as registra no Phaser):
+- Romário por partes com contorno automático, 11 quadros;
+- terreno pintado a partir do perfil z(x) em recortes de 256 px;
+- fundo em 5 camadas de parallax que se repetem a cada 512 px;
+- decoração do cerrado sorteada com semente.
+
+**Rationale**:
+- zero risco de licença e nenhum download;
+- as rampas de greide arbitrário não cabem em tiles prontos;
+- identidade visual própria (cerrado + obra), exigida pelo Princípio III;
+- a arte final da spec 008 pode substituir os módulos sem mudar as cenas.
 
 ## 7. Internacionalização
 

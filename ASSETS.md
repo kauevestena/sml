@@ -4,9 +4,21 @@ Todo asset usado no jogo MUST constar aqui (constituição, Princípio III; spec
 
 | Asset | Onde | Autor | Licença | Origem | Data |
 |---|---|---|---|---|---|
-| Sprites placeholder de Romário (parado, andar, pular, cair, derrapar) | `src/game/arte/placeholders.ts` | Projeto STR | MIT (código) | Pixel art desenhada a partir de matrizes de cores no próprio código | 2026-12-02 |
-| Tiles placeholder de terreno, grama, plataformas e RN | `src/game/arte/placeholders.ts` | Projeto STR | MIT (código) | Gerados por código | 2026-12-02 |
+| Romário em pixel art de 16 bits (24×32; parado, andar, disparada, pular, cair, derrapar, comemorar) | `src/game/arte/romario.ts` | Projeto STR | MIT (código) | Pixel art desenhada em matrizes de cores no próprio código, com contorno automático por parte do corpo | 2026-12-02 |
+| Terreno do cerrado (grama em festões, latossolo com pedras, paredes de abismo) | `src/game/arte/terreno.ts` | Projeto STR | MIT (código) | Pintado por código a partir do perfil z(x) | 2026-12-02 |
+| Concreto aparente, andaime, marco de RN, baliza com bandeira, emblema do capacete, flora do cerrado (tufos, flores, canela-de-ema, arbustos, cupinzeiro, árvores) | `src/game/arte/objetos.ts` | Projeto STR | MIT (código) | Matrizes de cores e geração procedural | 2026-12-02 |
+| Fundo em camadas (céu, nuvens, chapadas, morros com buritis, arbustos) | `src/game/arte/cenario.ts` | Projeto STR | MIT (código) | Geração procedural com semente | 2026-12-02 |
+| Fonte Pixelify Sans (400 e 700, subconjuntos latin e latin-ext) | `@fontsource/pixelify-sans` 5.3.0 (importada em `src/main.ts`) | Stefie Justprince | SIL Open Font License 1.1 | Google Fonts, empacotada pelo Fontsource (npm) | 2026-12-02 |
 
-Checklist do Princípio III para estes placeholders: sem derivação de jogos existentes; Romário com capacete de
-segurança branco com "S" laranja, camisa laranja de alta visibilidade com faixas refletivas, calça azul-marinho,
-botina, bigode e pele morena (sem boné, sem macacão).
+Checklist do Princípio III para esta arte (2026-12-02):
+
+- [x] Nenhum sprite, tile, fonte, som ou música derivado de jogos Nintendo (ou de terceiros sem licença): tudo é
+      desenhado por código neste repositório; a única peça de terceiros é a fonte Pixelify Sans (OFL).
+- [x] Romário sem boné com letra e sem macacão: capacete de segurança branco com "S" laranja e jugular, camisa
+      laranja de alta visibilidade de manga longa com faixas refletivas, calça azul-marinho com faixa refletiva,
+      botina, bigode e pele morena; não reproduz pessoas reais.
+- [x] Cenário com identidade própria do cerrado e da obra: latossolo vermelho, chapadas, buritis, cupinzeiros,
+      canela-de-ema, árvores de tronco retorcido, concreto aparente, andaime, marco de RN e baliza (sem blocos de
+      "?", canos, moedas, morros com olhos ou outros elementos característicos de jogos existentes).
+- [x] Lagartonho e tatu-bola: ainda não desenhados (specs 005 e 008).
+- [x] Logotipo original (emblema triangular de marco de vértice + texto na fonte Pixelify Sans).
