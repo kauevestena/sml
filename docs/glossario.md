@@ -52,4 +52,4 @@ quando aplicável.
 | Piquete | Stake | Coletável (100 = 1 vida). |
 | Save | Save file | Progresso independente: um para Treinamento e outro para Speedrun (spec 004). |
 | EPI | PPE | Equipamento de proteção individual (NR-6). |
-| Teiúzinho | Teiúzinho ("little tegu") | Teiú (lagarto-do-papo-amarelo) auxiliar de topografia. |
+| Lagartonho | Lagartonho (nickname from *lagarto*, "lizard") | Teiú (lagarto-do-papo-amarelo) auxiliar de topografia. |

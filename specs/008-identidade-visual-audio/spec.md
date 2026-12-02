@@ -8,7 +8,7 @@
 
 **Input**: Draft do autor + decisões: Romário com **uniforme laranja** de alta visibilidade (em vez de amarelo,
 para não lembrar o Wario), capacete de segurança com "S", bigode, tom de pele levemente mais escuro; parceiro
-**Teiúzinho**, um lagarto teiú (lagarto-do-papo-amarelo); tatu-bola como "casco"; tudo original.
+**Lagartonho**, um lagarto teiú (lagarto-do-papo-amarelo); tatu-bola como "casco"; tudo original.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -29,16 +29,16 @@ para não lembrar o Wario), capacete de segurança com "S", bigode, tom de pele 
 
 ---
 
-### User Story 2 - Teiúzinho, o teiú auxiliar (Priority: P1)
+### User Story 2 - Lagartonho, o teiú auxiliar (Priority: P1)
 
 **Independent Test**: mesmo teste às cegas; conferência dos itens do checklist.
 
 **Acceptance Scenarios**:
 
-1. **Given** o sprite de Teiúzinho, **Then** é um teiú (*Salvator merianae*): corpo alongado com faixas
+1. **Given** o sprite de Lagartonho, **Then** é um teiú (*Salvator merianae*): corpo alongado com faixas
    transversais pretas e brancas, papo amarelo, língua bífida, cauda longa; usa colete refletivo laranja e capacete
    pequeno; carrega tripé/nível e estação total.
-2. **Given** qualquer cena, **Then** Teiúzinho não é montável, não tem sela e não come inimigos com a língua.
+2. **Given** qualquer cena, **Then** Lagartonho não é montável, não tem sela e não come inimigos com a língua.
 
 ---
 
@@ -72,17 +72,17 @@ para não lembrar o Wario), capacete de segurança com "S", bigode, tom de pele 
 
 ### Functional Requirements
 
-- **FR-001**: Resolução interna 384×216, tiles de 16 px, Romário ≈ 28 px de altura (≈ 1,75 m), Teiúzinho ≈ 1,2 m
+- **FR-001**: Resolução interna 384×216, tiles de 16 px, Romário ≈ 28 px de altura (≈ 1,75 m), Lagartonho ≈ 1,2 m
   de comprimento.
 - **FR-002**: Animações mínimas de Romário: parado, andar, correr, disparada, derrapar, pular, cair, instalar mira,
   arremessar bastão, dano, comemorar.
-- **FR-003**: Animações mínimas de Teiúzinho: correr, montar nível, ler mira, montar estação total, saltar, comemorar.
+- **FR-003**: Animações mínimas de Lagartonho: correr, montar nível, ler mira, montar estação total, saltar, comemorar.
 - **FR-004**: Todos os assets MUST constar em `ASSETS.md` (autor, licença, origem, data).
 - **FR-005**: O checklist do Princípio III MUST ser anexado a cada PR de arte/áudio.
 - **FR-006**: Tela de título MUST exibir "STR — Super Topógrafo Romário" com logotipo original (sem tipografia
   que imite logotipos existentes).
-- **FR-007**: O nome do parceiro MUST ser **Teiúzinho** (decisão do autor, 2026-12-02), em PT-BR e EN, sem
-  tradução; em EN, o glossário explica "little tegu".
+- **FR-007**: O nome do parceiro MUST ser **Lagartonho** (decisão do autor, 2026-12-02), em PT-BR e EN, sem
+  tradução; em EN, o glossário explica a origem (apelido derivado de *lagarto*, "lizard").
 
 ### Key Entities
 
@@ -95,7 +95,7 @@ para não lembrar o Wario), capacete de segurança com "S", bigode, tom de pele 
 ### Measurable Outcomes
 
 - **SC-001**: 100 % dos assets com licença registrada.
-- **SC-002**: Teste às cegas: < 20 % de associação a personagem existente específico (Romário e Teiúzinho).
+- **SC-002**: Teste às cegas: < 20 % de associação a personagem existente específico (Romário e Lagartonho).
 - **SC-003**: Contraste de textos do HUD ≥ 4,5:1.
 
 ## Assumptions

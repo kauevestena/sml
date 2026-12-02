@@ -21,8 +21,8 @@ Fonte: Veiga, Zanetti & Faggion (2012), seção 12.4 (pp. 231–233).
 
 Romário chega a um abismo isolado por **fita zebrada** (não dá para pular). A faixa válida geométrica termina
 antes do abismo (não há onde montar o nível no meio). Ele aperta "trocar equipamento": a mira vira um **bastão com
-prisma**; Teiúzinho troca o nível por uma **estação total** e a instala sobre o último ponto de mudança (cota já
-conhecida). Romário mira e arremessa o bastão, que crava a prumo na zona-alvo do outro lado. Teiúzinho mede
+prisma**; Lagartonho troca o nível por uma **estação total** e a instala sobre o último ponto de mudança (cota já
+conhecida). Romário mira e arremessa o bastão, que crava a prumo na zona-alvo do outro lado. Lagartonho mede
 ângulo zenital Z e distância inclinada Di; o HUD mostra Δh = hi − hs + Di·cos Z. A fita zebrada é recolhida e
 Romário pode pular. Do outro lado, o bastão volta a ser mira e serve de ré para o próximo lance geométrico.
 
@@ -38,9 +38,9 @@ geometria verdadeira e contra cálculo manual.
 2. **Given** Romário diante de um abismo com fita zebrada, **When** tenta passar, **Then** é contido pela fita e um
    balão sugere o nivelamento trigonométrico.
 3. **Given** a troca de equipamento feita, **When** Romário arremessa e o bastão crava na zona-alvo, **Then**
-   Teiúzinho (estação total sobre o último PM) mede Z e Di, o HUD mostra Δh e a cota do novo ponto, e a fita é
+   Lagartonho (estação total sobre o último PM) mede Z e Di, o HUD mostra Δh e a cota do novo ponto, e a fita é
    recolhida.
-4. **Given** a medição concluída, **When** Romário pula e atravessa, **Then** Teiúzinho atravessa logo depois (salto
+4. **Given** a medição concluída, **When** Romário pula e atravessa, **Then** Lagartonho atravessa logo depois (salto
    próprio) e o bastão vira a mira de ré do próximo lance; a aljava recebe a outra mira.
 
 ---
@@ -71,7 +71,7 @@ terreno inclinado demais, atrás de obstáculo que bloqueia a visada), ele volta
 
 ### Edge Cases
 
-- Romário arremessa com a estação ainda não instalada: Teiúzinho instala primeiro (a visada só ocorre depois).
+- Romário arremessa com a estação ainda não instalada: Lagartonho instala primeiro (a visada só ocorre depois).
 - Abismo com outra margem muito mais alta (paredão): mesma mecânica (Z < 90°); muito mais baixa: Z > 90°.
 - Distância Di > 150 m (limite de lances curtos, Veiga p. 231): zona-alvo não inclui esse trecho.
 - Linha de visada estação–prisma obstruída: zona-alvo exclui o trecho.
@@ -86,7 +86,7 @@ terreno inclinado demais, atrás de obstáculo que bloqueia a visada), ele volta
 - **FR-002**: A borda do abismo MUST ter barreira de segurança (fita zebrada/guarda-corpo) intransponível até a
   medição do desnível; depois é recolhida.
 - **FR-003**: A ação "trocar equipamento" MUST alternar mira ↔ bastão com prisma (somente perto de abismo marcado
-  na fase) e acionar Teiúzinho a trocar nível ↔ estação total, instalada sobre o último PM.
+  na fase) e acionar Lagartonho a trocar nível ↔ estação total, instalada sobre o último PM.
 - **FR-004**: O arremesso MUST mostrar trajetória prevista, ser ajustável (ângulo e força) e o bastão MUST cravar a
   prumo apenas na zona-alvo válida; fora dela, retorna à aljava.
 - **FR-005**: A zona-alvo MUST exigir: solo firme do outro lado, Dh ≤ 150 m (Veiga p. 231), visada desobstruída.
@@ -96,7 +96,7 @@ terreno inclinado demais, atrás de obstáculo que bloqueia a visada), ele volta
 - **FR-007**: As medições MUST ter erro simulado (desvio-padrão angular e de distância da estação; erro de altura
   hi/hs), parametrizado em `regras`, com RNG de semente.
 - **FR-008**: O ponto do prisma MUST virar novo PM (cota calculada) e o bastão MUST virar mira de ré do lance seguinte.
-- **FR-009**: Teiúzinho MUST atravessar o abismo depois de Romário sem exigir ação do jogador.
+- **FR-009**: Lagartonho MUST atravessar o abismo depois de Romário sem exigir ação do jogador.
 - **FR-010**: O lance trigonométrico MUST entrar na seção (soma de desníveis, extensão nivelada) e na caderneta.
 - **FR-011**: A altura do sinal hs MUST ser fixa e igual em todas as fases (`regras.alturaPrismaM`, parâmetro de
   jogo, padrão 1,60 m); a altura da estação total hi também é fixa (`regras.alturaEstacaoM`, padrão 1,50 m).

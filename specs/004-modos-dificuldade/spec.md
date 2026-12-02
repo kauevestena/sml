@@ -105,7 +105,7 @@ completar uma fase duas vezes e verificar que só o melhor resultado fica salvo.
 
 - Fase concluída fora da tolerância (t < |Ec| < 1,00 m): conta como concluída, com 0 estrelas; |Ec| ≥ 1,00 m
   rejeita a seção (spec 002 FR-017).
-- Colapso alcança Teiúzinho enquanto monta o nível: Teiúzinho sempre consegue se salvar (salto); só ré/Romário
+- Colapso alcança Lagartonho enquanto monta o nível: Lagartonho sempre consegue se salvar (salto); só ré/Romário
   contam para derrota.
 - Pausa congela o colapso; perder foco pausa.
 - Trocar de save: só pela tela de título (a fase em andamento é descartada).

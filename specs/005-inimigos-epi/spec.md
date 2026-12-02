@@ -70,7 +70,7 @@ a gira e desloca: PM perturbado. Romário pode dissipar o redemoinho atravessand
 
 ### User Story 4 - EPIs: básicos sempre, complementares como power-ups (Priority: P2)
 
-Romário e Teiúzinho **sempre** usam EPIs básicos (capacete com jugular, camisa de manga longa e calça com faixas
+Romário e Lagartonho **sempre** usam EPIs básicos (capacete com jugular, camisa de manga longa e calça com faixas
 refletivas, botina). Tooltips explicam cada um. **EPIs complementares** são encontrados em **caixas de
 equipamento** (abertas com o botão de ação) e funcionam como power-ups.
 
@@ -90,7 +90,7 @@ equipamento** (abertas com o botão de ação) e funcionam como power-ups.
 
 - Inimigos nunca aparecem em Treinamento, Fácil ou Médio (spec 004).
 - Inimigo empurrado para o abismo: "foge" (sai voando/escalando), nunca cai morto.
-- Tatu-bola rolando atinge Teiúzinho: Teiúzinho pula por cima (não interrompe a leitura).
+- Tatu-bola rolando atinge Lagartonho: Lagartonho pula por cima (não interrompe a leitura).
 - Romário nunca aparece sem EPI básico, nem ao sofrer dano.
 
 ## Requirements *(mandatory)*

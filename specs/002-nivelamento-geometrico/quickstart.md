@@ -18,7 +18,7 @@ npm test -- nivelamento
 
 | História | Como validar |
 |---|---|
-| US1 | Conferir RN inicial + mira de ré; fincar a vante na faixa; Teiúzinho no meio; HUD com Δh = FM_ré − FM_vante; mira volta à aljava. Em subida, a faixa encolhe. |
+| US1 | Conferir RN inicial + mira de ré; fincar a vante na faixa; Lagartonho no meio; HUD com Δh = FM_ré − FM_vante; mira volta à aljava. Em subida, a faixa encolhe. |
 | US2 | Chegar à RN final; conferir caderneta, Ec, k, t, estrelas; baixar CSV e abrir numa planilha. Fazer nº ímpar de lances e ver o alerta de erro de índice. |
 | US3 | Tentar instalar: além de 80 m; em subida forte (leitura < 0,50 m); atrás de crista (obstrução); com meio numa poça larga — conferir cada mensagem e fonte. |
 | US4 | Poça de 1,5 m no meio → nível deslocado ≤ 1 m; poça de 3 m → posição inválida. |

@@ -13,10 +13,10 @@ trigonometric leveling.* [English below](#english).
 
 Romário é um topógrafo de uniforme laranja de alta visibilidade e capacete de segurança. Ele avança pelo terreno
 (vista lateral, plano XZ) fazendo um **nivelamento geométrico**: a mira de ré já está instalada na RN de partida,
-ele finca a mira de vante na **faixa válida destacada** e **Teiúzinho**, seu parceiro teiú, monta o nível no
+ele finca a mira de vante na **faixa válida destacada** e **Lagartonho**, seu parceiro teiú, monta o nível no
 ponto médio, lê as miras e calcula o desnível. A mira de ré volta magicamente para a "aljava" de Romário. Em
 **abismos** (a partir da fase 3), ele troca a mira por um **bastão com prisma**, arremessa-o para o outro lado e
-Teiúzinho mede com uma **estação total** (nivelamento trigonométrico). Na bandeira final (uma RN de cota
+Lagartonho mede com uma **estação total** (nivelamento trigonométrico). Na bandeira final (uma RN de cota
 conhecida), o jogo entrega a **caderneta de campo**, o erro de fechamento e a tolerância.
 
 - **Modos**: Treinamento (sem perigos) e Speedrun (o mundo desaba atrás) em Fácil, Médio e Difícil (com
@@ -38,7 +38,7 @@ conhecida), o jogo entrega a **caderneta de campo**, o erro de fechamento e a to
 | [005 — Inimigos e EPIs](specs/005-inimigos-epi/spec.md) | Bestiário brasileiro, tatu-bola, power-ups |
 | [006 — Mapa-múndi](specs/006-mapa-mundi/spec.md) | Caminhos guiados com bifurcações |
 | [007 — Fases](specs/007-fases/spec.md) | Formato de fase e campanha de 12 fases |
-| [008 — Identidade visual e áudio](specs/008-identidade-visual-audio/spec.md) | Romário, Teiúzinho, paleta, áudio |
+| [008 — Identidade visual e áudio](specs/008-identidade-visual-audio/spec.md) | Romário, Lagartonho, paleta, áudio |
 | [Revisão do draft e decisões](docs/decisoes.md) | Inconsistências encontradas e decisões |
 | [Draft original](docs/draft-original.md) | Texto que originou o projeto |
 | [Glossário PT/EN](docs/glossario.md) | Termos de topografia e do jogo |
@@ -61,7 +61,7 @@ Fica em aberto:
 
 **STR — Super Topógrafo Romário** ("Super Surveyor Romário") is an educational 2D platformer for the browser.
 You play Romário, a surveyor in high-visibility orange gear, running a **balanced-sight differential leveling**
-line: plant the foresight staff inside the highlighted valid zone, and your partner **Teiúzinho** (a tegu lizard)
+line: plant the foresight staff inside the highlighted valid zone, and your partner **Lagartonho** (a tegu lizard)
 sets up the level at the midpoint, reads both staffs and computes the height difference. From stage 3 on, chasms
 require **trigonometric leveling** with a prism pole and a total station. Reaching the final benchmark yields the
 field book, the misclosure and the allowable tolerance. Modes: Training, and Speedrun (the world collapses behind

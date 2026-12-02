@@ -36,7 +36,7 @@ description: "Tasks — 002 Nivelamento geométrico"
 
 - [ ] T013 [US1] Aljava com Mira 1/Mira 2 e retorno animado em `src/game/nivelamento/Aljava.ts`, `MiraSprite.ts` (FR-001, FR-002)
 - [ ] T014 [US1] Ação "instalar" só no chão e na faixa (checagem exata) na cena de fase (FR-003)
-- [ ] T015 [US1] Teiúzinho (máquina de estados: correr, montar, ler, desmontar) em `src/game/nivelamento/Teiuzinho.ts` (FR-006)
+- [ ] T015 [US1] Lagartonho (máquina de estados: correr, montar, ler, desmontar) em `src/game/nivelamento/Lagartonho.ts` (FR-006)
 - [ ] T016 [P] [US1] Renderizar faixa válida com cor + hachura em `src/game/nivelamento/FaixaRenderer.ts` (FR-005)
 - [ ] T017 [P] [US1] Linha de visada tracejada durante a leitura em `src/game/nivelamento/LinhaVisada.ts`
 - [ ] T018 [US1] HUD de levantamento (Δh acumulado, cota, nº de lances/paridade, extensão, σ) em `src/game/nivelamento/HudLevantamento.ts` (FR-009)
@@ -55,7 +55,7 @@ description: "Tasks — 002 Nivelamento geométrico"
 
 ## Phase 6: User Story 4 — Obstáculo no ponto médio (P2)
 
-- [ ] T025 [US4] Renderizar obstáculos (água, rocha, lama) e deslocamento de Teiúzinho; registrar visadas diferentes na caderneta (FR-006)
+- [ ] T025 [US4] Renderizar obstáculos (água, rocha, lama) e deslocamento de Lagartonho; registrar visadas diferentes na caderneta (FR-006)
 
 ## Phase 7: User Story 5 — Mini-perfil e caderneta parcial (P3)
 

@@ -19,7 +19,7 @@ Data: 2026-12-01. Draft: [`draft-original.md`](./draft-original.md).
 | # | Problema | Resolução |
 |---|---|---|
 | 1 | Amarelo + bigode + letra no boné lembra o Wario | Uniforme **laranja** de alta visibilidade, capacete de segurança (não boné), sem macacão |
-| 2 | Dinossauro parceiro lembra o Yoshi | **Teiúzinho**, um teiú (lagarto-do-papo-amarelo), não montável, não come inimigos (nome provisório "Lagartoshi" descartado em 2026-12-02 por aludir ao Yoshi) |
+| 2 | Dinossauro parceiro lembra o Yoshi | **Lagartonho**, um teiú (lagarto-do-papo-amarelo), não montável, não come inimigos (nomes provisórios: "Lagartoshi", descartado por aludir ao Yoshi; depois "Teiúzinho") |
 | 3 | Uniforme contraditório (macacão × camisa + calça) | Camisa ML + calça com faixas refletivas + botina + capacete com jugular |
 | 4 | "Romário" é nome de pessoa pública | Trocadilho mantido; sem semelhança física |
 | 5 | Nível sempre no meio torna trivial a regra de diferença ré/vante | Nível no meio **salvo obstáculos**; deslocamento ≤ 1 m (diferença ≤ 2 m, Veiga p. 206) |
@@ -49,7 +49,7 @@ Data: 2026-12-01. Draft: [`draft-original.md`](./draft-original.md).
 | Trigonométrico | Abismo pulável só após a medição |
 | Formato SDD | GitHub Spec Kit |
 | "Casco" | Tatu-bola |
-| Parceiro | Teiúzinho, teiú |
+| Parceiro | Lagartonho, teiú |
 | Cor do uniforme | Laranja (alta visibilidade) |
 
 ## 4. Respostas às pendências (2026-12-02)
@@ -63,7 +63,7 @@ Data: 2026-12-01. Draft: [`draft-original.md`](./draft-original.md).
 | 003 FR-011 | Altura do prisma (hs) | Fixa sempre | `alturaPrismaM` global em `regras` (1,60 m); `hsM` removido do esquema de fase |
 | 004 FR-010 | Desbloqueio por modo | Um save para cada modo — 2 saves | Saves Treinamento e Speedrun independentes; dificuldade escolhida por fase no Speedrun |
 | 005 FR-006 | EPIs complementares | Perneira, luvas de raspa, repelente; pernilongos no Difícil fogem do repelente | Pernilongos no bestiário; caixas de equipamento só no Difícil |
-| 008 FR-007 | Nome do parceiro | "Teiúzinho" | Renomeado em todo o repo (constituição 1.0.1) |
+| 008 FR-007 | Nome do parceiro | "Teiúzinho", depois trocado por "Lagartonho" | Renomeado em todo o repo (constituição 1.0.2) |
 
 ## 5. Pendências
 

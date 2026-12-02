@@ -78,4 +78,4 @@ com |Ec| ≤ 0,5 t (antes dos pequenos sistemáticos residuais).
 - **Cálculo exato + nota por regras**: descartado pelo autor (a "precisão" perderia sentido).
 - **Contranivelamento obrigatório**: realista (NBR 5.17.5), mas dobra o tempo de fase e conflita com o colapso do
   Speedrun; fica como modo futuro.
-- **Nível posicionado pelo jogador**: mais lento; o autor preferiu Teiúzinho no meio salvo obstáculos.
+- **Nível posicionado pelo jogador**: mais lento; o autor preferiu Lagartonho no meio salvo obstáculos.
