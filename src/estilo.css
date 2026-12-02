@@ -1,0 +1,287 @@
+/* STR — estilos da página e da interface em HTML sobre o canvas. --u = tamanho de 1 px do jogo na tela. */
+:root {
+  --laranja: #ff7a1a;
+  --laranja-claro: #ffb169;
+  --fundo: #0b1020;
+  --painel: rgba(10, 16, 32, 0.82);
+  --u: 2px;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--fundo);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#jogo {
+  position: fixed;
+  inset: 0;
+}
+
+#jogo canvas {
+  image-rendering: pixelated;
+}
+
+#ui {
+  position: fixed;
+  pointer-events: none;
+  font-family: ui-monospace, 'DejaVu Sans Mono', Menlo, Consolas, monospace;
+  color: #fff;
+  font-size: calc(var(--u) * 7);
+  line-height: 1.25;
+}
+
+.camada {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tela {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tela-pausa,
+.tela-opcoes,
+.tela-erro {
+  background: rgba(5, 8, 18, 0.55);
+}
+
+.menu {
+  pointer-events: auto;
+  background: var(--painel);
+  border: calc(var(--u) * 1) solid var(--laranja);
+  box-shadow: 0 0 0 calc(var(--u) * 1) #000;
+  padding: calc(var(--u) * 6) calc(var(--u) * 10);
+  max-width: 86%;
+  max-height: 90%;
+  overflow: auto;
+  text-align: center;
+}
+
+.menu-titulo-principal {
+  margin-top: calc(var(--u) * -40);
+}
+
+.menu-titulo {
+  margin: 0 0 calc(var(--u) * 2);
+  font-size: calc(var(--u) * 11);
+  color: var(--laranja-claro);
+  text-shadow: calc(var(--u) * 1) calc(var(--u) * 1) 0 #000;
+}
+
+.menu-subtitulo,
+.menu-rodape,
+.menu-dica {
+  margin: calc(var(--u) * 2) 0;
+  color: #d6dde8;
+}
+
+.menu-dica {
+  font-size: calc(var(--u) * 5);
+  color: #9aa6b8;
+}
+
+.menu-rodape:empty {
+  display: none;
+}
+
+.menu-itens {
+  list-style: none;
+  margin: calc(var(--u) * 4) 0;
+  padding: 0;
+}
+
+.menu-opcoes .menu-itens {
+  text-align: left;
+}
+
+.menu-item {
+  font: inherit;
+  color: #fff;
+  background: none;
+  border: none;
+  padding: calc(var(--u) * 1) calc(var(--u) * 2);
+  cursor: pointer;
+}
+
+.menu-item::before {
+  content: '  ';
+  white-space: pre;
+}
+
+.menu-item.ativo {
+  color: var(--laranja);
+}
+
+.menu-item.ativo::before {
+  content: '▶ ';
+}
+
+.menu-item:focus-visible {
+  outline: calc(var(--u) * 1) dashed var(--laranja-claro);
+}
+
+/* HUD */
+.hud {
+  font-size: calc(var(--u) * 6);
+  text-shadow: calc(var(--u) * 0.5) calc(var(--u) * 0.5) 0 #000;
+}
+
+.hud-levantamento,
+.hud-status {
+  position: absolute;
+  top: calc(var(--u) * 4);
+  background: rgba(10, 16, 32, 0.55);
+  padding: calc(var(--u) * 2) calc(var(--u) * 4);
+  border-left: calc(var(--u) * 1) solid var(--laranja);
+}
+
+.hud-levantamento {
+  left: calc(var(--u) * 4);
+  min-width: calc(var(--u) * 80);
+}
+
+.hud-status {
+  right: calc(var(--u) * 4);
+  text-align: right;
+  border-left: none;
+  border-right: calc(var(--u) * 1) solid var(--laranja);
+}
+
+.hud-rotulo {
+  color: var(--laranja-claro);
+}
+
+.hud-valor {
+  color: #c9d3df;
+}
+
+.hud-aviso {
+  position: absolute;
+  top: calc(var(--u) * 36);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--painel);
+  border: calc(var(--u) * 1) solid var(--laranja);
+  padding: calc(var(--u) * 2) calc(var(--u) * 6);
+  opacity: 0;
+  transition: opacity 0.2s;
+  max-width: 80%;
+  text-align: center;
+}
+
+.hud-aviso.visivel {
+  opacity: 1;
+}
+
+.erro {
+  pointer-events: auto;
+  background: var(--painel);
+  border: calc(var(--u) * 1) solid #e53935;
+  padding: calc(var(--u) * 6);
+  max-width: 80%;
+}
+
+/* Controles de toque */
+.toque {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: none;
+}
+
+body.com-toque .toque:not([hidden]) {
+  display: block;
+}
+
+.toque-botao {
+  position: absolute;
+  pointer-events: auto;
+  width: calc(var(--u) * 26);
+  height: calc(var(--u) * 26);
+  border-radius: 50%;
+  border: calc(var(--u) * 1) solid rgba(255, 255, 255, 0.8);
+  background: rgba(20, 30, 50, 0.6);
+  color: #fff;
+  font: inherit;
+  font-size: calc(var(--u) * 8);
+  opacity: var(--opacidade-toque, 0.5);
+  touch-action: none;
+}
+
+.toque-esquerda {
+  left: calc(var(--u) * 6);
+  bottom: calc(var(--u) * 18);
+}
+
+.toque-direita {
+  left: calc(var(--u) * 54);
+  bottom: calc(var(--u) * 18);
+}
+
+.toque-cima {
+  left: calc(var(--u) * 30);
+  bottom: calc(var(--u) * 42);
+}
+
+.toque-baixo {
+  left: calc(var(--u) * 30);
+  bottom: calc(var(--u) * 2);
+}
+
+.toque-a {
+  right: calc(var(--u) * 6);
+  bottom: calc(var(--u) * 12);
+  background: rgba(255, 122, 26, 0.65);
+}
+
+.toque-b {
+  right: calc(var(--u) * 36);
+  bottom: calc(var(--u) * 4);
+}
+
+.toque-y {
+  right: calc(var(--u) * 36);
+  bottom: calc(var(--u) * 34);
+}
+
+.toque-pausa {
+  left: 50%;
+  top: calc(var(--u) * 4);
+  transform: translateX(-50%);
+  width: calc(var(--u) * 18);
+  height: calc(var(--u) * 14);
+  border-radius: calc(var(--u) * 3);
+  font-size: calc(var(--u) * 6);
+}
+
+.aviso-retrato {
+  display: none;
+}
+
+@media (orientation: portrait) {
+  body.com-toque .aviso-retrato {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    text-align: center;
+    background: var(--fundo);
+    color: #fff;
+    font:
+      1.2rem ui-monospace,
+      monospace;
+  }
+}

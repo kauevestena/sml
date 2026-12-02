@@ -1,0 +1,82 @@
+/**
+ * Ponto de entrada: cria os serviços (entrada, i18n, configurações, interface HTML) e o jogo Phaser.
+ * Resolução interna 384×216 (1 m = 16 px), escala inteira quando cabe ≥ 2× (FR-007).
+ */
+import Phaser from 'phaser';
+import './estilo.css';
+import { definirIdioma, detectarIdioma } from './i18n/i18n.ts';
+import { carregarConfig, salvarConfig, type Armazenamento } from './persistencia/config.ts';
+import { CHAVE_CONTEXTO, type Contexto } from './game/contexto.ts';
+import { ControladorEntrada } from './game/input/acoes.ts';
+import { FonteGamepad } from './game/input/gamepad.ts';
+import { FonteTeclado } from './game/input/teclado.ts';
+import { FonteToque } from './game/input/toque.ts';
+import { CenaBoot } from './game/scenes/Boot.ts';
+import { CenaFase } from './game/scenes/FaseTeste.ts';
+import { CenaTitulo } from './game/scenes/Titulo.ts';
+import { Overlay } from './game/ui/overlay.ts';
+
+export const LARGURA = 384;
+export const ALTURA = 216;
+
+function armazenamentoLocal(): Armazenamento | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+const armazenamento = armazenamentoLocal();
+const configInicial = carregarConfig(armazenamento);
+definirIdioma(configInicial.idioma ?? detectarIdioma(navigator.languages ?? [navigator.language]));
+
+const entrada = new ControladorEntrada();
+const overlay = new Overlay(document.getElementById('ui')!);
+const contexto: Contexto = {
+  entrada,
+  overlay,
+  teclado: new FonteTeclado(entrada, configInicial.teclado),
+  gamepad: new FonteGamepad(entrada, () => contexto.aoDesconectarGamepad?.()),
+  toque: new FonteToque(entrada, overlay.raiz, configInicial.toque.opacidade),
+  e2e: new URLSearchParams(window.location.search).has('e2e'),
+  config: configInicial,
+  salvarConfig(config) {
+    this.config = config;
+    salvarConfig(armazenamento, config);
+  },
+  aoDesconectarGamepad: null,
+};
+contexto.toque.mostrar(false);
+
+const jogo = new Phaser.Game({
+  type: Phaser.AUTO,
+  parent: 'jogo',
+  width: LARGURA,
+  height: ALTURA,
+  pixelArt: true,
+  roundPixels: true,
+  backgroundColor: '#9ad0ec',
+  banner: false,
+  audio: { noAudio: true },
+  input: { keyboard: false, gamepad: false },
+  scale: { mode: Phaser.Scale.NONE, autoCenter: Phaser.Scale.CENTER_BOTH },
+  callbacks: {
+    preBoot: (game) => game.registry.set(CHAVE_CONTEXTO, contexto),
+  },
+  scene: [CenaBoot, CenaTitulo, CenaFase],
+});
+
+jogo.events.on(Phaser.Core.Events.PRE_STEP, () => contexto.gamepad.atualizar());
+
+function ajustarEscala(): void {
+  const razao = Math.min(window.innerWidth / LARGURA, window.innerHeight / ALTURA);
+  // Escala inteira quando cabe ao menos 2×; abaixo disso, ajuste fracionário para não desperdiçar tela.
+  const zoom = razao >= 2 ? Math.floor(razao) : Math.max(razao, 0.5);
+  jogo.scale.setZoom(zoom);
+  requestAnimationFrame(() => overlay.ajustar(jogo.canvas, zoom));
+}
+
+jogo.events.once(Phaser.Core.Events.READY, ajustarEscala);
+window.addEventListener('resize', ajustarEscala);
+window.addEventListener('orientationchange', ajustarEscala);
