@@ -26,6 +26,8 @@ jobs:
         run: npm run format:check
       - name: Testes do domínio (com cobertura)
         run: npm test
+      - name: Desempenho (SC-005 da 002)
+        run: npm run perf
       - name: Validar fases
         run: npm run validar-fases
       - name: Build

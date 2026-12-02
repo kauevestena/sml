@@ -1,0 +1,78 @@
+{
+  "versaoEsquema": 1,
+  "visadaMaxM": {
+    "valor": 80,
+    "fonte": "NBR 13133:1994, 5.17.1 (Veiga et al. 2012, p. 211)",
+    "tipo": "norma"
+  },
+  "visadaIdealM": {
+    "valor": 60,
+    "fonte": "NBR 13133:1994, 5.17.1 (Veiga et al. 2012, p. 211)",
+    "tipo": "norma"
+  },
+  "difVisadasMaxM": { "valor": 2, "fonte": "Veiga et al. 2012, p. 206", "tipo": "norma" },
+  "alturaMinVisadaM": {
+    "valor": 0.5,
+    "fonte": "NBR 13133:1994, 5.17.2 (Veiga et al. 2012, p. 212)",
+    "tipo": "norma"
+  },
+  "tolFioMedioM": { "valor": 0.002, "fonte": "Veiga et al. 2012, p. 206", "tipo": "norma" },
+  "constanteEstadimetrica": { "valor": 100, "fonte": "Veiga et al. 2012, p. 207", "tipo": "norma" },
+  "lancesPares": {
+    "valor": true,
+    "fonte": "NBR 13133:1994, 5.17.3 (Veiga et al. 2012, p. 212)",
+    "tipo": "norma"
+  },
+  "tolFechamentoNmm": {
+    "valor": 12,
+    "fonte": "Classe IN, nivelamento de precisão alta (Veiga et al. 2012, p. 194)",
+    "tipo": "norma"
+  },
+  "limiteErroGrosseiroM": {
+    "valor": 1.0,
+    "fonte": "Salvaguarda do jogo (spec 002, FR-017c)",
+    "tipo": "jogo"
+  },
+  "raioTerraM": { "valor": 6400000, "fonte": "Veiga et al. 2012, p. 233", "tipo": "norma" },
+  "coefRefracao": { "valor": 0.13, "fonte": "Veiga et al. 2012, p. 233", "tipo": "norma" },
+  "comprimentoMiraM": { "valor": 4.0, "fonte": "Mira comercial típica (parâmetro de jogo)", "tipo": "jogo" },
+  "alturaInstrumentoM": { "valor": 1.5, "fonte": "Parâmetro de jogo (spec 002)", "tipo": "jogo" },
+  "alturaEstacaoM": { "valor": 1.5, "fonte": "Parâmetro de jogo (spec 003)", "tipo": "jogo" },
+  "alturaPrismaM": {
+    "valor": 1.6,
+    "fonte": "Parâmetro de jogo, fixo em todas as fases (spec 003, FR-011)",
+    "tipo": "jogo"
+  },
+  "lanceMinM": {
+    "valor": 4,
+    "fonte": "Parâmetro de jogo (evita fincar duas vezes no mesmo lugar)",
+    "tipo": "jogo"
+  },
+  "passoAmostragemM": {
+    "valor": 0.25,
+    "fonte": "Parâmetro de jogo (precisão da faixa válida)",
+    "tipo": "jogo"
+  },
+  "erro": {
+    "sigmaEstimativaMm": {
+      "valor": 0.5,
+      "fonte": "Estimativa do milímetro na leitura da mira (Veiga et al. 2012, p. 198)",
+      "tipo": "jogo"
+    },
+    "sigmaPorMetroMm": {
+      "valor": 0.008333,
+      "fonte": "σ_est/60 m: erro por km mínimo na visada ideal de 60 m (research.md §3)",
+      "tipo": "jogo"
+    },
+    "colimacaoMaxSeg": { "valor": 10, "fonte": "Parâmetro de jogo", "tipo": "jogo" },
+    "indiceMaxMm": { "valor": 2, "fonte": "Parâmetro de jogo", "tipo": "jogo" },
+    "inclinacaoMaxGraus": { "valor": 3, "fonte": "Parâmetro de jogo", "tipo": "jogo" },
+    "velParadoPxQ": { "valor": 0.25, "fonte": "Parâmetro de jogo", "tipo": "jogo" },
+    "perturbacaoPmMm": { "valor": [5, 30], "fonte": "Parâmetro de jogo (spec 005)", "tipo": "jogo" }
+  },
+  "estrelas": {
+    "valor": [0.25, 0.5, 1.0],
+    "fonte": "Frações da tolerância para 3, 2 e 1 estrela (FR-015)",
+    "tipo": "jogo"
+  }
+}
