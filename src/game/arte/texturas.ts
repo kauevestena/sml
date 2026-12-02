@@ -18,6 +18,9 @@ import {
 import { criarImagem, pintar, type Imagem } from './pixel.ts';
 import { ALTURA_QUADRO, folhaRomario, LARGURA_QUADRO, NOMES_QUADROS } from './romario.ts';
 import {
+  bastao,
+  estacaoTotal,
+  fitaZebrada,
   folhaLagartonho,
   LARGURA_LAGARTONHO,
   mira,
@@ -89,6 +92,9 @@ export function gerarTexturas(cena: Phaser.Scene): void {
   registrar(cena, 'mira', mira);
   registrar(cena, 'mira-aljava', miraRecolhida);
   registrar(cena, 'nivel', nivelTripe);
+  registrar(cena, 'bastao', bastao);
+  registrar(cena, 'estacao', estacaoTotal);
+  registrar(cena, 'fita', fitaZebrada);
   registrar(cena, 'lagartonho', folhaLagartonho, { nomes: QUADROS_LAGARTONHO, largura: LARGURA_LAGARTONHO });
   registrar(cena, 'ceu', () => ceu(216));
   registrar(cena, 'nuvens', () => nuvens());

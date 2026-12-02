@@ -13,6 +13,8 @@ export interface RecorteFaixa {
 
 const CIANO = 0x3ce0ff;
 const CIANO_CLARO = 0xc8f8ff;
+/** Cores da zona-alvo do prisma (âmbar), distinta da faixa válida (ciano). */
+export const COR_ZONA = { base: 0xffb020, clara: 0xfff0b8 } as const;
 const CINZA = 0xa4aab4;
 export const ALTURA_FAIXA_PX = 14;
 
@@ -21,7 +23,9 @@ export function pintarFaixa(
   topoDe: TopoDe,
   validos: readonly { x0: number; x1: number }[],
   invalidos: readonly { x0: number; x1: number }[] = [],
+  cores: { readonly base: number; readonly clara: number } = { base: CIANO, clara: CIANO_CLARO },
 ): RecorteFaixa | null {
+  const [CIANO_B, CIANO_C] = [cores.base, cores.clara];
   const todos = [...validos, ...invalidos];
   if (todos.length === 0) return null;
   const xMin = Math.floor(Math.min(...todos.map((i) => i.x0)));
@@ -49,17 +53,17 @@ export function pintarFaixa(
         const y = ys - k;
         const t = 1 - k / ALTURA_FAIXA_PX;
         let alfa = Math.round(30 + 90 * t);
-        let cor = CIANO;
+        let cor = CIANO_B;
         if ((((x + y) % 6) + 6) % 6 < 2) {
-          cor = CIANO_CLARO;
+          cor = CIANO_C;
           alfa = Math.min(255, alfa + 70);
         }
         if (borda) {
-          cor = CIANO_CLARO;
+          cor = CIANO_C;
           alfa = 230;
         }
         if (k === 1) {
-          cor = CIANO_CLARO;
+          cor = CIANO_C;
           alfa = 240;
         }
         pintar(img, x - xMin, y - y0, cor, alfa);

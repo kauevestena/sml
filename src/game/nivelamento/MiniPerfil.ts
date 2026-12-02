@@ -14,6 +14,8 @@ export interface EstadoMiniPerfil {
   readonly faixa: Faixa | null;
   readonly miras: readonly number[];
   readonly xNivelM: number | null;
+  /** Zona-alvo do prisma (spec 003), desenhada em âmbar. */
+  readonly zona?: { readonly intervalos: readonly { readonly x0: number; readonly x1: number }[] } | null;
 }
 
 export class MiniPerfil {
@@ -92,6 +94,16 @@ export class MiniPerfil {
           c.fillStyle = '#c8f8ff';
           c.fillRect(x, y - 3 + (x % 2), 1, 1);
         }
+      }
+    }
+    // Zona-alvo do prisma (âmbar).
+    for (const i of e.zona?.intervalos ?? []) {
+      for (let x = Math.floor(this.px(i.x0)); x <= Math.ceil(this.px(i.x1)); x++) {
+        const xm = this.x0 + ((x - 2) / (L - 4)) * (this.x1 - this.x0);
+        const z = perfil.z(Math.min(i.x1, Math.max(i.x0, xm)));
+        if (z === null) continue;
+        c.fillStyle = x % 3 === 0 ? '#fff0b8' : '#ffb020';
+        c.fillRect(x, Math.round(this.py(z)) - 3, 1, 3);
       }
     }
     // RNs.

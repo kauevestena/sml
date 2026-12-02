@@ -4,7 +4,13 @@
  */
 import Phaser from 'phaser';
 import { carregarFase, type FaseCarregada } from '../../domain/fase/carregarFase.ts';
-import { criarEstado, passo, reposicionar, type EstadoJogador } from '../../domain/fisica/controlador.ts';
+import {
+  criarEstado,
+  ENTRADA_NEUTRA,
+  passo,
+  reposicionar,
+  type EstadoJogador,
+} from '../../domain/fisica/controlador.ts';
 import {
   paraPontoFixo,
   SUB,
@@ -53,6 +59,7 @@ export class CenaFase extends Phaser.Scene {
   private miniPerfil: MiniPerfil | null = null;
   private resultado: TelaResultado | null = null;
   private encerrada = false;
+  private instalarSegurado = false;
   private semente = 0;
   private tentativa = 1;
   private retomadoEm = Number.NEGATIVE_INFINITY;
@@ -129,8 +136,8 @@ export class CenaFase extends Phaser.Scene {
     this.fundo.atualizar(this.camera.scrollX, this.camera.scrollY, 0);
 
     this.hud = new Hud(this.ctx);
-    // Nivelamento geométrico (spec 002) nas fases sem abismo; abismos exigem o trigonométrico (spec 003).
-    if ((def.abismos ?? []).length === 0) this.iniciarLevantamento(regras);
+    // Levantamento (specs 002 e 003) em toda fase com nivelamento; fases só de plataforma declaram "nivelamento": false.
+    if (def.nivelamento !== false) this.iniciarLevantamento(regras);
     this.ctx.toque.mostrar(true);
     this.ctx.entrada.descartarApertos();
 
@@ -192,7 +199,8 @@ export class CenaFase extends Phaser.Scene {
           lev.re.x,
           ...(this.controle.estado === 'livre' ? [] : [lev.lances.at(-1)?.pontoRe.x ?? lev.re.x]),
         ],
-        xNivelM: this.controle.estado === 'livre' ? null : (lev.lances.at(-1)?.xNivel ?? null),
+        xNivelM: this.xNivelAtual(),
+        zona: lev.zonaAlvo,
       });
     }
     this.hud.atualizarTempo(this.quadros / 60);
@@ -202,8 +210,17 @@ export class CenaFase extends Phaser.Scene {
     const { entrada } = this.ctx;
     this.anterior = { x: this.jogador.x, y: this.jogador.y };
     const apertos = entrada.consumirApertos();
-    const eventos = passo(this.jogador, entrada.paraFisica(apertos), this.p, this.fase.mundo);
-    if (this.controle && apertos.has('instalar')) this.controle.instalar(this.jogador);
+    const c = this.controle;
+    // Enquanto mira o arremesso (spec 003), Romário fica parado e cima/baixo ajustam o ângulo.
+    const fisica = c?.mirando ? ENTRADA_NEUTRA : entrada.paraFisica(apertos);
+    const eventos = passo(this.jogador, fisica, this.p, this.fase.mundo);
+    if (c) {
+      if (apertos.has('instalar')) c.apertarInstalar(this.jogador);
+      const segurando = entrada.ativa('instalar');
+      if (!segurando && this.instalarSegurado) c.soltarInstalar();
+      this.instalarSegurado = segurando;
+      c.ajustarMira(entrada.ativa('cima'), entrada.ativa('baixo'), 1 / 60);
+    }
     this.quadros++;
     this.quadroAnimacao++;
     this.efeitos(eventos);
@@ -213,7 +230,8 @@ export class CenaFase extends Phaser.Scene {
       this.hud.avisar(t('fase.caiu'));
     }
     if (this.reaparecerEm > 0 && --this.reaparecerEm === 0) {
-      reposicionar(this.jogador, this.fase.mundo, this.fase.def.inicio.xRomario);
+      // Com levantamento, reaparece sobre o último PM (a medição continua válida); senão, no início.
+      reposicionar(this.jogador, this.fase.mundo, this.controle?.xRespawnM ?? this.fase.def.inicio.xRomario);
       this.anterior = { x: this.jogador.x, y: this.jogador.y };
       this.camera.centralizar(this.alvoCamera());
     }
@@ -300,13 +318,22 @@ export class CenaFase extends Phaser.Scene {
     if (sentido !== 0) this.tweens.add({ targets: s, x: x + sentido * 6, duration: 280 });
   }
 
+  /** x do nível (m) durante a leitura de um lance geométrico, para câmera e mini-perfil. */
+  private xNivelAtual(): number | null {
+    const c = this.controle;
+    if (!c || c.estado === 'livre') return null;
+    const l = c.lev.lances.at(-1);
+    return l?.tipo === 'geometrico' ? l.xNivel : null;
+  }
+
   private alvoCamera() {
     const x = this.jogador.x / SUB;
     // Durante a leitura, se o nível estiver perto, a câmera enquadra Romário e o nível juntos.
     let deslocamento = 0;
     const c = this.controle;
-    if (c && (c.estado === 'lendoRe' || c.estado === 'lendoVante')) {
-      const xNivel = this.fase.mundo.xDeMetros(c.lev.lances.at(-1)?.xNivel ?? 0) / SUB;
+    const xn = this.xNivelAtual();
+    if (c && xn !== null && (c.estado === 'lendoRe' || c.estado === 'lendoVante')) {
+      const xNivel = this.fase.mundo.xDeMetros(xn) / SUB;
       if (Math.abs(xNivel - x) < 200) deslocamento = (xNivel - x) / 2 - this.jogador.direcao * 64;
     }
     return {

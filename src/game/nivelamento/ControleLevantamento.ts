@@ -9,20 +9,44 @@ import Phaser from 'phaser';
 import type { FaseCarregada } from '../../domain/fase/carregarFase.ts';
 import type { EstadoJogador } from '../../domain/fisica/controlador.ts';
 import { SUB } from '../../domain/fisica/parametros.ts';
-import type { RegraFaixa } from '../../domain/nivelamento/faixaValida.ts';
+import {
+  ARREMESSO_PADRAO,
+  trajetoria,
+  velocidadeDoTempo,
+  type Trajetoria,
+} from '../../domain/nivelamento/arremesso.ts';
+import { naFaixa, type RegraFaixa } from '../../domain/nivelamento/faixaValida.ts';
 import type { ResultadoFechamento } from '../../domain/nivelamento/fechamento.ts';
-import type { IdMira, Lance } from '../../domain/nivelamento/lance.ts';
+import type { IdMira, LanceGeometrico } from '../../domain/nivelamento/lance.ts';
 import { Levantamento, TOLERANCIA_RN_M, type MotivoRecusa } from '../../domain/nivelamento/levantamento.ts';
 import type { Regras } from '../../domain/nivelamento/regras.ts';
+import { formatarDms, type LanceTrigonometrico } from '../../domain/nivelamento/trigonometrico.ts';
+import type { RegraZona } from '../../domain/nivelamento/zonaAlvo.ts';
 import { idiomaAtual, t } from '../../i18n/i18n.ts';
-import { pintarFaixa } from '../arte/faixa.ts';
+import { COR_ZONA, pintarFaixa } from '../arte/faixa.ts';
+import { PRISMA_PX } from '../arte/topografia.ts';
 import { substituir } from '../arte/texturas.ts';
 import type { TopoDe } from '../arte/terreno.ts';
 import { PROFUNDIDADE } from '../render/terrenoRenderer.ts';
 import type { Hud } from '../scenes/Hud.ts';
 import { el } from '../ui/overlay.ts';
 
-export type EstadoLevantamento = 'livre' | 'indo' | 'lendoRe' | 'lendoVante' | 'devolvendo' | 'fim';
+export type EstadoLevantamento =
+  | 'livre'
+  | 'indo'
+  | 'lendoRe'
+  | 'lendoVante'
+  | 'devolvendo'
+  | 'fim'
+  // Nivelamento trigonométrico (spec 003):
+  | 'prisma'
+  | 'mirando'
+  | 'voando'
+  | 'retornando'
+  | 'medindo';
+
+/** Segurar "instalar" por mais que isto (ms) no modo prisma começa a mirar; menos é um toque (volta à mira). */
+const TOQUE_MS = 250;
 
 export interface OpcoesControle {
   readonly regras: Regras;
@@ -38,6 +62,7 @@ export interface OpcoesControle {
 }
 
 const LUNETA_PX = 24;
+const P = ARREMESSO_PADRAO;
 const VEL_LAGARTO_PX_S = 520;
 
 /** Formata número no idioma atual com casas fixas. */
@@ -66,6 +91,25 @@ export class ControleLevantamento {
   private avisouRn = false;
   private motivo: { el: HTMLElement; regra: string } | null = null;
   private versaoFaixa = 0;
+  // Trigonométrico.
+  private readonly trajeto: Phaser.GameObjects.Graphics;
+  private readonly bastaoVoo: Phaser.GameObjects.Image;
+  private readonly fitas = new Map<string, Phaser.GameObjects.Image>();
+  private avisouFitaEm = -Infinity;
+  private estacao: Phaser.GameObjects.Image | null = null;
+  private estacaoPronta = false;
+  private medicaoPendente = false;
+  private miraGuardada: IdMira | null = null;
+  private zona: Phaser.GameObjects.Image | null = null;
+  private relogio = 0;
+  private segurandoDesde: number | null = null;
+  private tempoMira = 0;
+  /** Ângulo de arremesso (graus); exposto para o e2e. */
+  angulo = P.anguloInicialGraus;
+  private previsto: Trajetoria | null = null;
+  private voo: { t: Trajetoria; i: number } | null = null;
+  private pulando = false;
+  private ultimoJogador: EstadoJogador | null = null;
 
   constructor(cena: Phaser.Scene, fase: FaseCarregada, op: OpcoesControle) {
     this.cena = cena;
@@ -79,11 +123,29 @@ export class ControleLevantamento {
       regras: op.regras,
       rnInicial: ini,
       rnFinal: fim,
+      abismos: def.abismos ?? [],
       semente: op.semente,
       vCorrerPxQ: op.vCorrerPxQ,
       tentativa: op.tentativa,
     });
     this.linha = cena.add.graphics().setDepth(PROFUNDIDADE.jogador + 1);
+    this.trajeto = cena.add.graphics().setDepth(PROFUNDIDADE.jogador + 1);
+    this.bastaoVoo = cena.add
+      .image(0, 0, 'bastao')
+      .setOrigin(0.5, 1)
+      .setDepth(PROFUNDIDADE.marco + 1)
+      .setVisible(false);
+    // Fita zebrada na borda de cada abismo (barreira ativa até a medição — FR-002).
+    for (const b of fase.mundo.barreiras) {
+      const x = b.x / SUB;
+      this.fitas.set(
+        b.id,
+        cena.add
+          .image(x, this.yChao(x - 4) + 1, 'fita')
+          .setOrigin(0.5, 1)
+          .setDepth(PROFUNDIDADE.marco + 1),
+      );
+    }
     this.aljava = cena.add.image(0, 0, 'mira-aljava').setDepth(PROFUNDIDADE.jogador - 1);
     const xL = this.xPx(ini.x) - 24;
     this.lagarto = cena.add
@@ -109,14 +171,52 @@ export class ControleLevantamento {
     return Math.round(this.op.topoDe(Math.round(xPx)) ?? 0);
   }
 
-  // ——— ação "instalar" ———
-  instalar(j: EstadoJogador): void {
+  // ——— ação "instalar/trocar" (contextual — research §5 da 003) ———
+  /** Mira em andamento: a cena zera o movimento de Romário. */
+  get mirando(): boolean {
+    return this.estado === 'mirando';
+  }
+
+  apertarInstalar(j: EstadoJogador): void {
     if (this.estado === 'fim') return;
+    if (this.estado === 'prisma') {
+      this.segurandoDesde = this.relogio;
+      return;
+    }
     if (this.estado !== 'livre') return this.recusar('semMira');
     const x = this.fase.mundo.metrosDeX(j.x);
+    const naRn = Math.abs(x - this.lev.cfg.rnFinal.x) <= TOLERANCIA_RN_M;
+    if (!naRn && !naFaixa(this.lev.faixa, x) && j.noChao && this.lev.podeTrocar(x))
+      return this.trocarParaPrisma(x);
     const r = this.lev.instalar(x, j.vx / SUB, j.noChao);
     if (!r.ok) return this.recusar(r.regra);
-    this.executarLance(r.lance, r.fechamento);
+    if (r.lance.tipo === 'geometrico') this.executarLance(r.lance, r.fechamento);
+  }
+
+  soltarInstalar(): void {
+    if (this.segurandoDesde === null) return;
+    const duracao = this.relogio - this.segurandoDesde;
+    this.segurandoDesde = null;
+    if (this.estado === 'mirando') this.arremessar();
+    else if (this.estado === 'prisma' && duracao < TOQUE_MS) this.voltarParaMira();
+  }
+
+  /** Cima/baixo ajustam o ângulo do arremesso enquanto mira (chamado a cada passo fixo). */
+  ajustarMira(cima: boolean, baixo: boolean, dtS: number): void {
+    if (this.estado !== 'mirando') return;
+    const passo = 40 * dtS * ((cima ? 1 : 0) - (baixo ? 1 : 0));
+    this.angulo = Phaser.Math.Clamp(this.angulo + passo, P.anguloMinGraus, P.anguloMaxGraus);
+  }
+
+  /** Mensagem quando o bastão não crava na zona-alvo (FR-004, US2). */
+  private recusarZona(regra: RegraZona | 'parede'): void {
+    this.op.hud.avisar(
+      t(`nivel.zona.${regra}`, {
+        rn: this.lev.cfg.rnFinal.id,
+        fonte: this.op.regras.fontes.distTrigMaxM ?? '',
+      }),
+      4500,
+    );
   }
 
   private recusar(regra: MotivoRecusa): void {
@@ -135,13 +235,302 @@ export class ControleLevantamento {
         mira: fmt(regras.comprimentoMiraM, 2),
         rn: this.lev.cfg.rnFinal.id,
         fonte: fontes[regra as RegraFaixa] ?? '',
+        tecla: this.op.nomeTeclaInstalar(),
       }),
       4500,
     );
   }
 
+  // ——— Nivelamento trigonométrico (spec 003) ———
+  private trocarParaPrisma(x: number): void {
+    const r = this.lev.trocarEquipamento(x);
+    if (!r.ok) return this.recusar('semMira');
+    this.estado = 'prisma';
+    this.estacaoPronta = false;
+    this.medicaoPendente = false;
+    this.angulo = P.anguloInicialGraus;
+    this.faixa?.setVisible(false);
+    this.desenharZona();
+    this.op.hud.avisar(t('nivel.trocaPrisma', { tecla: this.op.nomeTeclaInstalar() }), 7000);
+    // Lagartonho leva a estação total ao último PM (a mira de lá fica guardada até o fim da medição).
+    const xPm = this.xPx(this.lev.re.x);
+    this.correrLagarto(xPm - 9, () => {
+      this.miraGuardada = this.lev.re.miraId;
+      this.miras.get(this.miraGuardada)?.setVisible(false);
+      this.estacao?.destroy();
+      this.estacao = this.cena.add
+        .image(xPm, this.yChao(xPm) + 1, 'estacao')
+        .setOrigin(0.5, 1)
+        .setDepth(PROFUNDIDADE.jogador - 3);
+      this.lagarto.stop().setFrame('lendo').setFlipX(false);
+      this.estacaoPronta = true;
+      this.atualizarHud();
+      if (this.medicaoPendente) this.medir();
+    });
+    this.atualizarHud();
+  }
+
+  private voltarParaMira(): void {
+    this.lev.trocarEquipamento(0);
+    this.cena.tweens.killTweensOf(this.lagarto);
+    this.recolherEstacao();
+    this.zona?.destroy();
+    this.zona = null;
+    this.trajeto.clear();
+    this.estado = 'livre';
+    this.desenharFaixa();
+    this.op.hud.avisar(t('nivel.trocaMira'), 2500);
+    this.atualizarHud();
+  }
+
+  private recolherEstacao(): void {
+    this.estacao?.destroy();
+    this.estacao = null;
+    this.estacaoPronta = false;
+    if (this.miraGuardada !== null) this.miras.get(this.miraGuardada)?.setVisible(true);
+    this.miraGuardada = null;
+  }
+
+  private posicaoMao(): { xM: number; zM: number; dir: 1 | -1 } {
+    const j = this.ultimoJogador!;
+    return {
+      xM: this.fase.mundo.metrosDeX(j.x),
+      zM: this.fase.mundo.zDeY(j.y),
+      dir: j.direcao,
+    };
+  }
+
+  private calcularTrajetoria(): Trajetoria {
+    const m = this.posicaoMao();
+    return trajetoria(
+      this.fase.perfil,
+      m.xM,
+      m.zM,
+      this.angulo,
+      velocidadeDoTempo(this.tempoMira, P),
+      m.dir,
+      P,
+    );
+  }
+
+  private desenharPrevisao(): void {
+    this.previsto = this.calcularTrajetoria();
+    const g = this.trajeto.clear();
+    const valido = this.previsto.pouso !== null && this.lev.avaliarPrisma(this.previsto.pouso.x) === null;
+    // Arco pontilhado (2 px com sombra escura) para ser legível sobre o céu e o terreno.
+    this.previsto.pontos.forEach(([x, z], i) => {
+      if (i % 3 !== 0 || i === 0) return;
+      const px = Math.round(this.xPx(x));
+      const py = Math.round(this.yPx(z));
+      g.fillStyle(0x1c1426, 0.8).fillRect(px, py + 1, 2, 2);
+      g.fillStyle(valido ? COR_ZONA.base : 0xffffff, 1).fillRect(px, py, 2, 2);
+    });
+    if (this.previsto.pouso) {
+      const px = Math.round(this.xPx(this.previsto.pouso.x));
+      const py = Math.round(this.yPx(this.previsto.pouso.z));
+      g.fillStyle(valido ? COR_ZONA.base : 0xff4d6d, 1).fillRect(px - 2, py - 1, 5, 1);
+    }
+  }
+
+  private yPx(zM: number): number {
+    return this.fase.mundo.yDeZ(zM) / SUB;
+  }
+
+  private arremessar(): void {
+    const t0 = this.previsto ?? this.calcularTrajetoria();
+    this.trajeto.clear();
+    this.voo = { t: t0, i: 0 };
+    this.estado = 'voando';
+    this.bastaoVoo.setTexture('bastao').setVisible(true).setScale(1);
+    this.atualizarHud();
+  }
+
+  private avancarVoo(deltaMs: number): void {
+    if (!this.voo) return;
+    const { t: traj } = this.voo;
+    this.voo.i = Math.min(traj.pontos.length - 1, this.voo.i + deltaMs / (1000 / 60));
+    const [x, z] = traj.pontos[Math.floor(this.voo.i)]!;
+    this.bastaoVoo
+      .setOrigin(0.5, 0.5)
+      .setPosition(this.xPx(x), this.yPx(z))
+      .setRotation(this.voo.i * 0.35);
+    if (this.voo.i >= traj.pontos.length - 1) this.fimDoVoo();
+  }
+
+  private fimDoVoo(): void {
+    const traj = this.voo!.t;
+    this.voo = null;
+    if (!traj.pouso) {
+      this.bastaoVoo.setVisible(false);
+      this.recusarZona(traj.motivo === 'parede' ? 'parede' : 'abismo');
+      return this.retornarBastao(true);
+    }
+    // Crava a prumo onde pousou (ou sobre a RN final, se perto dela).
+    const fim = this.lev.cfg.rnFinal;
+    const xPouso = Math.abs(traj.pouso.x - fim.x) <= TOLERANCIA_RN_M ? fim.x : traj.pouso.x;
+    const xp = this.xPx(xPouso);
+    this.bastaoVoo
+      .setOrigin(0.5, 1)
+      .setRotation(0)
+      .setPosition(xp, this.yChao(xp) + 1);
+    const regra = this.lev.avaliarPrisma(xPouso);
+    if (regra) {
+      this.recusarZona(regra);
+      return this.retornarBastao(false);
+    }
+    this.pousoM = xPouso;
+    this.estado = 'medindo';
+    if (this.estacaoPronta) this.medir();
+    else this.medicaoPendente = true;
+  }
+
+  private pousoM = 0;
+
+  /** Fora da zona-alvo: o bastão volta "magicamente" à mão depois de 1 s (FR-004). */
+  private retornarBastao(caiu: boolean): void {
+    this.estado = 'retornando';
+    this.cena.time.delayedCall(caiu ? 400 : 1000, () => {
+      const x0 = this.bastaoVoo.x;
+      const y0 = this.bastaoVoo.y;
+      const prog = { t: 0 };
+      this.bastaoVoo.setVisible(true).setOrigin(0.5, 0.5);
+      this.cena.tweens.add({
+        targets: prog,
+        t: 1,
+        duration: 500,
+        onUpdate: () => {
+          this.bastaoVoo
+            .setPosition(
+              x0 + (this.aljava.x - x0) * prog.t,
+              y0 + (this.aljava.y - y0) * prog.t - Math.sin(prog.t * Math.PI) * 40,
+            )
+            .setRotation(prog.t * Math.PI * 2);
+        },
+        onComplete: () => {
+          this.bastaoVoo.setVisible(false);
+          this.estado = 'prisma';
+          this.atualizarHud();
+        },
+      });
+    });
+  }
+
+  /** Lagartonho mede Z e Di com a estação sobre o PM; Δh pela eq. 12.32; a fita é recolhida (FR-006, FR-008). */
+  private medir(): void {
+    this.medicaoPendente = false;
+    const ab = this.lev.abismoAFrente();
+    const r = this.lev.medirTrigonometrico(this.pousoM);
+    if (!r.ok || r.lance.tipo !== 'trigonometrico') {
+      if (!r.ok && r.regra !== 'semPrisma' && r.regra !== 'encerrado') this.recusarZona(r.regra);
+      return this.retornarBastao(false);
+    }
+    const lance = r.lance;
+    const cena = this.cena;
+    const xE = this.xPx(lance.pontoRe.x);
+    const xA = this.xPx(lance.pontoVante.x);
+    const yE = this.yChao(xE) - LUNETA_PX;
+    const yA = this.yChao(xA) + 1 - PRISMA_PX;
+    // Visada inclinada da estação ao prisma, tracejada.
+    const g = this.linha.clear().fillStyle(COR_ZONA.base, 1);
+    const n = Math.max(Math.abs(xA - xE), Math.abs(yA - yE));
+    for (let i = 6; i < n; i++) {
+      if (i % 6 < 4)
+        g.fillRect(Math.round(xE + ((xA - xE) * i) / n), Math.round(yE + ((yA - yE) * i) / n), 1, 1);
+    }
+    this.limparEtiquetas();
+    this.etiqueta(
+      t('nivel.trig.medida', { z: formatarDms(lance.zenitalGraus), di: fmt(lance.diM, 3) }),
+      xA,
+      yA - 6,
+    );
+    cena.time.delayedCall(1500, () => {
+      this.linha.clear();
+      this.limparEtiquetas();
+      if (ab) this.recolherFita(ab.id);
+      this.mostrarFormula(lance);
+      // O bastão vira a mira de ré do próximo lance; a mira guardada no PM antigo volta à aljava.
+      this.zona?.destroy();
+      this.zona = null;
+      this.bastaoVoo.setVisible(false);
+      this.plantarMira(this.lev.re.miraId, lance.pontoVante.x, 0);
+      this.estacao?.destroy();
+      this.estacao = null;
+      this.estacaoPronta = false;
+      const guardada = this.miraGuardada;
+      this.miraGuardada = null;
+      if (r.fechamento) {
+        this.estado = 'fim';
+        this.atualizarHud();
+        cena.time.delayedCall(900, () => this.op.aoFechar(r.fechamento!, this.lev));
+        return;
+      }
+      if (guardada !== null) {
+        this.miras.get(guardada)?.setVisible(true);
+        this.devolverMira(guardada);
+      } else this.aposDevolver();
+    });
+    this.atualizarHud();
+  }
+
+  private mostrarFormula(l: LanceTrigonometrico): void {
+    this.op.hud.avisar(
+      t('nivel.trig.formula', {
+        hi: fmt(l.hiM, 2),
+        hs: fmt(l.hsM, 2),
+        di: fmt(l.diM, 3),
+        z: formatarDms(l.zenitalGraus),
+        c: fmt(l.correcaoCrMm, 2),
+        dh: fmt(l.desnivelM, 3, true),
+      }),
+      6000,
+    );
+  }
+
+  private recolherFita(id: string): void {
+    const b = this.fase.mundo.barreiras.find((x) => x.id === id);
+    if (b) b.ativa = false;
+    const fita = this.fitas.get(id);
+    if (fita)
+      this.cena.tweens.add({
+        targets: fita,
+        y: fita.y + 12,
+        alpha: 0,
+        angle: 30,
+        duration: 600,
+        onComplete: () => fita.destroy(),
+      });
+    this.fitas.delete(id);
+  }
+
+  private desenharZona(): void {
+    const zona = this.lev.zonaAlvo;
+    this.zona?.destroy();
+    this.zona = null;
+    if (!zona) return;
+    const px = (i: { x0: number; x1: number }) => ({ x0: this.xPx(i.x0), x1: this.xPx(i.x1) });
+    const recorte = pintarFaixa(this.op.topoDe, zona.intervalos.map(px), zona.motivos.map(px), COR_ZONA);
+    if (!recorte) return;
+    substituir(this.cena, 'zona-alvo', recorte.img);
+    this.zona = this.cena.add
+      .image(recorte.x, recorte.y, 'zona-alvo')
+      .setOrigin(0, 0)
+      .setDepth(PROFUNDIDADE.terreno + 1);
+  }
+
+  private correrLagarto(destino: number, aoChegar: () => void): void {
+    const dist = Math.abs(destino - this.lagarto.x);
+    this.lagarto.setFlipX(destino < this.lagarto.x).play('lagartonho-correr');
+    this.cena.tweens.add({
+      targets: this.lagarto,
+      x: destino,
+      duration: Phaser.Math.Clamp((dist / VEL_LAGARTO_PX_S) * 1000, 250, 1800),
+      onUpdate: () => this.lagarto.setY(this.yChao(this.lagarto.x) + 1),
+      onComplete: aoChegar,
+    });
+  }
+
   // ——— animação do lance ———
-  private executarLance(lance: Lance, fechamento: ResultadoFechamento | null): void {
+  private executarLance(lance: LanceGeometrico, fechamento: ResultadoFechamento | null): void {
     const cena = this.cena;
     const miraRe = lance.pontoRe.miraId;
     this.plantarMira(lance.pontoVante.miraId, lance.pontoVante.x, lance.pontoVante.inclinacaoGraus);
@@ -197,7 +586,7 @@ export class ControleLevantamento {
   }
 
   /** Linha de visada horizontal (a hi = 1,50 m) até a mira e etiqueta com o fio médio. */
-  private ler(lance: Lance, lado: 're' | 'vante'): void {
+  private ler(lance: LanceGeometrico, lado: 're' | 'vante'): void {
     const xn = this.xPx(lance.xNivel);
     const yLinha = this.yChao(xn) - LUNETA_PX;
     const ponto = lado === 're' ? lance.pontoRe : lance.pontoVante;
@@ -294,15 +683,24 @@ export class ControleLevantamento {
       t('hud.cota', { valor: fmt(l.cotaAtualM, 3) }),
       t('hud.lances', {
         n,
-        paridade: t(n % 2 === 0 ? 'hud.par' : 'hud.impar'),
+        paridade: t(l.paridadeOk ? 'hud.par' : 'hud.impar'),
         extensao: fmt(l.extensaoKm * 1000, 1),
       }),
       t('hud.precisao', { sigma: fmt(l.sigmaPropagadoMm, 1), t: fmt(t0, 1) }),
-      this.estado === 'livre' && l.aljava !== null
-        ? t('hud.aljava', { id: l.aljava })
-        : this.estado === 'fim'
-          ? t('nivel.motivo.encerrado')
-          : t('hud.aljavaVazia'),
+      ...(l.modo === 'prisma' || this.estado === 'medindo'
+        ? [
+            t('hud.prisma', { hs: fmt(regras.alturaPrismaM, 2) }),
+            this.estacaoPronta
+              ? t('hud.estacao', { hi: fmt(regras.alturaEstacaoM, 2) })
+              : t('hud.estacaoIndo'),
+          ]
+        : [
+            this.estado === 'livre' && l.aljava !== null
+              ? t('hud.aljava', { id: l.aljava })
+              : this.estado === 'fim'
+                ? t('nivel.motivo.encerrado')
+                : t('hud.aljavaVazia'),
+          ]),
     ]);
   }
 
@@ -326,15 +724,35 @@ export class ControleLevantamento {
     camX: number,
     camY: number,
   ): void {
-    // Mira na aljava, nas costas de Romário.
+    this.ultimoJogador = j;
+    this.relogio += deltaMs;
+    // Mira na aljava (ou bastão com prisma), nas costas de Romário.
     const dir = j.direcao;
-    const naAljava = this.estado === 'livre' && this.lev.aljava !== null;
+    const comPrisma = this.estado === 'prisma' || this.estado === 'mirando';
+    const naAljava = (this.estado === 'livre' && this.lev.aljava !== null) || comPrisma;
     this.aljava
+      .setTexture(comPrisma ? 'bastao' : 'mira-aljava')
       .setVisible(naAljava)
-      .setPosition(xJogPx - dir * 6, yJogPx - 16)
+      .setPosition(xJogPx - dir * 6, yJogPx - (comPrisma ? 10 : 16))
       .setRotation(dir * -0.45);
 
-    if (this.estado === 'livre') this.seguir(xJogPx, dir, deltaMs);
+    if (
+      this.estado === 'prisma' &&
+      this.segurandoDesde !== null &&
+      this.relogio - this.segurandoDesde >= TOQUE_MS
+    ) {
+      this.estado = 'mirando';
+      this.tempoMira = 0;
+    }
+    if (this.estado === 'mirando') {
+      this.tempoMira += deltaMs / 1000;
+      this.desenharPrevisao();
+    }
+    if (this.estado === 'voando') this.avancarVoo(deltaMs);
+
+    const livreParaSeguir = this.estado === 'livre' || this.estado === 'devolvendo' || this.estado === 'fim';
+    if (livreParaSeguir && !this.pulando) this.seguir(xJogPx, dir, deltaMs);
+    this.avisarFita(this.xM(xJogPx));
 
     for (const e of this.etiquetas) {
       e.el.style.left = `calc(var(--u) * ${e.x - camX})`;
@@ -376,9 +794,69 @@ export class ControleLevantamento {
     this.motivo.el.style.top = `calc(var(--u) * ${sy - 34})`;
   }
 
-  /** Lagartonho acompanha Romário a alguns passos atrás. */
+  /** Balão ao encostar na fita zebrada (FR-002 / US1 cenário 2), no máximo a cada 5 s. */
+  private avisarFita(xM: number): void {
+    if (this.estado !== 'livre' || this.relogio - this.avisouFitaEm < 5000) return;
+    for (const b of this.fase.mundo.barreiras) {
+      const xb = this.fase.mundo.metrosDeX(b.x);
+      if (b.ativa && xM < xb && xb - xM < 0.6) {
+        this.avisouFitaEm = this.relogio;
+        this.op.hud.avisar(t('nivel.fita', { tecla: this.op.nomeTeclaInstalar() }), 6000);
+      }
+    }
+  }
+
+  /** Lacuna (em m) entre dois x, se houver. */
+  private lacunaEntre(a: number, b: number) {
+    const [lo, hi] = a < b ? [a, b] : [b, a];
+    return this.fase.perfil.lacunas().find((l) => l.x0 < hi && l.x1 > lo) ?? null;
+  }
+
+  /** Lagartonho acompanha Romário a alguns passos atrás; salta abismos já medidos (FR-009). */
   private seguir(xJog: number, dir: number, deltaMs: number): void {
-    const alvo = xJog - dir * 26;
+    let alvo = xJog - dir * 26;
+    const lacuna = this.lacunaEntre(this.xM(this.lagarto.x), this.xM(alvo));
+    if (lacuna) {
+      const indo = alvo > this.lagarto.x;
+      const barrada = this.fase.mundo.barreiras.some(
+        (b) => b.ativa && b.x / SUB < this.xPx(lacuna.x1) && b.x / SUB > this.xPx(lacuna.x0) - 32,
+      );
+      const outroLado = indo ? this.xPx(lacuna.x1) + 16 : this.xPx(lacuna.x0) - 16;
+      const ladoDeCa = indo ? this.xPx(lacuna.x0) - 8 : this.xPx(lacuna.x1) + 8;
+      const romarioDoOutroLado = indo ? this.xM(xJog) > lacuna.x1 : this.xM(xJog) < lacuna.x0;
+      if (!barrada && romarioDoOutroLado && Math.abs(this.lagarto.x - ladoDeCa) < 24)
+        return this.saltar(outroLado);
+      alvo = ladoDeCa;
+    }
+    this.andarLagarto(alvo, deltaMs);
+  }
+
+  private saltar(destino: number): void {
+    this.pulando = true;
+    const x0 = this.lagarto.x;
+    const y0 = this.lagarto.y;
+    const y1 = this.yChao(destino) + 1;
+    const prog = { t: 0 };
+    this.lagarto
+      .setFlipX(destino < x0)
+      .stop()
+      .setFrame('correr2');
+    this.cena.tweens.add({
+      targets: prog,
+      t: 1,
+      duration: 700,
+      onUpdate: () =>
+        this.lagarto.setPosition(
+          x0 + (destino - x0) * prog.t,
+          y0 + (y1 - y0) * prog.t - Math.sin(prog.t * Math.PI) * 36,
+        ),
+      onComplete: () => {
+        this.pulando = false;
+      },
+    });
+  }
+
+  private andarLagarto(alvo: number, deltaMs: number): void {
     const dx = alvo - this.lagarto.x;
     if (Math.abs(dx) > 600) this.lagarto.x = alvo;
     else if (Math.abs(dx) > 3) {
@@ -403,7 +881,19 @@ export class ControleLevantamento {
       rnFinal: this.lev.cfg.rnFinal.x,
       faixa: this.lev.faixa.intervalos.map((i) => [i.x0, i.x1]),
       resultado: this.lev.resultado,
+      modo: this.lev.modo,
+      estacaoPronta: this.estacaoPronta,
+      angulo: this.angulo,
+      zona: this.lev.zonaAlvo?.intervalos.map((i) => [i.x0, i.x1]) ?? [],
+      fitasAtivas: this.fase.mundo.barreiras.filter((b) => b.ativa).map((b) => b.id),
+      xLagarto: this.xM(this.lagarto.x),
+      previsao: this.estado === 'mirando' ? (this.previsto?.pouso?.x ?? null) : null,
     };
+  }
+
+  /** Onde Romário reaparece ao cair: sobre a ré atual (decisão 8 do docs/decisoes.md). */
+  get xRespawnM(): number {
+    return this.lev.re.x;
   }
 
   destruir(): void {

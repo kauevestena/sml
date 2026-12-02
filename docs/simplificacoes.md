@@ -8,7 +8,7 @@ listada aqui, com a referência do procedimento real, para o professor comentar 
 | No jogo | No campo | Referência |
 |---|---|---|
 | O nível fica sempre **no alinhamento** das miras (vista 2D). | Basta o nível estar a igual distância das miras, mesmo fora do alinhamento. | Veiga et al. 2012, p. 201–202, fig. 12.10 |
-| Uma árvore ou outro objeto no caminho bloqueia a visada por completo (não dá para contornar de lado). | Muda-se o nível de lugar, fora do alinhamento. | idem |
+| Árvores são só decoração, num plano atrás do personagem, e não bloqueiam a visada (decisão do autor, 2026-12-02). Rochas e construções no caminho bloqueiam por completo, sem dar para contornar de lado. | Muda-se o nível de lugar, fora do alinhamento. | idem |
 | Lagartonho monta e cala o nível instantaneamente. | A calagem (bolha centrada) leva tempo e exige cuidado. | Veiga et al. 2012, p. 196 |
 | A mira fincada **parada** fica a prumo; fincada **em movimento** fica inclinada (até 3°) e lê a mais. | A verticalidade é garantida com o nível de cantoneira. | Veiga et al. 2012, p. 206 |
 | A mira de ré volta "magicamente" para a aljava de Romário. | O auxiliar leva a mira de ré até o próximo ponto. | — |
@@ -17,9 +17,23 @@ listada aqui, com a referência do procedimento real, para o professor comentar 
 | As leituras são simuladas: fio médio = linha de visada − cota da mira + erros (colimação, curvatura e refração, índice, inclinação, aleatório). O aleatório já inclui o arredondamento ao milímetro. | O operador lê a mira e estima o milímetro. | Veiga et al. 2012, p. 198, 203, 212–214, 233 |
 | As distâncias vêm da estadimetria (C × (FS − FI)), com o erro de estimativa dos fios; a extensão nivelada k soma essas distâncias. | idem | Veiga et al. 2012, p. 207 |
 | Plataformas (blocos e andaimes) não bloqueiam a visada e não servem de apoio para mira ou nível. | — | — |
-| Fases com abismo não têm nivelamento geométrico: atravessar abismos é com o nivelamento trigonométrico. | idem | spec 003 |
+| Um lance geométrico não atravessa abismo: abismos se atravessam com o nivelamento trigonométrico. | Também não se nivela geometricamente sobre um precipício. | spec 003 |
 | O fechamento é feito contra uma RN de cota conhecida (nivelamento amarrado). O contranivelamento fica para um modo futuro. | O controle de qualidade pode ser feito com nivelamento e contranivelamento. | NBR 13133:1994, 5.17.5 (Veiga et al. 2012, p. 214) |
 | A opção "mostrar motivos" (etiqueta com a regra violada ao passar por um trecho inválido) está sempre ligada. | — | ligada só no Treinamento quando os modos existirem (spec 004) |
+
+## Nivelamento trigonométrico (spec 003)
+
+| No jogo | No campo | Referência |
+|---|---|---|
+| A estação total vai sozinha para cima do último PM, e a mira que estava lá fica guardada até o fim da medição. | O operador estaciona sobre o ponto e mede hi com trena. | Veiga et al. 2012, p. 231–232 |
+| hi = 1,50 m e hs = 1,60 m são fixos em todas as fases; o erro de medição com trena (σ = 1 mm) é sorteado. | hi e hs são medidos a cada estação. | parâmetros de jogo (spec 003 FR-011) |
+| O bastão com prisma é **arremessado** e crava a prumo onde cai, se for na zona-alvo. | O auxiliar leva o bastão até o ponto e o verticaliza com o nível de cantoneira. | mecânica de jogo (draft do autor) |
+| A zona-alvo exige folga de 0,20 m entre a visada e o terreno e greide ≤ 50 % no ponto. | Não há valor normativo; depende do bom senso do operador. | parâmetros de jogo |
+| Δh usa sempre a eq. 12.32, com a correção de curvatura e refração, mesmo em lances curtos, onde ela é desprezível e é mostrada. | Em lances curtos usa-se a eq. 12.30. | Veiga et al. 2012, p. 232–233 |
+| Erros da estação total: 2″ no ângulo zenital e 2 mm + 2 ppm na distância. | Dependem do equipamento (classe da estação). | parâmetros de jogo |
+| A fita zebrada é uma parede de altura total: não dá para pular por cima. | A fita sinaliza e isola a área de risco. | segurança do trabalho (Princípio II) |
+| Quem cai no abismo depois da medição reaparece sobre o último PM, já do outro lado. | — | decisão 8 do `docs/decisoes.md` (Treinamento); Speedrun na spec 004 |
+| A paridade de lances (erro de índice) é conferida por trecho geométrico, entre a RN e os lances trigonométricos. | idem: cada trecho entre pontos de cota conhecida. | NBR 13133:1994, 5.17.3 |
 
 ## Arte
 

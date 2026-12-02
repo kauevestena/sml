@@ -87,6 +87,10 @@ export class CenaTitulo extends Phaser.Scene {
           acao: () => this.scene.start('Fase', { faseId: 'teste-002' }),
         },
         {
+          rotulo: () => t('menu.jogarAbismo'),
+          acao: () => this.scene.start('Fase', { faseId: 'teste-003' }),
+        },
+        {
           rotulo: () => t('menu.opcoes'),
           acao: () => {
             this.menu?.destruir();
