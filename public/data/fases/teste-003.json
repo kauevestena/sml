@@ -1,0 +1,35 @@
+{
+  "versaoEsquema": 1,
+  "id": "teste-003",
+  "mundo": 0,
+  "nome": { "pt-BR": "Fase de teste: abismo", "en": "Test stage: chasm" },
+  "regras": { "visadaMaxM": 50 },
+  "perfil": {
+    "trechos": [
+      {
+        "vertices": [
+          [0, 100],
+          [40, 100],
+          [70, 101.2],
+          [108, 101.2]
+        ]
+      },
+      {
+        "vertices": [
+          [113, 101.7],
+          [170, 101.7],
+          [200, 100.5],
+          [250, 100.5]
+        ]
+      }
+    ]
+  },
+  "rns": [
+    { "id": "RN-A", "x": 5, "cota": 100.0, "tipo": "inicial" },
+    { "id": "RN-B", "x": 240, "cota": 100.5, "tipo": "final" }
+  ],
+  "obstaculos": [{ "tipo": "agua", "x0": 150, "x1": 151.5 }],
+  "abismos": [{ "id": "abismo-1", "x0": 108, "x1": 113 }],
+  "inicio": { "xRomario": 8 },
+  "limites": { "xMin": 0, "xMax": 250, "zQueda": 94 }
+}

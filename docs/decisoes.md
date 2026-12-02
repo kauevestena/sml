@@ -68,3 +68,11 @@ Data: 2026-12-01. Draft: [`draft-original.md`](./draft-original.md).
 ## 5. Pendências
 
 - Conferir os valores normativos contra a edição 2021 da NBR 13133 (a apostila cita a de 1994).
+
+## 6. Decisões durante a implementação (2026-12-02)
+
+| Tema | Decisão do autor | Efeito |
+|---|---|---|
+| Árvores e visada | "As árvores podem ser utilizadas como elemento meramente decorativo, como se estivessem num plano para trás do personagem." | Árvores não bloqueiam a visada. O tipo `arvore` sai de `obstrucoesVisada` (esquema de fase); só rochas e construções obstruem. |
+| PRs | "Sempre abra PRs" | Todo trabalho concluído vira PR para a `main` (`CLAUDE.md`). |
+

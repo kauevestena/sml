@@ -2,7 +2,11 @@
   "versaoEsquema": 1,
   "id": "teste-001",
   "mundo": 0,
-  "nome": { "pt-BR": "Fase técnica de teste", "en": "Technical test stage" },
+  "nome": {
+    "pt-BR": "Fase técnica de teste",
+    "en": "Technical test stage"
+  },
+  "nivelamento": false,
   "perfil": {
     "trechos": [
       {
@@ -28,17 +32,69 @@
     ]
   },
   "plataformas": [
-    { "x": 170, "zTopo": 105.5, "largura": 1.5, "altura": 1.5, "tipo": "solida" },
-    { "x": 180, "zTopo": 106.5, "largura": 6, "altura": 0.25, "tipo": "atravessavel" },
-    { "x": 195, "zTopo": 107.75, "largura": 4, "altura": 0.5, "tipo": "solida" },
-    { "x": 210, "zTopo": 105, "largura": 3, "altura": 1, "tipo": "solida" },
-    { "x": 213, "zTopo": 106, "largura": 3, "altura": 2, "tipo": "solida" }
+    {
+      "x": 170,
+      "zTopo": 105.5,
+      "largura": 1.5,
+      "altura": 1.5,
+      "tipo": "solida"
+    },
+    {
+      "x": 180,
+      "zTopo": 106.5,
+      "largura": 6,
+      "altura": 0.25,
+      "tipo": "atravessavel"
+    },
+    {
+      "x": 195,
+      "zTopo": 107.75,
+      "largura": 4,
+      "altura": 0.5,
+      "tipo": "solida"
+    },
+    {
+      "x": 210,
+      "zTopo": 105,
+      "largura": 3,
+      "altura": 1,
+      "tipo": "solida"
+    },
+    {
+      "x": 213,
+      "zTopo": 106,
+      "largura": 3,
+      "altura": 2,
+      "tipo": "solida"
+    }
   ],
   "rns": [
-    { "id": "RN-A", "x": 3, "cota": 100.0, "tipo": "inicial" },
-    { "id": "RN-B", "x": 250, "cota": 104.0, "tipo": "final" }
+    {
+      "id": "RN-A",
+      "x": 3,
+      "cota": 100.0,
+      "tipo": "inicial"
+    },
+    {
+      "id": "RN-B",
+      "x": 250,
+      "cota": 104.0,
+      "tipo": "final"
+    }
   ],
-  "abismos": [{ "id": "buraco-1", "x0": 150, "x1": 155 }],
-  "inicio": { "xRomario": 6 },
-  "limites": { "xMin": 0, "xMax": 260, "zQueda": 94 }
+  "abismos": [
+    {
+      "id": "buraco-1",
+      "x0": 150,
+      "x1": 155
+    }
+  ],
+  "inicio": {
+    "xRomario": 6
+  },
+  "limites": {
+    "xMin": 0,
+    "xMax": 260,
+    "zQueda": 94
+  }
 }

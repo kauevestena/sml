@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import arquivo from '../../../../public/data/regras.json' with { type: 'json' };
+import { simularLanceTrig } from '../../../../src/domain/nivelamento/trigonometrico.ts';
 import {
+  colunasCaderneta,
   COLUNAS_CADERNETA,
   FORMATO_EN,
   FORMATO_PT,
@@ -69,5 +71,34 @@ describe('caderneta: formatação', () => {
     const [linha] = linhasCaderneta(100.5, lances);
     const csv = paraCsv([{ ...linha!, verifReMm: -0.0001 }], [...COLUNAS_CADERNETA], FORMATO_PT);
     expect(csv).not.toContain('-0,0');
+  });
+});
+
+describe('caderneta com lance trigonométrico (spec 003 US3)', () => {
+  it('linha própria com Di, Z em ° ′ ″, hi, hs e correção; colunas extras no CSV', () => {
+    const trig = simularLanceTrig(
+      3,
+      { nome: 'RN-B', x: 90, cotaVerdadeiraM: rampa.z(90)! },
+      { nome: 'PM3', x: 120, cotaVerdadeiraM: rampa.z(120)! },
+      regras,
+      criarRng(2),
+    );
+    const linhas = linhasCaderneta(100.5, [...lances, trig]);
+    expect(linhas[2]).toMatchObject({
+      tipo: 'trigonometrico',
+      ponto: 'RN-B → PM3',
+      fmRe: null,
+      hiM: 1.5,
+      hsM: 1.6,
+    });
+    expect(linhas[2]!.zDms).toMatch(/^\d+°\d{2}′\d{2}″$/);
+    expect(linhas[2]!.distVM).toBeCloseTo(30, 1);
+    const colunas = colunasCaderneta(linhas);
+    expect(colunas).toContain('Di_m');
+    expect(colunasCaderneta(linhasCaderneta(100.5, lances))).not.toContain('Di_m');
+    const csv = paraCsv(linhas, colunas, FORMATO_PT).split('\r\n');
+    expect(csv[3]!.split(';')).toHaveLength(colunas.length);
+    expect(csv[3]).toContain('°');
+    expect(csv[1]!.split(';')).toHaveLength(colunas.length);
   });
 });

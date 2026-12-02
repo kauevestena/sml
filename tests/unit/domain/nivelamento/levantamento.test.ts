@@ -49,7 +49,7 @@ describe('levantamento: ciclo do lance (US1, FR-001 a FR-003)', () => {
   it('fincar correndo inclina a mira', () => {
     const l = novo();
     const r = l.instalar(90, 2.25, true);
-    expect(r.ok && r.lance.pontoVante.inclinacaoGraus).toBe(3);
+    expect(r.ok && r.lance.tipo === 'geometrico' && r.lance.pontoVante.inclinacaoGraus).toBe(3);
   });
 
   it('fecha ao instalar sobre a RN final (com tolerância de posicionamento) e encerra', () => {
@@ -84,5 +84,83 @@ describe('levantamento: ciclo do lance (US1, FR-001 a FR-003)', () => {
       b.instalar(x, 0, true);
     }
     expect(a.resultado).toEqual(b.resultado);
+  });
+});
+
+describe('levantamento com abismo: nivelamento trigonométrico (spec 003)', () => {
+  const comAbismo = new Perfil([
+    {
+      vertices: [
+        [0, 100],
+        [100, 100],
+      ],
+    },
+    {
+      vertices: [
+        [106, 101],
+        [300, 101],
+      ],
+    },
+  ]);
+  const novoTrig = () =>
+    new Levantamento({
+      terreno: { perfil: comAbismo, obstaculos: [], obstrucoes: [] },
+      regras,
+      rnInicial: { id: 'RN-A', x: 10, cota: 100 },
+      rnFinal: { id: 'RN-B', x: 200, cota: 101 },
+      abismos: [{ id: 'abismo-1', x0: 100, x1: 106 }],
+      semente: 3,
+      vCorrerPxQ: 2.25,
+    });
+
+  it('a faixa geométrica para no abismo; a troca só vale perto dele (FR-003)', () => {
+    const l = novoTrig();
+    expect(Math.max(...l.faixa.intervalos.map((i) => i.x1))).toBeLessThanOrEqual(100);
+    expect(l.trocarEquipamento(50)).toEqual({ ok: false, regra: 'longeDoAbismo' });
+    l.instalar(60, 0, true);
+    l.instalar(98, 0, true);
+    expect(l.abismoAFrente()?.id).toBe('abismo-1');
+    expect(l.trocarEquipamento(95)).toEqual({ ok: true, modo: 'prisma' });
+    expect(l.instalar(99, 0, true)).toEqual({ ok: false, regra: 'modoPrisma' });
+    expect(l.zonaAlvo!.intervalos[0]!.x0).toBeCloseTo(106, 6);
+    expect(l.trocarEquipamento(95)).toEqual({ ok: true, modo: 'mira' });
+    expect(l.zonaAlvo).toBeNull();
+  });
+
+  it('mede o desnível pelo prisma, troca as miras e segue até fechar com paridade por trechos (FR-008, FR-010)', () => {
+    const l = novoTrig();
+    l.instalar(60, 0, true);
+    l.instalar(98, 0, true);
+    const miraNoPm = l.re.miraId;
+    const bastao = l.aljava;
+    l.trocarEquipamento(95);
+    expect(l.avaliarPrisma(103)).toBe('abismo');
+    expect(l.avaliarPrisma(120)).toBeNull();
+    expect(l.medirTrigonometrico(103)).toEqual({ ok: false, regra: 'abismo' });
+    const r = l.medirTrigonometrico(120);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.lance.tipo).toBe('trigonometrico');
+    expect(r.lance.desnivelM).toBeCloseTo(1, 2);
+    expect(l.modo).toBe('mira');
+    expect(l.re).toMatchObject({ nome: 'PM3', x: 120, miraId: bastao });
+    expect(l.aljava).toBe(miraNoPm);
+    expect(l.faixa.xRe).toBe(120);
+    l.instalar(160, 0, true);
+    const f = l.instalar(200, 0, true);
+    expect(f.ok && f.fechamento?.situacao).toBe('aprovado');
+    expect(l.lances.map((x) => x.tipo)).toEqual([
+      'geometrico',
+      'geometrico',
+      'trigonometrico',
+      'geometrico',
+      'geometrico',
+    ]);
+    expect(l.paridadeOk).toBe(true);
+    expect(l.extensaoKm).toBeGreaterThan(0.18);
+  });
+
+  it('a fase só com plataforma (sem abismo à frente) não troca de equipamento', () => {
+    expect(novo().trocarEquipamento(60)).toEqual({ ok: false, regra: 'longeDoAbismo' });
   });
 });

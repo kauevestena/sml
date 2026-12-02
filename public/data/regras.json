@@ -10,14 +10,26 @@
     "fonte": "NBR 13133:1994, 5.17.1 (Veiga et al. 2012, p. 211)",
     "tipo": "norma"
   },
-  "difVisadasMaxM": { "valor": 2, "fonte": "Veiga et al. 2012, p. 206", "tipo": "norma" },
+  "difVisadasMaxM": {
+    "valor": 2,
+    "fonte": "Veiga et al. 2012, p. 206",
+    "tipo": "norma"
+  },
   "alturaMinVisadaM": {
     "valor": 0.5,
     "fonte": "NBR 13133:1994, 5.17.2 (Veiga et al. 2012, p. 212)",
     "tipo": "norma"
   },
-  "tolFioMedioM": { "valor": 0.002, "fonte": "Veiga et al. 2012, p. 206", "tipo": "norma" },
-  "constanteEstadimetrica": { "valor": 100, "fonte": "Veiga et al. 2012, p. 207", "tipo": "norma" },
+  "tolFioMedioM": {
+    "valor": 0.002,
+    "fonte": "Veiga et al. 2012, p. 206",
+    "tipo": "norma"
+  },
+  "constanteEstadimetrica": {
+    "valor": 100,
+    "fonte": "Veiga et al. 2012, p. 207",
+    "tipo": "norma"
+  },
   "lancesPares": {
     "valor": true,
     "fonte": "NBR 13133:1994, 5.17.3 (Veiga et al. 2012, p. 212)",
@@ -33,11 +45,31 @@
     "fonte": "Salvaguarda do jogo (spec 002, FR-017c)",
     "tipo": "jogo"
   },
-  "raioTerraM": { "valor": 6400000, "fonte": "Veiga et al. 2012, p. 233", "tipo": "norma" },
-  "coefRefracao": { "valor": 0.13, "fonte": "Veiga et al. 2012, p. 233", "tipo": "norma" },
-  "comprimentoMiraM": { "valor": 4.0, "fonte": "Mira comercial típica (parâmetro de jogo)", "tipo": "jogo" },
-  "alturaInstrumentoM": { "valor": 1.5, "fonte": "Parâmetro de jogo (spec 002)", "tipo": "jogo" },
-  "alturaEstacaoM": { "valor": 1.5, "fonte": "Parâmetro de jogo (spec 003)", "tipo": "jogo" },
+  "raioTerraM": {
+    "valor": 6400000,
+    "fonte": "Veiga et al. 2012, p. 233",
+    "tipo": "norma"
+  },
+  "coefRefracao": {
+    "valor": 0.13,
+    "fonte": "Veiga et al. 2012, p. 233",
+    "tipo": "norma"
+  },
+  "comprimentoMiraM": {
+    "valor": 4.0,
+    "fonte": "Mira comercial típica (parâmetro de jogo)",
+    "tipo": "jogo"
+  },
+  "alturaInstrumentoM": {
+    "valor": 1.5,
+    "fonte": "Parâmetro de jogo (spec 002)",
+    "tipo": "jogo"
+  },
+  "alturaEstacaoM": {
+    "valor": 1.5,
+    "fonte": "Parâmetro de jogo (spec 003)",
+    "tipo": "jogo"
+  },
   "alturaPrismaM": {
     "valor": 1.6,
     "fonte": "Parâmetro de jogo, fixo em todas as fases (spec 003, FR-011)",
@@ -53,6 +85,21 @@
     "fonte": "Parâmetro de jogo (precisão da faixa válida)",
     "tipo": "jogo"
   },
+  "distTrigMaxM": {
+    "valor": 150,
+    "fonte": "Lances curtos de nivelamento trigonométrico (Veiga et al. 2012, p. 231)",
+    "tipo": "norma"
+  },
+  "folgaVisadaTrigM": {
+    "valor": 0.2,
+    "fonte": "Parâmetro de jogo (folga da visada estação–prisma sobre o terreno)",
+    "tipo": "jogo"
+  },
+  "greideMaxPrisma": {
+    "valor": 0.5,
+    "fonte": "Parâmetro de jogo (o bastão crava a prumo só em terreno pouco inclinado)",
+    "tipo": "jogo"
+  },
   "erro": {
     "sigmaEstimativaMm": {
       "valor": 0.5,
@@ -64,11 +111,51 @@
       "fonte": "σ_est/60 m: erro por km mínimo na visada ideal de 60 m (research.md §3)",
       "tipo": "jogo"
     },
-    "colimacaoMaxSeg": { "valor": 10, "fonte": "Parâmetro de jogo", "tipo": "jogo" },
-    "indiceMaxMm": { "valor": 2, "fonte": "Parâmetro de jogo", "tipo": "jogo" },
-    "inclinacaoMaxGraus": { "valor": 3, "fonte": "Parâmetro de jogo", "tipo": "jogo" },
-    "velParadoPxQ": { "valor": 0.25, "fonte": "Parâmetro de jogo", "tipo": "jogo" },
-    "perturbacaoPmMm": { "valor": [5, 30], "fonte": "Parâmetro de jogo (spec 005)", "tipo": "jogo" }
+    "colimacaoMaxSeg": {
+      "valor": 10,
+      "fonte": "Parâmetro de jogo",
+      "tipo": "jogo"
+    },
+    "indiceMaxMm": {
+      "valor": 2,
+      "fonte": "Parâmetro de jogo",
+      "tipo": "jogo"
+    },
+    "inclinacaoMaxGraus": {
+      "valor": 3,
+      "fonte": "Parâmetro de jogo",
+      "tipo": "jogo"
+    },
+    "velParadoPxQ": {
+      "valor": 0.25,
+      "fonte": "Parâmetro de jogo",
+      "tipo": "jogo"
+    },
+    "perturbacaoPmMm": {
+      "valor": [5, 30],
+      "fonte": "Parâmetro de jogo (spec 005)",
+      "tipo": "jogo"
+    },
+    "estacaoAngularSeg": {
+      "valor": 2,
+      "fonte": "Estação total típica (parâmetro de jogo)",
+      "tipo": "jogo"
+    },
+    "estacaoDistanciaMm": {
+      "valor": 2,
+      "fonte": "Estação total típica: 2 mm + 2 ppm (parâmetro de jogo)",
+      "tipo": "jogo"
+    },
+    "estacaoDistanciaPpm": {
+      "valor": 2,
+      "fonte": "Estação total típica: 2 mm + 2 ppm (parâmetro de jogo)",
+      "tipo": "jogo"
+    },
+    "alturaMm": {
+      "valor": 1,
+      "fonte": "Medição de hi e hs com trena (parâmetro de jogo)",
+      "tipo": "jogo"
+    }
   },
   "estrelas": {
     "valor": [0.25, 0.5, 1.0],

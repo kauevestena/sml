@@ -183,3 +183,87 @@ export function folhaLagartonho(): Imagem {
   );
   return folha;
 }
+
+const PRISMA = {
+  haste: 0xe8392a,
+  hasteClara: 0xffffff,
+  prisma: 0xff9a2a,
+  prismaLuz: 0xfff0c0,
+  aro: 0x5c6678,
+};
+/** Altura do centro do prisma acima da ponta do bastão: hs = 1,60 m = 25,6 px (regras.alturaPrismaM). */
+export const PRISMA_PX = 26;
+
+/** Bastão com prisma: haste listrada (vermelho e branco) e prisma refletor redondo a hs = 1,60 m. */
+export function bastao(): Imagem {
+  const altura = PRISMA_PX + 5;
+  const img = criarImagem(7, altura);
+  for (let y = 4; y < altura; y++) {
+    const listra = Math.floor((altura - 1 - y) / 4) % 2 === 0;
+    pintar(img, 3, y, listra ? PRISMA.haste : PRISMA.hasteClara);
+  }
+  // Prisma (círculo de 5 px) centrado a PRISMA_PX da ponta.
+  const cy = altura - 1 - PRISMA_PX;
+  for (let y = cy - 2; y <= cy + 2; y++) {
+    for (let x = 1; x <= 5; x++) {
+      const d = Math.hypot(x - 3, y - cy);
+      if (d > 2.6) continue;
+      pintar(img, x, y, d > 1.8 ? PRISMA.aro : x <= 3 && y <= cy ? PRISMA.prismaLuz : PRISMA.prisma);
+    }
+  }
+  pintar(img, 3, 0, PRISMA.aro);
+  pintar(img, 3, 1, PRISMA.aro);
+  return contornar(img, CONTORNO);
+}
+
+const PALETA_ESTACAO: Paleta = {
+  ...PALETA_NIVEL,
+  A: 0xffe08a, // corpo (luz)
+  B: 0xf0b83a, // corpo amarelo
+  b: 0xb07e1a,
+  D: 0x2e3a5c, // visor
+  d: 0x7ea6d8,
+};
+
+/** Estação total no tripé: corpo alto com visor e luneta; luneta a hi = 1,50 m (24 px). */
+const ESTACAO = [
+  '....AAAAA....',
+  '...ABBBBBb...',
+  'lLLBBDdBBbLl.',
+  '...BBDDBBb...',
+  '...bbbbbbb...',
+  '....ggggg....',
+  ...NIVEL.slice(5),
+];
+
+export function estacaoTotal(): Imagem {
+  return contornar(deMatriz(ESTACAO, PALETA_ESTACAO), CONTORNO);
+}
+
+/** Altura da luneta da estação acima da base do sprite contornado (px). */
+export const LUNETA_ESTACAO_PX = ESTACAO.length + 1 - 3;
+
+const FITA = { poste: 0xff7d1f, posteClaro: 0xffffff, fitaA: 0xe8392a, fitaB: 0xfff4f0, base: 0x3a3a3a };
+
+/** Fita zebrada entre dois postes (barreira de segurança na borda do abismo — spec 003 FR-002). */
+export function fitaZebrada(): Imagem {
+  const largura = 14;
+  const altura = 18;
+  const img = criarImagem(largura, altura);
+  for (const xp of [0, largura - 2]) {
+    for (let y = 2; y < altura; y++) {
+      const c = Math.floor(y / 3) % 2 === 0 ? FITA.poste : FITA.posteClaro;
+      pintar(img, xp, y, c);
+      pintar(img, xp + 1, y, c);
+    }
+    pintar(img, xp, altura - 1, FITA.base);
+    pintar(img, xp + 1, altura - 1, FITA.base);
+  }
+  for (const yf of [4, 10]) {
+    for (let x = 2; x < largura - 2; x++) {
+      for (let k = 0; k < 2; k++)
+        pintar(img, x, yf + k, Math.floor((x + k) / 2) % 2 === 0 ? FITA.fitaA : FITA.fitaB);
+    }
+  }
+  return contornar(img, CONTORNO);
+}

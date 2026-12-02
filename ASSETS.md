@@ -8,8 +8,8 @@ Todo asset usado no jogo MUST constar aqui (constituição, Princípio III; spec
 | Terreno do cerrado (grama em festões, latossolo com pedras, paredes de abismo) | `src/game/arte/terreno.ts` | Projeto STR | MIT (código) | Pintado por código a partir do perfil z(x) | 2026-12-02 |
 | Concreto aparente, andaime, marco de RN, baliza com bandeira, emblema do capacete, flora do cerrado (tufos, flores, canela-de-ema, arbustos, cupinzeiro, árvores) | `src/game/arte/objetos.ts` | Projeto STR | MIT (código) | Matrizes de cores e geração procedural | 2026-12-02 |
 | Fundo em camadas (céu, nuvens, chapadas, morros com buritis, arbustos) | `src/game/arte/cenario.ts` | Projeto STR | MIT (código) | Geração procedural com semente | 2026-12-02 |
-| Mira de 4 m, mira recolhida, nível no tripé, Lagartonho (teiú com colete e capacete; correr e ler) | `src/game/arte/topografia.ts` | Projeto STR | MIT (código) | Matrizes de cores com contorno automático | 2026-12-02 |
-| Faixa válida (ciano com hachura), poças, lama e rocha | `src/game/arte/faixa.ts` | Projeto STR | MIT (código) | Pintura procedural | 2026-12-02 |
+| Mira de 4 m, mira recolhida, nível no tripé, Lagartonho (teiú com colete e capacete; correr e ler), bastão com prisma, estação total, fita zebrada | `src/game/arte/topografia.ts` | Projeto STR | MIT (código) | Matrizes de cores com contorno automático | 2026-12-02 |
+| Faixa válida (ciano com hachura), zona-alvo do prisma (âmbar com hachura), poças, lama e rocha | `src/game/arte/faixa.ts` | Projeto STR | MIT (código) | Pintura procedural | 2026-12-02 |
 | Fonte Pixelify Sans (400 e 700, subconjuntos latin e latin-ext) | `@fontsource/pixelify-sans` 5.3.0 (importada em `src/main.ts`) | Stefie Justprince | SIL Open Font License 1.1 | Google Fonts, empacotada pelo Fontsource (npm) | 2026-12-02 |
 
 Checklist do Princípio III para esta arte (2026-12-02):

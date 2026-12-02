@@ -48,6 +48,8 @@ quando aplicável.
 | Treinamento / Speedrun | Training / Speedrun | Modos de jogo (spec 004). |
 | Aljava | Quiver | Romário carrega sempre uma mira. |
 | Faixa válida | Valid zone | Trecho onde a vante pode ser fincada (spec 002). |
+| Zona-alvo | Target zone | Trecho do outro lado do abismo onde o bastão com prisma pode cravar (spec 003). |
+| Fita zebrada | Safety tape | Barreira na borda do abismo, recolhida após a medição trigonométrica (spec 003). |
 | Frente de colapso | Collapse front | O mundo desabando atrás no Speedrun. |
 | Piquete | Stake | Coletável (100 = 1 vida). |
 | Save | Save file | Progresso independente: um para Treinamento e outro para Speedrun (spec 004). |

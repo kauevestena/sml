@@ -6,10 +6,16 @@ nivelamento geométrico pelo método das visadas iguais e nivelamento trigonomé
 *Bilingual (PT-BR/EN) educational browser platformer for Surveying II: balanced-sight differential leveling and
 trigonometric leveling.* [English below](#english).
 
-> **Status**: specs 001 (fundação de plataforma) e 002 (nivelamento geométrico por visadas iguais) implementadas.
-> A fase de teste de nivelamento tem miras que se alternam, Lagartonho montando o nível no ponto médio, leituras
-> simuladas com erros, fechamento na RN final com tolerância n·√k e caderneta em CSV. A arte é pixel art de 16
-> bits própria (cerrado, obra e topografia). Próxima etapa: spec 003 (nivelamento trigonométrico).
+> **Status**: specs 001 (fundação de plataforma), 002 (nivelamento geométrico por visadas iguais) e 003
+> (nivelamento trigonométrico para atravessar abismos) implementadas.
+> - **Fases de teste:** plataforma, nivelamento e abismo.
+> - **Nivelamento geométrico:** miras que se alternam, Lagartonho montando o nível no ponto médio, leituras
+>   simuladas com erros, fechamento na RN final com tolerância n·√k e caderneta em CSV.
+> - **Abismos:** fita zebrada; bastão com prisma arremessado para a zona-alvo e estação total sobre o último PM,
+>   com Δh = hi − hs + Di·cos Z.
+> - **Arte:** pixel art de 16 bits própria (cerrado, obra e topografia).
+>
+> Próxima etapa: spec 004 (modos e dificuldade).
 > Desenvolvimento orientado por specs com [GitHub Spec Kit](https://github.github.com/spec-kit/).
 >
 > **Jogar**: <https://kauevestena.github.io/str/> (publicado pelo GitHub Actions a cada merge na `main`).
@@ -62,7 +68,7 @@ npm run dev
 ```
 
 Abra <http://localhost:5173/str/>. Para ir direto a uma fase: `?fase=teste-001` (plataforma) ou
-`?fase=teste-002` (nivelamento); `&semente=42` fixa os erros simulados.
+`?fase=teste-002` (nivelamento) ou `?fase=teste-003` (abismo); `&semente=42` fixa os erros simulados.
 
 | Comando | O que faz |
 |---|---|
@@ -79,6 +85,10 @@ Controles padrão: setas/WASD movem, Z/Espaço pula, X/Shift corre, C instala/tr
 
 Nivelamento: leve a mira até a faixa ciano e aperte C (Y no controle) para fincá-la como vante. Pare antes de
 instalar, para a mira não ficar inclinada. A última mira vai sobre a RN final, com a bandeira.
+
+Abismo: perto da fita zebrada, aperte C para trocar a mira pelo bastão com prisma. Segure C para mirar (↑/↓ ajustam
+o ângulo; a força vai e volta) e solte para arremessar na zona âmbar do outro lado. Um toque rápido em C volta para
+a mira.
 
 ## Como contribuir (Spec Kit)
 

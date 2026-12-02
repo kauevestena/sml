@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import arquivo from '../../../../public/data/regras.json' with { type: 'json' };
-import { simularLance, type PontoMudanca } from '../../../../src/domain/nivelamento/lance.ts';
+import { simularLance, type Lance, type PontoMudanca } from '../../../../src/domain/nivelamento/lance.ts';
 import { carregarRegras } from '../../../../src/domain/nivelamento/regras.ts';
 import {
   desnivelAcumuladoM,
@@ -157,6 +157,23 @@ describe('lance (FR-006 a FR-008)', () => {
     expect(l.vante.fmM).toBeGreaterThan(1.5);
     expect(l.alertas).toContain('inclinada');
     expect(l.alertas).toContain('perturbado');
+  });
+
+  it('paridade por trechos geométricos entre lances trigonométricos (spec 003)', () => {
+    const g = simularLance(
+      1,
+      plano,
+      50,
+      pm(plano, 'A', 10, 1),
+      pm(plano, 'B', 90, 2),
+      semErro,
+      exato,
+      criarRng(1),
+    );
+    const t = { ...g, tipo: 'trigonometrico' } as unknown as Lance;
+    expect(paridadeOk([g, g, t, g])).toBe(false);
+    expect(paridadeOk([g, g, t, g, g])).toBe(true);
+    expect(paridadeOk([g, t, g])).toBe(false);
   });
 
   it('seção: desnível acumulado, extensão em km, σ propagado (FR-009)', () => {

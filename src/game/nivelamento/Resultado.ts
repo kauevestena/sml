@@ -4,7 +4,7 @@
  */
 import type { FaseCarregada } from '../../domain/fase/carregarFase.ts';
 import {
-  COLUNAS_CADERNETA,
+  colunasCaderneta,
   FORMATO_EN,
   FORMATO_PT,
   linhasCaderneta,
@@ -12,7 +12,7 @@ import {
 } from '../../domain/nivelamento/caderneta.ts';
 import type { ResultadoFechamento } from '../../domain/nivelamento/fechamento.ts';
 import type { Levantamento } from '../../domain/nivelamento/levantamento.ts';
-import { residuoIndiceMm } from '../../domain/nivelamento/secao.ts';
+import { paridadeOk, residuoIndiceMm } from '../../domain/nivelamento/secao.ts';
 import { idiomaAtual, t } from '../../i18n/i18n.ts';
 import type { Contexto } from '../contexto.ts';
 import { tabelaCaderneta } from '../ui/caderneta.ts';
@@ -128,20 +128,36 @@ export class TelaResultado {
     item(t('resultado.k'), `${fmt(r.kKm, 4)} km`);
     item(t('resultado.t', { n: r.nMm }), `${fmt(r.tMm, 1)} mm`);
     item(t('resultado.sigma'), `±${fmt(r.sigmaPropagadoMm, 1)} mm`);
-    item(t('resultado.lances'), `${lances.length} (${t(lances.length % 2 === 0 ? 'hud.par' : 'hud.impar')})`);
+    const par = paridadeOk(lances);
+    item(t('resultado.lances'), `${lances.length} (${t(par ? 'hud.par' : 'hud.impar')})`);
     raiz.appendChild(resumo);
 
     raiz.appendChild(
       el(
         'p',
-        lances.length % 2 === 0 ? 'resultado-nota' : 'resultado-nota alerta',
-        lances.length % 2 === 0
+        par ? 'resultado-nota' : 'resultado-nota alerta',
+        par
           ? t('resultado.paridadeOk')
           : t('resultado.paridade', { mm: fmt(residuoIndiceMm(lances), 1, true) }),
       ),
     );
     if (r.situacao === 'foraTolerancia')
       raiz.appendChild(el('p', 'resultado-nota alerta', t('resultado.foraDica')));
+    // Lances trigonométricos: a correção de curvatura e refração é calculada e mostrada (spec 003 FR-006, US3).
+    for (const l of lances) {
+      if (l.tipo !== 'trigonometrico') continue;
+      raiz.appendChild(
+        el(
+          'p',
+          'resultado-nota',
+          t('resultado.notaCurvatura', {
+            ponto: l.pontoVante.nome,
+            mm: fmt(l.correcaoCrMm, 2),
+            dh: fmt(l.dhM, 1),
+          }),
+        ),
+      );
+    }
 
     const figura = el('figure', 'resultado-perfil');
     figura.append(perfilLevantado(d), el('figcaption', '', t('resultado.perfil')));
@@ -157,12 +173,12 @@ export class TelaResultado {
   private baixarCsv(): void {
     const { d } = this;
     const pt = idiomaAtual() === 'pt-BR';
-    const csv = paraCsv(
-      linhasCaderneta(d.lev.cfg.rnInicial.cota, d.lev.lances),
-      COLUNAS_CADERNETA.map((c) => t(`caderneta.col.${c}`)),
-      pt ? FORMATO_PT : FORMATO_EN,
-      (a) => t(`alerta.${a}`),
-    );
+    const linhas = linhasCaderneta(d.lev.cfg.rnInicial.cota, d.lev.lances);
+    const csv = paraCsv(linhas, colunasCaderneta(linhas), pt ? FORMATO_PT : FORMATO_EN, {
+      cabecalho: (c) => t(`caderneta.col.${c}`),
+      alerta: (a) => t(`alerta.${a}`),
+      tipo: (tipo) => t(`tipo.${tipo}`),
+    });
     const url = URL.createObjectURL(new Blob(['﻿', csv], { type: 'text/csv;charset=utf-8' }));
     const a = document.createElement('a');
     a.href = url;

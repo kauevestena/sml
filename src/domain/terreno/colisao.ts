@@ -73,6 +73,18 @@ export function moverHorizontal(mundo: Mundo, corpo: Corpo, dx: number, toleranc
     }
   }
 
+  // Fita zebrada: parede de altura total enquanto ativa (spec 003 FR-002).
+  for (const b of mundo.barreiras) {
+    if (!b.ativa) continue;
+    if (sentido > 0 && corpo.x + meiaLargura <= b.x && alvo + meiaLargura > b.x) {
+      alvo = b.x - meiaLargura;
+      bloqueou = true;
+    } else if (sentido < 0 && corpo.x - meiaLargura >= b.x && alvo - meiaLargura < b.x) {
+      alvo = b.x + meiaLargura;
+      bloqueou = true;
+    }
+  }
+
   if (paredeDoTerreno(mundo, alvo, corpo.y, sentido, meiaLargura, toleranciaDegrau)) {
     // Busca binária do maior deslocamento livre.
     let livre = 0;
