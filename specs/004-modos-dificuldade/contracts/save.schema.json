@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kauevestena.github.io/str/schemas/save.schema.json",
+  "title": "Save local (spec 004, FR-009)",
+  "description": "Um documento por chave de localStorage: str.save.treinamento e str.save.speedrun. Campos inválidos voltam ao padrão na leitura (normalizarSave).",
+  "type": "object",
+  "required": ["versao", "tipo", "vidas", "piquetes", "ultimaDificuldade", "mostrarMotivos", "mapa", "recordes"],
+  "additionalProperties": false,
+  "properties": {
+    "versao": { "const": 1 },
+    "tipo": { "enum": ["treinamento", "speedrun"] },
+    "vidas": { "type": "integer", "minimum": 0, "description": "Só usado no Speedrun." },
+    "piquetes": { "type": "integer", "minimum": 0 },
+    "ultimaDificuldade": { "$ref": "#/$defs/dificuldade" },
+    "mostrarMotivos": { "type": "boolean" },
+    "mapa": {
+      "type": "object",
+      "required": ["posicao", "concluidas"],
+      "additionalProperties": false,
+      "properties": {
+        "posicao": { "type": ["string", "null"] },
+        "concluidas": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+      }
+    },
+    "recordes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": { "enum": ["treinamento", "facil", "medio", "dificil"] },
+        "additionalProperties": { "$ref": "#/$defs/recorde" }
+      }
+    }
+  },
+  "$defs": {
+    "dificuldade": { "enum": ["facil", "medio", "dificil"] },
+    "recorde": {
+      "type": "object",
+      "required": ["tempoS", "estrelas", "data"],
+      "additionalProperties": false,
+      "properties": {
+        "tempoS": { "type": ["number", "null"], "minimum": 0 },
+        "estrelas": { "enum": [0, 1, 2, 3] },
+        "data": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+      }
+    }
+  }
+}

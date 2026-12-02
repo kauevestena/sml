@@ -1,6 +1,7 @@
 /**
- * Cena de fase: física do domínio em passo fixo, renderização interpolada, câmera clássica, HUD e pausa.
- * Nesta feature (001) carrega a fase técnica de teste; o nivelamento entra na spec 002.
+ * Cena de fase: física do domínio em passo fixo, renderização interpolada, câmera clássica, HUD e pausa (001);
+ * levantamento por seções (002/003); sessão da spec 004 — modo e dificuldade, frente de colapso, derrotas,
+ * vidas, checkpoint nas RNs intermediárias (reinício da cena com a "retomada"), piquetes e recordes.
  */
 import Phaser from 'phaser';
 import { carregarFase, type FaseCarregada } from '../../domain/fase/carregarFase.ts';
@@ -17,25 +18,82 @@ import {
   validarParametrosFisica,
   type ParametrosFixos,
 } from '../../domain/fisica/parametros.ts';
-import { linhasCaderneta } from '../../domain/nivelamento/caderneta.ts';
+import {
+  coletarPiquetes as tocarPiquetes,
+  entidadesAtivas,
+  piquetesDaFase,
+  type Piquete,
+} from '../../domain/fase/piquetes.ts';
+import {
+  avancarFrente,
+  criarFrente,
+  emGraca,
+  restanteGracaS,
+  verificarDerrota,
+  xInicialFrente,
+  type FrenteColapso,
+  type MotivoDerrota,
+} from '../../domain/modos/colapso.ts';
+import {
+  regrasDaPartida,
+  type Dificuldade,
+  type Modo,
+  type RegrasPartida,
+} from '../../domain/modos/modos.ts';
+import type { ResultadoFechamento } from '../../domain/nivelamento/fechamento.ts';
+import type { Levantamento } from '../../domain/nivelamento/levantamento.ts';
 import { carregarRegras, resolverRegras, type Regras } from '../../domain/nivelamento/regras.ts';
+import { NivelamentoFase, type RetomadaNivelamento } from '../../domain/nivelamento/secoes.ts';
+import {
+  alternarMotivos,
+  coletarPiquetes,
+  perderVida,
+  registrarConclusao,
+  type Estrelas,
+  type Save,
+} from '../../domain/progresso/save.ts';
 import { idiomaAtual, t } from '../../i18n/i18n.ts';
 import { ORIGEM_Y_PE } from '../arte/romario.ts';
 import { CameraClassica } from '../camera/cameraClassica.ts';
 import { CHAVE_CONTEXTO, type Contexto } from '../contexto.ts';
 import { PassoFixo } from '../loop/passoFixo.ts';
-import { ControleLevantamento } from '../nivelamento/ControleLevantamento.ts';
+import { ControleLevantamento, fmt } from '../nivelamento/ControleLevantamento.ts';
 import { MiniPerfil } from '../nivelamento/MiniPerfil.ts';
 import { TelaResultado } from '../nivelamento/Resultado.ts';
 import { tabelaCaderneta } from '../ui/caderneta.ts';
 import { nomeDaTecla } from './Opcoes.ts';
 import { camadasCerrado, Parallax } from '../render/parallax.ts';
+import { RenderColapso } from '../render/colapso.ts';
 import { desenharCenario, PROFUNDIDADE, topoDaFase } from '../render/terrenoRenderer.ts';
+import { Menu } from '../ui/menu.ts';
 import { el } from '../ui/overlay.ts';
+import { formatarTempo } from '../ui/tempo.ts';
 import { Hud } from './Hud.ts';
 import { TelaPausa } from './Pausa.ts';
 
 const QUADROS_ATE_REAPARECER = 45;
+const DT = 1 / 60;
+
+/** O que sobrevive a uma derrota ou a uma seção rejeitada (spec 004, research §7). */
+export interface Retomada {
+  readonly nivelamento: RetomadaNivelamento;
+  readonly tempoS: number;
+  readonly piquetesColetados: readonly string[];
+}
+
+export interface DadosFase {
+  readonly faseId?: string;
+  readonly modo?: Modo;
+  readonly dificuldade?: Dificuldade;
+  readonly semente?: number;
+  readonly retomada?: Retomada;
+}
+
+/** Data local AAAA-MM-DD (recordes). */
+function hoje(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 const CICLO_ANDAR = ['andar1', 'andar2', 'andar1', 'andar3'] as const;
 
 export class CenaFase extends Phaser.Scene {
@@ -61,7 +119,22 @@ export class CenaFase extends Phaser.Scene {
   private encerrada = false;
   private instalarSegurado = false;
   private semente = 0;
-  private tentativa = 1;
+  private modo: Modo = 'treinamento';
+  private dificuldade: Dificuldade = 'facil';
+  private retomada: Retomada | null = null;
+  private partida!: RegrasPartida;
+  private save!: Save;
+  private nivelamento: NivelamentoFase | null = null;
+  private frente: FrenteColapso | null = null;
+  private colapso: RenderColapso | null = null;
+  private avisouColapso = false;
+  private tempoS = 0;
+  private piquetes: Piquete[] = [];
+  private readonly coletados = new Set<string>();
+  private readonly spritesPiquete = new Map<string, Phaser.GameObjects.Image>();
+  /** Derrotado (Speedrun) ou recomeçando a seção: a física para até a cena reiniciar. */
+  private derrotado = false;
+  private concluida = false;
   private retomadoEm = Number.NEGATIVE_INFINITY;
   private limpar: (() => void)[] = [];
   /** Histórico de pausas (origem), exposto só no modo e2e para depuração. */
@@ -71,12 +144,25 @@ export class CenaFase extends Phaser.Scene {
     super('Fase');
   }
 
-  init(dados: { faseId?: string; semente?: number; tentativa?: number }): void {
+  init(dados: DadosFase): void {
     this.faseId = dados.faseId ?? 'teste-001';
     const daUrl = new URLSearchParams(window.location.search).get('semente');
     this.semente =
       dados.semente ?? (daUrl && /^\d+$/.test(daUrl) ? Number(daUrl) : Math.floor(Math.random() * 2 ** 31));
-    this.tentativa = dados.tentativa ?? 1;
+    this.modo = dados.modo ?? 'treinamento';
+    this.dificuldade = dados.dificuldade ?? 'facil';
+    this.retomada = dados.retomada ?? null;
+    this.nivelamento = null;
+    this.frente = null;
+    this.colapso = null;
+    this.avisouColapso = false;
+    this.tempoS = this.retomada?.tempoS ?? 0;
+    this.piquetes = [];
+    this.coletados.clear();
+    for (const id of this.retomada?.piquetesColetados ?? []) this.coletados.add(id);
+    this.spritesPiquete.clear();
+    this.derrotado = false;
+    this.concluida = false;
     this.controle = null;
     this.miniPerfil = null;
     this.resultado = null;
@@ -113,11 +199,31 @@ export class CenaFase extends Phaser.Scene {
     }
 
     const { mundo, def } = this.fase;
+    this.partida = regrasDaPartida(this.modo, this.dificuldade, this.ctx.modos!);
+    this.save = this.ctx.saves.obter(this.modo);
     const larguraPx = mundo.xMax / SUB;
     const alturaPx = mundo.yDeZ(def.limites.zQueda) / SUB + 48;
-    desenharCenario(this, this.fase, larguraPx, alturaPx);
+    const objetos = desenharCenario(this, this.fase, larguraPx, alturaPx);
 
-    this.jogador = criarEstado(mundo, def.inicio.xRomario);
+    // Seções do levantamento; depois de uma derrota, recomeça no checkpoint (spec 004, US4.1).
+    if (def.nivelamento !== false)
+      this.nivelamento = new NivelamentoFase({
+        terreno: {
+          perfil: this.fase.perfil,
+          obstaculos: def.obstaculos ?? [],
+          obstrucoes: def.obstrucoesVisada ?? [],
+        },
+        regras,
+        rns: def.rns,
+        abismos: def.abismos ?? [],
+        semente: this.semente,
+        vCorrerPxQ: this.p.correrVelMax / SUB,
+        retomada: this.retomada?.nivelamento,
+      });
+    const checkpoint = this.nivelamento?.checkpoint ?? null;
+    if (checkpoint) for (const b of mundo.barreiras) if (mundo.metrosDeX(b.x) < checkpoint.x) b.ativa = false;
+
+    this.jogador = criarEstado(mundo, this.xInicio());
     this.anterior = { x: this.jogador.x, y: this.jogador.y };
     this.sprite = this.add
       .sprite(this.jogador.x / SUB, this.jogador.y / SUB, 'romario', 'parado')
@@ -137,7 +243,22 @@ export class CenaFase extends Phaser.Scene {
 
     this.hud = new Hud(this.ctx);
     // Levantamento (specs 002 e 003) em toda fase com nivelamento; fases só de plataforma declaram "nivelamento": false.
-    if (def.nivelamento !== false) this.iniciarLevantamento(regras);
+    if (this.nivelamento) this.iniciarLevantamento(regras, this.nivelamento);
+    this.criarPiquetes();
+    // Frente de colapso (Speedrun): parte do xMin da fase ou atrás do checkpoint (FR-003).
+    const c = this.partida.colapso;
+    if (c) {
+      const x0 = xInicialFrente(def.limites.xMin, checkpoint?.x ?? null, this.ctx.modos!.recuoCheckpointM);
+      this.frente = criarFrente(x0, c);
+      this.colapso = new RenderColapso(this, objetos, topoDaFase(this.fase));
+      for (const sp of this.spritesPiquete.values()) this.colapso.adicionar(sp);
+      this.hud.avisar(
+        t('colapso.aviso', { dificuldade: t(`dificuldade.${this.dificuldade}`), s: c.gracaS }),
+        Math.min(6000, c.gracaS * 1000),
+      );
+    }
+    if (checkpoint) this.hud.avisar(t('derrota.recomeco', { rn: checkpoint.id }), 3000);
+    this.atualizarStatus();
     this.ctx.toque.mostrar(true);
     this.ctx.entrada.descartarApertos();
 
@@ -162,6 +283,19 @@ export class CenaFase extends Phaser.Scene {
       (window as unknown as Record<string, unknown>).__STR__ = {
         cena: () => 'Fase',
         levantamento: () => this.controle?.diagnostico() ?? null,
+        sessao: () => ({
+          modo: this.modo,
+          dificuldade: this.dificuldade,
+          tempoS: this.tempoS,
+          vidas: this.modo === 'speedrun' ? this.save.vidas : null,
+          piquetes: this.save.piquetes,
+          coletados: [...this.coletados],
+          frente: this.frente ? { x: this.frente.x, emGraca: emGraca(this.frente) } : null,
+          derrotado: this.derrotado,
+          concluida: this.concluida,
+          checkpoint: this.nivelamento?.checkpoint?.id ?? null,
+          mostrarMotivos: this.save.mostrarMotivos,
+        }),
         resultadoAberto: () => this.resultado !== null,
         idioma: idiomaAtual,
         pausado: () => this.pausa !== null,
@@ -178,7 +312,7 @@ export class CenaFase extends Phaser.Scene {
   }
 
   override update(_tempo: number, delta: number): void {
-    if (!this.jogador || this.pausa || this.encerrada) return;
+    if (!this.jogador || this.pausa || this.encerrada || this.derrotado) return;
     const alfa = this.laco.avancar(delta, () => this.passoFixo());
     const x = this.anterior.x + (this.jogador.x - this.anterior.x) * alfa;
     const y = this.anterior.y + (this.jogador.y - this.anterior.y) * alfa;
@@ -201,9 +335,43 @@ export class CenaFase extends Phaser.Scene {
         ],
         xNivelM: this.xNivelAtual(),
         zona: lev.zonaAlvo,
+        xFrenteM: this.frente && !emGraca(this.frente) ? this.frente.x : null,
       });
     }
-    this.hud.atualizarTempo(this.quadros / 60);
+    if (this.frente && this.colapso)
+      this.colapso.atualizar(this.fase.mundo.xDeMetros(this.frente.x) / SUB, !emGraca(this.frente), delta);
+    this.atualizarStatus();
+  }
+
+  private atualizarStatus(): void {
+    const f = this.frente;
+    const protegido = this.controle?.xProtegido ?? null;
+    const xR = this.fase.mundo.metrosDeX(this.jogador.x);
+    this.hud.atualizarStatus({
+      tempoS: this.tempoS,
+      vidas: this.partida.vidas ? this.save.vidas : null,
+      piquetes: this.save.piquetes,
+      colapso: !f
+        ? null
+        : emGraca(f)
+          ? { gracaS: restanteGracaS(f) }
+          : { distanciaM: this.terminou ? null : (protegido ?? xR) - f.x },
+    });
+  }
+
+  /** Fase encerrada (fechamento final ou chegada na RN final sem nivelamento): sem colapso nem derrota. */
+  private get terminou(): boolean {
+    return this.concluida || this.controle?.estado === 'fim';
+  }
+
+  /** Onde Romário começa: no início da fase ou no checkpoint, com o mesmo afastamento da RN (research §7). */
+  private xInicio(): number {
+    const { def, perfil } = this.fase;
+    const cp = this.nivelamento?.checkpoint;
+    if (!cp) return def.inicio.xRomario;
+    const ini = def.rns.find((r) => r.tipo === 'inicial')!;
+    const x = cp.x + (def.inicio.xRomario - ini.x);
+    return perfil.z(x) !== null ? x : cp.x;
   }
 
   private passoFixo(): void {
@@ -223,9 +391,30 @@ export class CenaFase extends Phaser.Scene {
     }
     this.quadros++;
     this.quadroAnimacao++;
+    if (!this.terminou) this.tempoS += DT;
     this.efeitos(eventos);
+    this.recolherPiquetes();
+
+    // Frente de colapso (Speedrun): derrota se alcançar a mira protegida ou Romário (FR-004).
+    const f = this.frente;
+    if (f && !this.terminou) {
+      const antes = emGraca(f);
+      avancarFrente(f, DT);
+      if (antes && !emGraca(f) && !this.avisouColapso) {
+        this.avisouColapso = true;
+        this.hud.avisar(t('colapso.comecou'), 2500);
+      }
+      if (!emGraca(f)) this.controle?.salvarDoColapso(f.x);
+      const motivo = verificarDerrota({
+        xFrente: f.x,
+        xProtegido: this.controle?.xProtegido ?? null,
+        xRomario: this.fase.mundo.metrosDeX(this.jogador.x),
+      });
+      if (motivo) return this.derrota(motivo);
+    }
 
     if (eventos.includes('caiuNaLacuna')) {
+      if (this.partida.quedaDerrota && !this.terminou) return this.derrota('queda');
       this.reaparecerEm = QUADROS_ATE_REAPARECER;
       this.hud.avisar(t('fase.caiu'));
     }
@@ -240,39 +429,188 @@ export class CenaFase extends Phaser.Scene {
     if (this.controle) {
       this.fimAvisado = this.controle.estado === 'fim';
     } else if (!this.fimAvisado && rnFinal && this.jogador.noChao) {
+      // Fase só de plataforma: chegar à RN final conclui (tempo como recorde, sem estrelas).
       if (Math.abs(this.fase.mundo.metrosDeX(this.jogador.x) - rnFinal.x) < 1) {
         this.fimAvisado = true;
-        this.hud.avisar(t('fase.fimTeste'), 5000);
+        this.concluida = true;
+        const r = this.gravarConclusao(0);
+        this.hud.avisar(
+          t('fase.fim', { tempo: formatarTempo(this.tempoS), recorde: r.novoTempo ? t('fase.recorde') : '' }),
+          5000,
+        );
+        this.time.delayedCall(4000, () => this.scene.start('Mapa', { modo: this.modo }));
       }
     }
   }
 
-  private iniciarLevantamento(regras: Regras): void {
+  // ——— sessão da spec 004 ———
+
+  private gravar(save: Save): void {
+    this.save = save;
+    this.ctx.saves.gravar(save);
+  }
+
+  private gravarConclusao(estrelas: Estrelas): { novoTempo: boolean; novasEstrelas: boolean } {
+    const chave = this.modo === 'treinamento' ? 'treinamento' : this.dificuldade;
+    const r = registrarConclusao(this.save, this.faseId, chave, { tempoS: this.tempoS, estrelas }, hoje());
+    this.gravar(r.save);
+    return r;
+  }
+
+  private criarPiquetes(): void {
+    const { def, perfil, mundo } = this.fase;
+    this.piquetes = piquetesDaFase(entidadesAtivas(def.entidades ?? [], this.partida), perfil);
+    for (const pq of this.piquetes) {
+      if (this.coletados.has(pq.id)) continue;
+      const x = Math.round(mundo.xDeMetros(pq.x) / SUB);
+      const y = Math.round(mundo.yDeZ(pq.z) / SUB);
+      const sp = this.add.image(x, y, 'piquete').setOrigin(0.5, 0.5).setDepth(PROFUNDIDADE.marco);
+      this.tweens.add({
+        targets: sp,
+        y: y - 2,
+        duration: 700,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+      });
+      this.spritesPiquete.set(pq.id, sp);
+    }
+  }
+
+  /** Coleta piquetes ao toque; a cada 100, +1 vida no Speedrun (US4.3). */
+  private recolherPiquetes(): void {
+    if (this.piquetes.length === 0) return;
+    const { mundo } = this.fase;
+    const novos = tocarPiquetes(
+      this.piquetes,
+      this.coletados,
+      mundo.metrosDeX(this.jogador.x),
+      mundo.zDeY(this.jogador.y),
+    );
+    if (novos.length === 0) return;
+    for (const id of novos) {
+      this.coletados.add(id);
+      const sp = this.spritesPiquete.get(id);
+      if (!sp) continue;
+      this.tweens.killTweensOf(sp);
+      this.tweens.add({
+        targets: sp,
+        y: sp.y - 14,
+        alpha: 0,
+        duration: 300,
+        onComplete: () => sp.destroy(),
+      });
+    }
+    const r = coletarPiquetes(this.save, novos.length, this.ctx.modos!);
+    this.gravar(r.save);
+    if (r.vidasGanhas > 0) this.hud.avisar(t('piquete.vida', { n: this.ctx.modos!.piquetesPorVida }), 3000);
+  }
+
+  private retomadaAtual(): Retomada {
+    return {
+      nivelamento: this.nivelamento?.retomada() ?? { fechadas: [], tentativa: 1 },
+      tempoS: this.tempoS,
+      piquetesColetados: [...this.coletados],
+    };
+  }
+
+  /** Recomeça no checkpoint (ou no início) com as seções fechadas preservadas. */
+  private reiniciarNoCheckpoint(): void {
+    this.scene.restart({
+      faseId: this.faseId,
+      modo: this.modo,
+      dificuldade: this.dificuldade,
+      semente: this.semente,
+      retomada: this.retomadaAtual(),
+    } satisfies DadosFase);
+  }
+
+  /** Derrota no Speedrun (FR-004): −1 vida, Romário cai; checkpoint ou fim de jogo (US4). */
+  private derrota(motivo: MotivoDerrota, texto?: string): void {
+    if (this.derrotado) return;
+    this.derrotado = true;
+    const r = perderVida(this.save, this.ctx.modos!);
+    this.gravar(r.save);
+    this.sprite.setFrame('cair');
+    this.tweens.add({
+      targets: this.sprite,
+      y: this.sprite.y - 24,
+      duration: 260,
+      ease: 'Quad.easeOut',
+      yoyo: false,
+      onComplete: () =>
+        this.tweens.add({ targets: this.sprite, y: this.sprite.y + 260, duration: 900, ease: 'Quad.easeIn' }),
+    });
+    const msg = texto ?? t(`derrota.${motivo}`);
+    this.hud.avisar(r.fimDeJogo ? msg : `${msg} ${t('derrota.vida', { vidas: r.save.vidas })}`, 4000);
+    this.atualizarStatus();
+    this.time.delayedCall(1800, () => (r.fimDeJogo ? this.fimDeJogo() : this.reiniciarNoCheckpoint()));
+  }
+
+  /** 0 vidas: aviso e volta ao mapa com as vidas restauradas (US4.2). */
+  private fimDeJogo(): void {
+    this.encerrada = true;
+    this.ctx.toque.mostrar(false);
+    const camada = this.ctx.overlay.camada('tela tela-pausa tela-fim-de-jogo');
+    const vidas = this.save.vidas;
+    const sair = () => this.scene.start('Mapa', { modo: this.modo, aviso: t('mapa.fimDeJogo', { vidas }) });
+    const menu = new Menu(this.ctx, camada, [{ rotulo: () => t('fimDeJogo.voltar'), acao: sair }], {
+      titulo: () => t('fimDeJogo.titulo'),
+      subtitulo: () => t('fimDeJogo.texto', { vidas }),
+      aoVoltar: sair,
+    });
+    this.limpar.push(() => {
+      menu.destruir();
+      camada.remove();
+    });
+  }
+
+  /** Seção rejeitada (002 FR-017c): Speedrun = derrota; Treinamento = recomeça a seção sem custo (US1.4). */
+  private aoRejeitar(r: ResultadoFechamento, lev: Levantamento): void {
+    const lim = this.controle!.lev.cfg.regras.limiteErroGrosseiroM;
+    const ec = fmt(Math.abs(r.ecMm) / 1000, 3);
+    if (this.partida.vidas) {
+      this.derrota('rejeitado', t('derrota.rejeitado', { ec, lim: fmt(lim, 2) }));
+      return;
+    }
+    this.derrotado = true;
+    this.hud.avisar(t('nivel.rejeitadoTreino', { ec, lim: fmt(lim, 2), rn: lev.cfg.rnInicial.id }), 5000);
+    this.time.delayedCall(2500, () => this.reiniciarNoCheckpoint());
+  }
+
+  private iniciarLevantamento(regras: Regras, nivelamento: NivelamentoFase): void {
     const teclas = this.ctx.config.teclado.instalar;
     this.controle = new ControleLevantamento(this, this.fase, {
       regras,
-      semente: this.semente,
-      tentativa: this.tentativa,
-      vCorrerPxQ: this.p.correrVelMax / SUB,
+      nivelamento,
       topoDe: topoDaFase(this.fase),
       hud: this.hud,
       camadaEtiquetas: this.hud.camada,
       nomeTeclaInstalar: () => teclas.map((c) => nomeDaTecla(c)).join('/'),
-      aoFechar: (resultado, lev) => {
+      mostrarMotivos: () => this.save.mostrarMotivos,
+      aoRejeitar: (r, lev) => this.aoRejeitar(r, lev),
+      aoFechar: (nf) => {
         this.encerrada = true;
+        this.concluida = true;
+        const recorde = this.gravarConclusao(nf.estrelas);
         this.ctx.toque.mostrar(false);
         this.resultado = new TelaResultado(
           this.ctx,
-          { fase: this.fase, lev, resultado, semente: this.semente },
           {
-            jogarDeNovo: () => this.scene.restart({ faseId: this.faseId }),
-            refazer: () =>
-              this.scene.restart({
-                faseId: this.faseId,
-                semente: this.semente,
-                tentativa: lev.tentativa + 1,
-              }),
-            sair: () => this.scene.start('Titulo'),
+            fase: this.fase,
+            nivelamento: nf,
+            semente: this.semente,
+            modo: () =>
+              this.modo === 'treinamento'
+                ? t('modo.treinamento')
+                : t('modo.speedrun', { dificuldade: t(`dificuldade.${this.dificuldade}`) }),
+            tempoS: this.tempoS,
+            novoRecorde: recorde.novoTempo || recorde.novasEstrelas,
+          },
+          {
+            jogarDeNovo: () =>
+              this.scene.restart({ faseId: this.faseId, modo: this.modo, dificuldade: this.dificuldade }),
+            sair: () => this.scene.start('Mapa', { modo: this.modo }),
           },
         );
       },
@@ -361,17 +699,18 @@ export class CenaFase extends Phaser.Scene {
         continuar: () => this.retomar(),
         reiniciar: () => {
           this.fecharPausa();
-          this.scene.restart({ faseId: this.faseId });
+          this.scene.restart({ faseId: this.faseId, modo: this.modo, dificuldade: this.dificuldade });
         },
         sair: () => {
           this.fecharPausa();
-          this.scene.start('Titulo');
+          this.scene.start('Mapa', { modo: this.modo });
         },
-        caderneta: this.controle
-          ? () =>
-              tabelaCaderneta(
-                linhasCaderneta(this.controle!.lev.cfg.rnInicial.cota, this.controle!.lev.lances),
-              )
+        caderneta: this.nivelamento ? () => tabelaCaderneta(this.nivelamento!.linhasCaderneta()) : undefined,
+        motivos: this.controle
+          ? {
+              ligado: () => this.save.mostrarMotivos,
+              alternar: () => this.gravar(alternarMotivos(this.save)),
+            }
           : undefined,
       },
       motivo,

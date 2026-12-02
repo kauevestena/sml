@@ -50,7 +50,10 @@ quando aplicável.
 | Faixa válida | Valid zone | Trecho onde a vante pode ser fincada (spec 002). |
 | Zona-alvo | Target zone | Trecho do outro lado do abismo onde o bastão com prisma pode cravar (spec 003). |
 | Fita zebrada | Safety tape | Barreira na borda do abismo, recolhida após a medição trigonométrica (spec 003). |
-| Frente de colapso | Collapse front | O mundo desabando atrás no Speedrun. |
+| Frente de colapso | Collapse front | O mundo desabando atrás no Speedrun (spec 004). |
+| Ponto protegido | Protected point | Mira (ou estação) de que o levantamento ainda depende: a frente de colapso não pode alcançá-la (spec 004). |
+| Seção | Section | Trecho do nivelamento entre duas RNs de cota conhecida, com fechamento próprio. |
+| RN intermediária / checkpoint | Intermediate benchmark / checkpoint | RN no meio da fase: fecha uma seção e vira ponto de retorno depois de uma derrota (spec 004). |
 | Piquete | Stake | Coletável (100 = 1 vida). |
 | Save | Save file | Progresso independente: um para Treinamento e outro para Speedrun (spec 004). |
 | EPI | PPE | Equipamento de proteção individual (NR-6). |

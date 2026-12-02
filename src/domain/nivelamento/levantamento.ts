@@ -45,8 +45,14 @@ export interface ConfigLevantamento {
   readonly semente: number;
   /** Velocidade de corrida em px/quadro (referência para a inclinação ao fincar em movimento). */
   readonly vCorrerPxQ: number;
-  /** Número da tentativa inicial (ao refazer a seção pela tela de resultado). */
+  /** Número da tentativa inicial (ao refazer a seção). */
   readonly tentativa?: number;
+  /** Lances de seções anteriores da fase: a numeração de lances e PMs continua (spec 004, FR-007). */
+  readonly lancesAnteriores?: number;
+  /** Mira que já está sobre a RN inicial (a que ficou na RN intermediária); a outra vai para a aljava. */
+  readonly miraInicial?: IdMira;
+  /** Índice da seção na fase: entra na semente do sorteio (a seção 0 sorteia como antes). */
+  readonly secao?: number;
 }
 
 export type MotivoRecusa = RegraFaixa | 'noAr' | 'semMira' | 'encerrado' | 'modoPrisma';
@@ -88,10 +94,12 @@ export class Levantamento {
   /** Recomeça a seção na RN inicial (nova tentativa, novo sorteio dos erros aleatórios). */
   reiniciarSecao(): void {
     this.tentativa++;
-    this.rng = criarRng((this.cfg.semente * 7919 + this.tentativa * 104729) >>> 0);
+    const secao = this.cfg.secao ?? 0;
+    this.rng = criarRng((this.cfg.semente * 7919 + this.tentativa * 104729 + secao * 15485863) >>> 0);
     this.lances = [];
     this.resultado = null;
-    this.aljava = 2;
+    const mira = this.cfg.miraInicial ?? 1;
+    this.aljava = mira === 1 ? 2 : 1;
     this.modo = 'mira';
     this.zonaCache = null;
     const { rnInicial } = this.cfg;
@@ -99,7 +107,7 @@ export class Levantamento {
       nome: rnInicial.id,
       x: rnInicial.x,
       cotaVerdadeiraM: rnInicial.cota,
-      miraId: 1,
+      miraId: mira,
       inclinacaoGraus: 0,
       perturbacaoMm: 0,
     };
@@ -125,7 +133,7 @@ export class Levantamento {
     if (!av.ok) return { ok: false, regra: av.regra };
 
     const vante: PontoMudanca = {
-      nome: naRn ? cfg.rnFinal.id : `PM${this.lances.length + 1}`,
+      nome: naRn ? cfg.rnFinal.id : `PM${this.proximoNumero}`,
       x: xv,
       cotaVerdadeiraM: naRn ? cfg.rnFinal.cota : cfg.terreno.perfil.z(xv)!,
       miraId: this.aljava,
@@ -133,7 +141,7 @@ export class Levantamento {
       perturbacaoMm: 0,
     };
     const lance = simularLance(
-      this.lances.length + 1,
+      this.proximoNumero,
       cfg.terreno.perfil,
       av.xNivel,
       this.re,
@@ -227,14 +235,14 @@ export class Levantamento {
     const regra = avaliarAlvo(cfg.terreno, cfg.regras, this.re.x, ab, x, cfg.rnFinal.x);
     if (regra) return { ok: false, regra };
     const vante: PontoMudanca = {
-      nome: naRn ? cfg.rnFinal.id : `PM${this.lances.length + 1}`,
+      nome: naRn ? cfg.rnFinal.id : `PM${this.proximoNumero}`,
       x,
       cotaVerdadeiraM: naRn ? cfg.rnFinal.cota : cfg.terreno.perfil.z(x)!,
       miraId: this.aljava,
       inclinacaoGraus: 0,
       perturbacaoMm: 0,
     };
-    const lance = simularLanceTrig(this.lances.length + 1, this.re, vante, cfg.regras, this.rng);
+    const lance = simularLanceTrig(this.proximoNumero, this.re, vante, cfg.regras, this.rng);
     this.lances.push(lance);
     this.aljava = this.re.miraId;
     this.re = vante;
@@ -242,6 +250,11 @@ export class Levantamento {
     this.faixaCache = null;
     this.zonaCache = null;
     return { ok: true, lance, fechamento: naRn ? this.fechar() : null };
+  }
+
+  /** Número do próximo lance (e do próximo PM), contínuo entre as seções da fase. */
+  private get proximoNumero(): number {
+    return (this.cfg.lancesAnteriores ?? 0) + this.lances.length + 1;
   }
 
   get desnivelAcumuladoM(): number {

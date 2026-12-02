@@ -1,17 +1,31 @@
 /**
  * HUD em HTML (FR-012): canto superior esquerdo reservado ao levantamento (spec 002); canto superior direito
- * para tempo e vidas (spec 004); avisos curtos no centro.
+ * para tempo, vidas, piquetes e distância do colapso (spec 004, FR-008); avisos curtos no centro.
  */
-import { aoMudarIdioma, t } from '../../i18n/i18n.ts';
+import { aoMudarIdioma, idiomaAtual, t } from '../../i18n/i18n.ts';
 import type { Contexto } from '../contexto.ts';
 import { el } from '../ui/overlay.ts';
+import { formatarTempo } from '../ui/tempo.ts';
+
+export interface StatusHud {
+  readonly tempoS: number;
+  /** null no Treinamento (sem vidas). */
+  readonly vidas: number | null;
+  readonly piquetes: number;
+  /** Colapso: contagem da graça, ou distância da frente ao ponto protegido (m); null sem colapso. */
+  readonly colapso: { readonly gracaS: number } | { readonly distanciaM: number | null } | null;
+}
+
+/** Abaixo desta distância (m) o colapso aparece em alerta. */
+const ALERTA_COLAPSO_M = 10;
 
 export class Hud {
   private readonly raiz: HTMLElement;
   private readonly caixaLevantamento: HTMLElement;
   private readonly status: HTMLElement;
   private readonly aviso: HTMLElement;
-  private segundos = 0;
+  private estado: StatusHud = { tempoS: 0, vidas: null, piquetes: 0, colapso: null };
+  private assinatura = '';
   private linhasLevantamento: (() => string[]) | null = null;
   private timerAviso: number | undefined;
   private readonly sairIdioma: () => void;
@@ -27,10 +41,9 @@ export class Hud {
     this.desenhar();
   }
 
-  atualizarTempo(segundos: number): void {
-    const inteiro = Math.floor(segundos);
-    if (inteiro === this.segundos) return;
-    this.segundos = inteiro;
+  /** Atualiza o canto direito; só redesenha quando o texto muda (décimos de segundo, metros). */
+  atualizarStatus(s: StatusHud): void {
+    this.estado = s;
     this.desenharStatus();
   }
 
@@ -64,15 +77,27 @@ export class Hud {
       el('div', 'hud-rotulo', t('hud.levantamento')),
       ...linhas.map((l) => el('div', 'hud-valor', l)),
     );
+    this.assinatura = '';
     this.desenharStatus();
   }
 
   private desenharStatus(): void {
-    const mm = String(Math.floor(this.segundos / 60)).padStart(2, '0');
-    const ss = String(this.segundos % 60).padStart(2, '0');
-    this.status.replaceChildren(
-      el('div', '', `${t('hud.tempo')} ${mm}:${ss}`),
-      el('div', '', `${t('hud.vidas')} —`),
-    );
+    const s = this.estado;
+    const linhas: [string, string][] = [['', `${t('hud.tempo')} ${formatarTempo(s.tempoS)}`]];
+    linhas.push(['', s.vidas === null ? t('hud.semVidas') : `${t('hud.vidas')} ×${s.vidas}`]);
+    linhas.push(['', `${t('hud.piquetes')} ×${s.piquetes}`]);
+    const c = s.colapso;
+    if (c && 'gracaS' in c) linhas.push(['hud-colapso', t('hud.colapsoEm', { s: Math.ceil(c.gracaS) })]);
+    else if (c && c.distanciaM !== null) {
+      const m = Math.max(0, c.distanciaM);
+      linhas.push([
+        m < ALERTA_COLAPSO_M ? 'hud-colapso alerta' : 'hud-colapso',
+        t('hud.colapsoDist', { m: m.toLocaleString(idiomaAtual(), { maximumFractionDigits: 0 }) }),
+      ]);
+    }
+    const assinatura = linhas.map(([c1, x]) => c1 + x).join('|');
+    if (assinatura === this.assinatura) return;
+    this.assinatura = assinatura;
+    this.status.replaceChildren(...linhas.map(([classe, texto]) => el('div', classe, texto)));
   }
 }

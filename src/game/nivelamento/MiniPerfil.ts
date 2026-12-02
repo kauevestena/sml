@@ -16,6 +16,8 @@ export interface EstadoMiniPerfil {
   readonly xNivelM: number | null;
   /** Zona-alvo do prisma (spec 003), desenhada em âmbar. */
   readonly zona?: { readonly intervalos: readonly { readonly x0: number; readonly x1: number }[] } | null;
+  /** Frente de colapso do Speedrun (spec 004): o que está atrás dela aparece escurecido. */
+  readonly xFrenteM?: number | null;
 }
 
 export class MiniPerfil {
@@ -107,6 +109,13 @@ export class MiniPerfil {
       }
     }
     // RNs.
+    if (e.xFrenteM !== undefined && e.xFrenteM !== null) {
+      const xf = Math.round(Math.min(L, Math.max(0, this.px(e.xFrenteM))));
+      c.fillStyle = 'rgba(28, 20, 38, 0.75)';
+      c.fillRect(0, 0, xf, A);
+      c.fillStyle = '#ff4d6d';
+      c.fillRect(xf, 0, 1, A);
+    }
     for (const rn of def.rns) {
       const x = Math.round(this.px(rn.x));
       const y = Math.round(this.py(rn.cota));

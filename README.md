@@ -6,16 +6,21 @@ nivelamento geométrico pelo método das visadas iguais e nivelamento trigonomé
 *Bilingual (PT-BR/EN) educational browser platformer for Surveying II: balanced-sight differential leveling and
 trigonometric leveling.* [English below](#english).
 
-> **Status**: specs 001 (fundação de plataforma), 002 (nivelamento geométrico por visadas iguais) e 003
-> (nivelamento trigonométrico para atravessar abismos) implementadas.
-> - **Fases de teste:** plataforma, nivelamento e abismo.
+> **Status**: specs 001 (fundação de plataforma), 002 (nivelamento geométrico por visadas iguais), 003
+> (nivelamento trigonométrico para atravessar abismos) e 004 (modos, dificuldades, vidas e checkpoints)
+> implementadas.
+> - **Fases de teste:** plataforma, nivelamento, abismo e travessia longa (com RN intermediária).
 > - **Nivelamento geométrico:** miras que se alternam, Lagartonho montando o nível no ponto médio, leituras
 >   simuladas com erros, fechamento na RN final com tolerância n·√k e caderneta em CSV.
 > - **Abismos:** fita zebrada; bastão com prisma arremessado para a zona-alvo e estação total sobre o último PM,
 >   com Δh = hi − hs + Di·cos Z.
+> - **Modos:**
+>   - dois saves independentes, Treinamento (sem perigos) e Speedrun;
+>   - no Speedrun, o terreno desaba atrás de Romário em Fácil, Médio ou Difícil;
+>   - vidas, piquetes, checkpoint nas RNs intermediárias e recordes locais.
 > - **Arte:** pixel art de 16 bits própria (cerrado, obra e topografia).
 >
-> Próxima etapa: spec 004 (modos e dificuldade).
+> Próxima etapa: spec 005 (inimigos e EPIs).
 > Desenvolvimento orientado por specs com [GitHub Spec Kit](https://github.github.com/spec-kit/).
 >
 > **Jogar**: <https://kauevestena.github.io/str/> (publicado pelo GitHub Actions a cada merge na `main`).
@@ -67,8 +72,20 @@ npm ci
 npm run dev
 ```
 
-Abra <http://localhost:5173/str/>. Para ir direto a uma fase: `?fase=teste-001` (plataforma) ou
-`?fase=teste-002` (nivelamento) ou `?fase=teste-003` (abismo); `&semente=42` fixa os erros simulados.
+Abra <http://localhost:5173/str/>. No título, escolha o save (Treinamento ou Speedrun) e depois a fase.
+
+Para ir direto a uma fase, use `?fase=<id>`:
+
+| Fase | O que tem |
+|---|---|
+| `teste-001` | Plataforma |
+| `teste-002` | Nivelamento geométrico |
+| `teste-003` | Abismo (nivelamento trigonométrico) |
+| `teste-004` | Travessia longa, com RN intermediária, abismo e piquetes |
+
+- **Modo:** o acesso direto abre no Treinamento; `&modo=speedrun&dificuldade=facil|medio|dificil` joga no
+  Speedrun.
+- **Semente:** `&semente=42` fixa os erros simulados.
 
 | Comando | O que faz |
 |---|---|
@@ -76,7 +93,7 @@ Abra <http://localhost:5173/str/>. Para ir direto a uma fase: `?fase=teste-001` 
 | `npm run perf` | Teste de desempenho da faixa válida (sem cobertura) |
 | `npm run e2e` | Testes de fumaça no navegador (Playwright) |
 | `npm run lint` / `npm run typecheck` / `npm run format:check` | Qualidade de código |
-| `npm run validar-fases` | Valida as fases e `regras.json` contra os esquemas e confere se as fases de nivelamento podem ser concluídas |
+| `npm run validar-fases` | Valida as fases, `regras.json` e `modos.json` contra os esquemas. Confere se as fases de nivelamento podem ser concluídas e calcula a margem do "fantasma" de referência sobre o colapso: Difícil ≥ 20 % (spec 004, SC-002) |
 | `npm run tiled-para-fase -- mapa.tmj saida.json` | Converte um mapa do Tiled para o formato de fase |
 | `npm run build && npm run orcamento` | Build de produção e checagem do limite de 3 MB |
 
@@ -90,11 +107,21 @@ Abismo: perto da fita zebrada, aperte C para trocar a mira pelo bastão com pris
 o ângulo; a força vai e volta) e solte para arremessar na zona âmbar do outro lado. Um toque rápido em C volta para
 a mira.
 
+Modos (spec 004):
+- **Treinamento:** não há colapso nem vidas. Cair no abismo leva ao último PM, e as etiquetas com o motivo dos
+  trechos inválidos vêm ligadas; dá para desligar no pause.
+- **Speedrun:**
+  - depois de uma contagem, o terreno desaba da esquerda para a direita;
+  - perde-se uma vida se o desmoronamento alcançar Romário ou a mira de ré antes da leitura, se Romário cair num
+    abismo ou se a seção for rejeitada;
+  - fechar a seção numa RN intermediária cria um checkpoint;
+  - 100 piquetes dão +1 vida.
+
 ## Como contribuir (Spec Kit)
 
 As skills do Spec Kit estão em `.claude/skills/` (Claude Code). Fluxo por feature:
 `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement`.
-A 001 está implementada; a próxima é a 002 (as specs 003–008 ainda precisam de plano e tarefas).
+As specs 001–004 estão implementadas. A próxima é a 005; as specs 005–008 ainda precisam de plano e tarefas.
 
 ## Pendências / Open questions
 
@@ -111,10 +138,11 @@ line: plant the foresight staff inside the highlighted valid zone, and your part
 sets up the level at the midpoint, reads both staffs and computes the height difference. From stage 3 on, chasms
 require **trigonometric leveling** with a prism pole and a total station. Reaching the final benchmark yields the
 field book, the misclosure and the allowable tolerance. Modes: Training, and Speedrun (the world collapses behind
-you) in Easy/Medium/Hard (with Brazilian wildlife and folklore enemies). Built with Phaser 4 + TypeScript, hosted on
+you) in Easy/Medium/Hard (Hard will add Brazilian wildlife and folklore enemies). Each mode has its own save, with
+lives, checkpoints at intermediate benchmarks and local records. Built with Phaser 4 + TypeScript, hosted on
 GitHub Pages. Specs (in Portuguese) live in [`specs/`](specs/); project principles in the
 [constitution](.specify/memory/constitution.md).
 
 ## Licença / License
 
-Código: [MIT](LICENSE). Assets: licenças individuais registradas em `ASSETS.md` (a criar na implementação).
+Código: [MIT](LICENSE). Assets: licenças individuais registradas em [`ASSETS.md`](ASSETS.md).

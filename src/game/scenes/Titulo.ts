@@ -2,6 +2,8 @@
  * Tela de título: cenário de fundo desenhado no Phaser e menu em HTML.
  */
 import Phaser from 'phaser';
+import type { Modo } from '../../domain/modos/modos.ts';
+import { resumoSave } from '../../domain/progresso/save.ts';
 import { idiomaAtual, t } from '../../i18n/i18n.ts';
 import { ORIGEM_Y_PE } from '../arte/romario.ts';
 import { pintarRecorte } from '../arte/terreno.ts';
@@ -28,34 +30,8 @@ export class CenaTitulo extends Phaser.Scene {
     ctx.toque.mostrar(false);
     ctx.entrada.descartarApertos();
 
-    // Cenário: o mesmo fundo do Mundo 1 rolando devagar, chão de cerrado, Romário e a RN com a baliza.
-    const yChao = 190;
-    this.fundo = new Parallax(this, camadasCerrado(yChao));
+    this.fundo = cenarioDeFundo(this, true);
     this.rolagem = 0;
-    registrar(this, 'titulo-chao', () => pintarRecorte(() => yChao, 0, 384, 216)!.img);
-    this.add.image(0, yChao - 3, 'titulo-chao').setOrigin(0, 0);
-    for (const [chave, x] of [
-      ['arvore-1', 20],
-      ['deco-cupinzeiro', 300],
-      ['deco-canela', 112],
-      ['deco-tufo', 140],
-      ['deco-flor', 250],
-      ['deco-florRoxa', 268],
-      ['deco-tufo', 230],
-    ] as const)
-      this.add
-        .image(x, yChao + 2, chave)
-        .setOrigin(0.5, 1)
-        .setDepth(-5);
-    this.add.sprite(72, yChao, 'romario', 'comemorar').setOrigin(0.5, ORIGEM_Y_PE).setScale(2);
-    this.add
-      .image(340, yChao + 2, 'marco-rn')
-      .setOrigin(0.5, 1)
-      .setScale(2);
-    this.add
-      .sprite(357, yChao + 2, 'baliza', '0')
-      .setOrigin(0, 1)
-      .play('baliza-tremular');
 
     this.camada = ctx.overlay.camada('tela tela-titulo');
     this.abrirMenu(ctx);
@@ -77,19 +53,18 @@ export class CenaTitulo extends Phaser.Scene {
 
   private abrirMenu(ctx: Contexto): void {
     if (!this.camada) return;
+    // Dois saves independentes, cada um com o resumo do progresso (spec 004, US5.1).
+    const item = (modo: Modo) => ({
+      rotulo: () => t(`save.${modo}`),
+      detalhe: () => resumo(ctx, modo),
+      acao: () => this.scene.start('Mapa', { modo }),
+    });
     this.menu = new Menu(
       ctx,
       this.camada,
       [
-        { rotulo: () => t('menu.jogarTeste'), acao: () => this.scene.start('Fase', { faseId: 'teste-001' }) },
-        {
-          rotulo: () => t('menu.jogarNivelamento'),
-          acao: () => this.scene.start('Fase', { faseId: 'teste-002' }),
-        },
-        {
-          rotulo: () => t('menu.jogarAbismo'),
-          acao: () => this.scene.start('Fase', { faseId: 'teste-003' }),
-        },
+        item('treinamento'),
+        item('speedrun'),
         {
           rotulo: () => t('menu.opcoes'),
           acao: () => {
@@ -111,6 +86,52 @@ export class CenaTitulo extends Phaser.Scene {
       },
     );
   }
+}
+
+/** Resumo do save para o título: novo, ou fases concluídas, estrelas e (Speedrun) vidas. */
+function resumo(ctx: Contexto, modo: Modo): string {
+  const r = resumoSave(ctx.saves.obter(modo));
+  const desc = t(modo === 'treinamento' ? 'save.descTreinamento' : 'save.descSpeedrun');
+  if (r.novo && (modo === 'treinamento' || r.vidas === ctx.modos?.vidasIniciais))
+    return `${t('save.novo')} — ${desc}`;
+  return modo === 'speedrun'
+    ? t('save.resumoVidas', { n: r.concluidas, estrelas: r.estrelas, vidas: r.vidas })
+    : t('save.resumo', { n: r.concluidas, estrelas: r.estrelas });
+}
+
+/**
+ * Cenário do título e do mapa provisório: o fundo do Mundo 1 rolando devagar, chão de cerrado, decoração e, no
+ * título, Romário comemorando e a RN com a baliza.
+ */
+export function cenarioDeFundo(cena: Phaser.Scene, personagens: boolean): Parallax {
+  const yChao = 190;
+  const fundo = new Parallax(cena, camadasCerrado(yChao));
+  registrar(cena, 'titulo-chao', () => pintarRecorte(() => yChao, 0, 384, 216)!.img);
+  cena.add.image(0, yChao - 3, 'titulo-chao').setOrigin(0, 0);
+  for (const [chave, x] of [
+    ['arvore-1', 20],
+    ['deco-cupinzeiro', 300],
+    ['deco-canela', 112],
+    ['deco-tufo', 140],
+    ['deco-flor', 250],
+    ['deco-florRoxa', 268],
+    ['deco-tufo', 230],
+  ] as const)
+    cena.add
+      .image(x, yChao + 2, chave)
+      .setOrigin(0.5, 1)
+      .setDepth(-5);
+  if (!personagens) return fundo;
+  cena.add.sprite(72, yChao, 'romario', 'comemorar').setOrigin(0.5, ORIGEM_Y_PE).setScale(2);
+  cena.add
+    .image(340, yChao + 2, 'marco-rn')
+    .setOrigin(0.5, 1)
+    .setScale(2);
+  cena.add
+    .sprite(357, yChao + 2, 'baliza', '0')
+    .setOrigin(0, 1)
+    .play('baliza-tremular');
+  return fundo;
 }
 
 let urlEmblema = '';

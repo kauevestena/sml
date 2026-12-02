@@ -1,0 +1,13 @@
+{
+  "versaoEsquema": 1,
+  "nota": "Parâmetros de jogo da spec 004 (sem norma), a calibrar em playtest (SC-001). Velocidades em m/s; referência: correr ≈ 8,4 m/s.",
+  "vidasIniciais": 5,
+  "piquetesPorVida": 100,
+  "recuoCheckpointM": 5,
+  "margemReferencia": 0.2,
+  "dificuldades": {
+    "facil": { "gracaS": 8, "velocidadeMS": 2.0, "inimigos": false },
+    "medio": { "gracaS": 5, "velocidadeMS": 3.0, "inimigos": false },
+    "dificil": { "gracaS": 4, "velocidadeMS": 3.5, "inimigos": true }
+  }
+}

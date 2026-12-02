@@ -629,3 +629,68 @@ body.com-toque .toque:not([hidden]) {
       monospace;
   }
 }
+
+/* ——— Spec 004: saves, mapa provisório, dificuldade, HUD do colapso, resultado ——— */
+.menu-item-detalhe {
+  display: block;
+  margin-left: calc(var(--u) * 7);
+  font-size: calc(var(--u) * 5.5);
+  color: var(--creme);
+  opacity: 0.9;
+}
+
+.menu-item.ativo .menu-item-detalhe {
+  color: #fff;
+}
+
+.menu-titulo-principal .menu-item {
+  text-align: left;
+}
+
+.menu-mapa {
+  max-width: calc(var(--u) * 300);
+}
+
+.menu-mapa .menu-titulo {
+  font-size: calc(var(--u) * 10);
+}
+
+.menu-mapa .menu-item {
+  text-align: left;
+  width: 100%;
+}
+
+.menu-mapa .menu-rodape {
+  color: #ffd23a;
+}
+
+.hud-colapso {
+  color: #ffb3c0;
+}
+
+.hud-colapso.alerta {
+  color: #ff4d6d;
+  animation: piscar 0.5s steps(1) infinite;
+}
+
+.resultado-tempo {
+  margin: 0 0 calc(var(--u) * 3);
+  color: var(--creme);
+}
+
+.resultado-tempo.recorde {
+  color: #ffd23a;
+}
+
+.resultado-secoes {
+  margin: 0 auto calc(var(--u) * 3);
+}
+
+.resultado-secoes caption {
+  color: var(--laranja-claro);
+  margin-bottom: calc(var(--u) * 1);
+}
+
+.tela-fim-de-jogo .menu-titulo {
+  color: #ff6b6b;
+}

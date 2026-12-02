@@ -18,7 +18,15 @@ import {
 import { naFaixa, type RegraFaixa } from '../../domain/nivelamento/faixaValida.ts';
 import type { ResultadoFechamento } from '../../domain/nivelamento/fechamento.ts';
 import type { IdMira, LanceGeometrico } from '../../domain/nivelamento/lance.ts';
-import { Levantamento, TOLERANCIA_RN_M, type MotivoRecusa } from '../../domain/nivelamento/levantamento.ts';
+import {
+  TOLERANCIA_RN_M,
+  type Levantamento,
+  type MotivoRecusa,
+} from '../../domain/nivelamento/levantamento.ts';
+import type { RNSecao } from '../../domain/nivelamento/levantamento.ts';
+import type { NivelamentoFase } from '../../domain/nivelamento/secoes.ts';
+import { pontoProtegido } from '../../domain/modos/colapso.ts';
+import { duracaoLagartoS, TEMPOS_LANCE } from '../../domain/modos/tempos.ts';
 import type { Regras } from '../../domain/nivelamento/regras.ts';
 import { formatarDms, type LanceTrigonometrico } from '../../domain/nivelamento/trigonometrico.ts';
 import type { RegraZona } from '../../domain/nivelamento/zonaAlvo.ts';
@@ -30,6 +38,7 @@ import type { TopoDe } from '../arte/terreno.ts';
 import { PROFUNDIDADE } from '../render/terrenoRenderer.ts';
 import type { Hud } from '../scenes/Hud.ts';
 import { el } from '../ui/overlay.ts';
+import { estrelasTexto } from '../ui/tempo.ts';
 
 export type EstadoLevantamento =
   | 'livre'
@@ -50,20 +59,26 @@ const TOQUE_MS = 250;
 
 export interface OpcoesControle {
   readonly regras: Regras;
-  readonly semente: number;
-  readonly tentativa: number;
-  readonly vCorrerPxQ: number;
+  /** Seções da fase (spec 004): o levantamento atual é sempre `nivelamento.atual`. */
+  readonly nivelamento: NivelamentoFase;
   readonly topoDe: TopoDe;
   readonly hud: Hud;
   /** Camada HTML para as etiquetas de leitura (posicionadas em px do jogo). */
   readonly camadaEtiquetas: HTMLElement;
-  readonly aoFechar: (resultado: ResultadoFechamento, lev: Levantamento) => void;
+  /** Fase concluída (última seção fechada, aprovada ou fora da tolerância). */
+  readonly aoFechar: (nivelamento: NivelamentoFase) => void;
+  /** Seção rejeitada por erro grosseiro (002 FR-017c): a cena decide o custo (spec 004). */
+  readonly aoRejeitar: (resultado: ResultadoFechamento, lev: Levantamento) => void;
+  /** Seção intermediária concluída: a RN vira checkpoint (spec 004 FR-007). */
+  readonly aoCheckpoint?: (rn: RNSecao) => void;
+  /** Etiquetas de motivo perto dos trechos inválidos (002 US3; opção do save na spec 004). */
+  readonly mostrarMotivos: () => boolean;
   readonly nomeTeclaInstalar: () => string;
 }
 
 const LUNETA_PX = 24;
 const P = ARREMESSO_PADRAO;
-const VEL_LAGARTO_PX_S = 520;
+const TL = TEMPOS_LANCE;
 
 /** Formata número no idioma atual com casas fixas. */
 export function fmt(valor: number, casas: number, sinal = false): string {
@@ -76,7 +91,6 @@ export function fmt(valor: number, casas: number, sinal = false): string {
 }
 
 export class ControleLevantamento {
-  readonly lev: Levantamento;
   estado: EstadoLevantamento = 'livre';
   private readonly cena: Phaser.Scene;
   private readonly fase: FaseCarregada;
@@ -110,24 +124,14 @@ export class ControleLevantamento {
   private voo: { t: Trajetoria; i: number } | null = null;
   private pulando = false;
   private ultimoJogador: EstadoJogador | null = null;
+  /** Onde está a estação total no trigonométrico (ponto protegido enquanto mede — spec 004). */
+  private xEstacaoM = 0;
 
   constructor(cena: Phaser.Scene, fase: FaseCarregada, op: OpcoesControle) {
     this.cena = cena;
     this.fase = fase;
     this.op = op;
-    const { def, perfil } = fase;
-    const ini = def.rns.find((r) => r.tipo === 'inicial')!;
-    const fim = def.rns.find((r) => r.tipo === 'final')!;
-    this.lev = new Levantamento({
-      terreno: { perfil, obstaculos: def.obstaculos ?? [], obstrucoes: def.obstrucoesVisada ?? [] },
-      regras: op.regras,
-      rnInicial: ini,
-      rnFinal: fim,
-      abismos: def.abismos ?? [],
-      semente: op.semente,
-      vCorrerPxQ: op.vCorrerPxQ,
-      tentativa: op.tentativa,
-    });
+    const ini = this.lev.cfg.rnInicial;
     this.linha = cena.add.graphics().setDepth(PROFUNDIDADE.jogador + 1);
     this.trajeto = cena.add.graphics().setDepth(PROFUNDIDADE.jogador + 1);
     this.bastaoVoo = cena.add
@@ -135,8 +139,9 @@ export class ControleLevantamento {
       .setOrigin(0.5, 1)
       .setDepth(PROFUNDIDADE.marco + 1)
       .setVisible(false);
-    // Fita zebrada na borda de cada abismo (barreira ativa até a medição — FR-002).
-    for (const b of fase.mundo.barreiras) {
+    // Fita zebrada na borda de cada abismo (barreira ativa até a medição — FR-002); as de abismos já medidos
+    // (antes do checkpoint) ficam recolhidas.
+    for (const b of fase.mundo.barreiras.filter((x) => x.ativa)) {
       const x = b.x / SUB;
       this.fitas.set(
         b.id,
@@ -156,6 +161,11 @@ export class ControleLevantamento {
     this.desenharFaixa();
     this.atualizarHud();
     op.hud.avisar(t('nivel.instrucao', { tecla: op.nomeTeclaInstalar() }), 6000);
+  }
+
+  /** Levantamento da seção atual (spec 004: a fase pode ter várias seções). */
+  get lev(): Levantamento {
+    return this.op.nivelamento.atual;
   }
 
   // ——— conversões ———
@@ -253,6 +263,7 @@ export class ControleLevantamento {
     this.desenharZona();
     this.op.hud.avisar(t('nivel.trocaPrisma', { tecla: this.op.nomeTeclaInstalar() }), 7000);
     // Lagartonho leva a estação total ao último PM (a mira de lá fica guardada até o fim da medição).
+    this.xEstacaoM = this.lev.re.x;
     const xPm = this.xPx(this.lev.re.x);
     this.correrLagarto(xPm - 9, () => {
       this.miraGuardada = this.lev.re.miraId;
@@ -443,7 +454,7 @@ export class ControleLevantamento {
       xA,
       yA - 6,
     );
-    cena.time.delayedCall(1500, () => {
+    cena.time.delayedCall(TL.medicaoS * 1000, () => {
       this.linha.clear();
       this.limparEtiquetas();
       if (ab) this.recolherFita(ab.id);
@@ -458,16 +469,10 @@ export class ControleLevantamento {
       this.estacaoPronta = false;
       const guardada = this.miraGuardada;
       this.miraGuardada = null;
-      if (r.fechamento) {
-        this.estado = 'fim';
-        this.atualizarHud();
-        cena.time.delayedCall(900, () => this.op.aoFechar(r.fechamento!, this.lev));
-        return;
-      }
-      if (guardada !== null) {
-        this.miras.get(guardada)?.setVisible(true);
-        this.devolverMira(guardada);
-      } else this.aposDevolver();
+      if (guardada !== null) this.miras.get(guardada)?.setVisible(true);
+      if (r.fechamento && this.fecharSecao(r.fechamento)) return;
+      if (guardada !== null) this.devolverMira(guardada);
+      else this.aposDevolver();
     });
     this.atualizarHud();
   }
@@ -523,7 +528,7 @@ export class ControleLevantamento {
     this.cena.tweens.add({
       targets: this.lagarto,
       x: destino,
-      duration: Phaser.Math.Clamp((dist / VEL_LAGARTO_PX_S) * 1000, 250, 1800),
+      duration: duracaoLagartoS(dist) * 1000,
       onUpdate: () => this.lagarto.setY(this.yChao(this.lagarto.x) + 1),
       onComplete: aoChegar,
     });
@@ -546,7 +551,7 @@ export class ControleLevantamento {
     cena.tweens.add({
       targets: this.lagarto,
       x: destino,
-      duration: Phaser.Math.Clamp((dist / VEL_LAGARTO_PX_S) * 1000, 250, 1800),
+      duration: duracaoLagartoS(dist) * 1000,
       onUpdate: () => this.lagarto.setY(this.yChao(this.lagarto.x)),
       onComplete: () => {
         this.lagarto.stop().setFrame('lendo').setFlipX(true);
@@ -556,13 +561,13 @@ export class ControleLevantamento {
           .setOrigin(0.5, 1)
           .setDepth(PROFUNDIDADE.jogador - 3);
         this.estado = 'lendoRe';
-        cena.time.delayedCall(250, () => this.ler(lance, 're'));
-        cena.time.delayedCall(1150, () => {
+        cena.time.delayedCall(TL.leituraReS * 1000, () => this.ler(lance, 're'));
+        cena.time.delayedCall(TL.leituraVanteS * 1000, () => {
           this.lagarto.setFlipX(false);
           this.estado = 'lendoVante';
           this.ler(lance, 'vante');
         });
-        cena.time.delayedCall(2100, () => {
+        cena.time.delayedCall(TL.fimLeituraS * 1000, () => {
           this.linha.clear();
           this.limparEtiquetas();
           this.atualizarHud();
@@ -574,12 +579,8 @@ export class ControleLevantamento {
             }),
             3500,
           );
-          if (fechamento) {
-            this.estado = 'fim';
-            cena.time.delayedCall(900, () => this.op.aoFechar(fechamento, this.lev));
-          } else {
-            this.devolverMira(miraRe);
-          }
+          if (fechamento && this.fecharSecao(fechamento)) return;
+          this.devolverMira(miraRe);
         });
       },
     });
@@ -618,7 +619,7 @@ export class ControleLevantamento {
     this.cena.tweens.add({
       targets: prog,
       t: 1,
-      duration: 650,
+      duration: TL.devolverS * 1000,
       ease: 'Sine.easeInOut',
       onUpdate: () => {
         // Arco "mágico" da ré antiga até a aljava (alvo atualizado: Romário pode estar andando).
@@ -636,6 +637,61 @@ export class ControleLevantamento {
         this.aposDevolver();
       },
     });
+  }
+
+  /**
+   * Seção fechada numa RN (spec 004): rejeitada → a cena decide o custo; última → fim da fase; intermediária →
+   * checkpoint, e a próxima seção começa nela. Devolve false só no último caso (o chamador segue devolvendo a mira
+   * de ré à aljava, como num lance comum).
+   */
+  private fecharSecao(f: ResultadoFechamento): boolean {
+    const nf = this.op.nivelamento;
+    const lev = this.lev;
+    if (f.situacao === 'rejeitado') {
+      this.estado = 'fim';
+      this.atualizarHud();
+      this.cena.time.delayedCall(TL.fechamentoS * 1000, () => this.op.aoRejeitar(f, lev));
+      return true;
+    }
+    if (nf.ultima) {
+      nf.concluirSecao();
+      this.estado = 'fim';
+      this.atualizarHud();
+      this.cena.time.delayedCall(TL.fechamentoS * 1000, () => this.op.aoFechar(nf));
+      return true;
+    }
+    const de = lev.cfg.rnInicial.id;
+    const rn = lev.cfg.rnFinal;
+    nf.concluirSecao();
+    this.avisouRn = false;
+    this.op.hud.avisar(
+      t('nivel.checkpoint', {
+        de,
+        ate: rn.id,
+        ec: fmt(f.ecMm, 1, true),
+        t: fmt(f.tMm, 1),
+        estrelas: estrelasTexto(f.estrelas),
+      }),
+      6000,
+    );
+    this.op.aoCheckpoint?.(rn);
+    return false;
+  }
+
+  /** Mira (ou estação) de que o levantamento ainda depende, em m (spec 004, research §5); null no fim. */
+  get xProtegido(): number | null {
+    const l = this.lev;
+    const xReLance = this.estado === 'medindo' ? this.xEstacaoM : (l.lances.at(-1)?.pontoRe.x ?? null);
+    return pontoProtegido(this.estado, { xReAtual: l.re.x, xReLance });
+  }
+
+  /** Lagartonho nunca é derrotado: se a frente de colapso chega a ele, salta para a frente dela (edge case 004). */
+  salvarDoColapso(xFrenteM: number): void {
+    if (this.pulando || !this.ultimoJogador) return;
+    const xF = this.xPx(xFrenteM);
+    if (this.lagarto.x > xF + 6) return;
+    this.cena.tweens.killTweensOf(this.lagarto);
+    this.saltar(Math.max(xF + 24, this.ultimoJogador.x / SUB - 20));
   }
 
   private aposDevolver(): void {
@@ -678,7 +734,18 @@ export class ControleLevantamento {
     const { regras } = this.op;
     const n = l.lances.length;
     const t0 = regras.tolFechamentoNmm * Math.sqrt(l.extensaoKm);
+    const nf = this.op.nivelamento;
     this.op.hud.levantamento(() => [
+      ...(nf.secoes.length > 1
+        ? [
+            t('hud.secao', {
+              de: l.cfg.rnInicial.id,
+              ate: l.cfg.rnFinal.id,
+              i: nf.indice + 1,
+              n: nf.secoes.length,
+            }),
+          ]
+        : []),
       t('hud.desnivel', { valor: fmt(l.desnivelAcumuladoM, 3, true) }),
       t('hud.cota', { valor: fmt(l.cotaAtualM, 3) }),
       t('hud.lances', {
@@ -773,10 +840,10 @@ export class ControleLevantamento {
     }
   }
 
-  /** Etiqueta curta com o motivo quando Romário está num trecho inválido da faixa (T024; sempre ligada até a spec 004). */
+  /** Etiqueta curta com o motivo quando Romário está num trecho inválido da faixa (002 T024; opção do save — 004). */
   private mostrarMotivo(xM: number, sx: number, sy: number): void {
     const trecho =
-      this.estado === 'livre'
+      this.estado === 'livre' && this.op.mostrarMotivos()
         ? this.lev.faixa.motivos.find((m) => xM >= m.x0 - 0.125 && xM <= m.x1 + 0.125)
         : undefined;
     if (!trecho) {
@@ -887,6 +954,10 @@ export class ControleLevantamento {
       zona: this.lev.zonaAlvo?.intervalos.map((i) => [i.x0, i.x1]) ?? [],
       fitasAtivas: this.fase.mundo.barreiras.filter((b) => b.ativa).map((b) => b.id),
       xLagarto: this.xM(this.lagarto.x),
+      secao: this.op.nivelamento.indice,
+      lancesFase: this.op.nivelamento.lancesTodos.length,
+      checkpoint: this.op.nivelamento.checkpoint?.id ?? null,
+      xProtegido: this.xProtegido,
       previsao: this.estado === 'mirando' ? (this.previsto?.pouso?.x ?? null) : null,
     };
   }

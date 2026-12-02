@@ -10,6 +10,8 @@ Todo asset usado no jogo MUST constar aqui (constituição, Princípio III; spec
 | Fundo em camadas (céu, nuvens, chapadas, morros com buritis, arbustos) | `src/game/arte/cenario.ts` | Projeto STR | MIT (código) | Geração procedural com semente | 2026-12-02 |
 | Mira de 4 m, mira recolhida, nível no tripé, Lagartonho (teiú com colete e capacete; correr e ler), bastão com prisma, estação total, fita zebrada | `src/game/arte/topografia.ts` | Projeto STR | MIT (código) | Matrizes de cores com contorno automático | 2026-12-02 |
 | Faixa válida (ciano com hachura), zona-alvo do prisma (âmbar com hachura), poças, lama e rocha | `src/game/arte/faixa.ts` | Projeto STR | MIT (código) | Pintura procedural | 2026-12-02 |
+| Piquete (estaca de madeira com cabeça laranja, coletável) | `src/game/arte/topografia.ts` (`piquete`) | Projeto STR | MIT (código) | Matriz de cores com contorno automático | 2026-12-02 |
+| Desmoronamento do Speedrun (recorte do terreno, abismo escuro com borda pontilhada, blocos de grama e solo caindo) | `src/game/render/colapso.ts` | Projeto STR | MIT (código) | Efeito procedural com as cores do terreno | 2026-12-02 |
 | Fonte Pixelify Sans (400 e 700, subconjuntos latin e latin-ext) | `@fontsource/pixelify-sans` 5.3.0 (importada em `src/main.ts`) | Stefie Justprince | SIL Open Font License 1.1 | Google Fonts, empacotada pelo Fontsource (npm) | 2026-12-02 |
 
 Checklist do Princípio III para esta arte (2026-12-02):
@@ -25,3 +27,6 @@ Checklist do Princípio III para esta arte (2026-12-02):
 - [x] Lagartonho é um teiú (corpo escuro com faixas claras, papo amarelo), com colete laranja e capacete;
       não é montável e não come inimigos. Tatu-bola ainda não desenhado (spec 005).
 - [x] Logotipo original (emblema triangular de marco de vértice + texto na fonte Pixelify Sans).
+- [x] Spec 004: o piquete é uma estaca de madeira de demarcação com cabeça pintada, e não uma moeda (sem brilho
+      giratório nem forma de moeda). A frente de colapso é uma mecânica genérica, desenhada com as cores do
+      próprio terreno.

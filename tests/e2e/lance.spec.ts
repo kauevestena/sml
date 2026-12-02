@@ -122,5 +122,19 @@ test('nivelamento: recusa com motivo, lances, caderneta na pausa, fechamento e C
   expect(csv).toHaveLength(final.lances + 1);
   expect(csv[1]).toMatch(/^RN-A → PM1;\d+,\d{3};/);
   expect(csv.at(-1)).toMatch(/→ RN-B;/);
+
+  // Spec 004 (US5, SC-004): a conclusão grava tempo e estrelas só no save do Treinamento.
+  await expect(page.locator('.resultado-tempo')).toContainText('novo recorde');
+  const saves = await page.evaluate(() => ({
+    tr: localStorage.getItem('str.save.treinamento'),
+    sr: localStorage.getItem('str.save.speedrun'),
+  }));
+  expect(saves.sr).toBeNull();
+  const tr = JSON.parse(saves.tr!) as {
+    mapa: { concluidas: string[] };
+    recordes: Record<string, Record<string, { tempoS: number; estrelas: number }>>;
+  };
+  expect(tr.mapa.concluidas).toEqual(['teste-002']);
+  expect(tr.recordes['teste-002']!.treinamento!.tempoS).toBeGreaterThan(10);
   expect(erros).toEqual([]);
 });
