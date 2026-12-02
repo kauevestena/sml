@@ -1,0 +1,126 @@
+# Implementation Plan: Fundação de plataforma
+
+**Branch**: `001-fundacao-plataforma` | **Date**: 2026-12-01 | **Spec**: [spec.md](./spec.md)
+
+**Input**: Feature specification from `/specs/001-fundacao-plataforma/spec.md`
+
+## Summary
+
+Criar o projeto web (Phaser 4 + TypeScript + Vite) publicado no GitHub Pages, com um controlador de personagem
+cinemático próprio (passo fixo 60 Hz, subpixels, sensação de platformer clássico de 16 bits), terreno como perfil
+longitudinal z(x) com rampas e abismos, plataformas, câmera com "olhar à frente", entrada por teclado/gamepad/toque
+remapeável, i18n PT-BR/EN, HUD base, pausa, e CI/CD. Domínio em TS puro testado com Vitest (ver `research.md`).
+
+## Technical Context
+
+**Language/Version**: TypeScript 7.x (`strict: true`), ES2022 modules
+
+**Primary Dependencies**: Phaser 4.2.x (render, cenas, áudio, entrada), Vite 8.x (dev server/build)
+
+**Storage**: `localStorage` (configurações; progresso nas specs 004/006)
+
+**Testing**: Vitest 5.x (unitário + cobertura), Playwright 1.65.x (fumaça e2e com o Chromium pré-instalado)
+
+**Target Platform**: navegadores desktop (Chrome, Edge, Firefox, Safari — 2 últimas versões), Chrome Android,
+Safari iOS; GitHub Pages
+
+**Project Type**: jogo web estático (single project)
+
+**Performance Goals**: 60 fps (p95 quadro ≤ 16,7 ms); primeira fase jogável ≤ 5 s a 10 Mbit/s
+
+**Constraints**: download inicial ≤ 3 MB gzip; sem backend; sem cabeçalhos HTTP customizados; sem Ctrl nas teclas
+
+**Scale/Scope**: ~12 fases (specs posteriores); esta feature entrega 1 fase técnica de teste
+
+## Constitution Check
+
+*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+
+| Princípio | Gate | Status |
+|---|---|---|
+| I. Correção Didática | Sem regras topográficas nesta feature; escala 1 m = 16 px documentada | ✅ |
+| II. Segurança do Trabalho | Sprite placeholder já com capacete/uniforme laranja | ✅ |
+| III. Originalidade/IP | Nenhum asset/código de terceiros além de Phaser (MIT) e placeholders CC0 registrados em `ASSETS.md` | ✅ |
+| IV. Domínio puro testado | `src/domain/fisica` e `src/domain/terreno` sem import de Phaser; testes antes | ✅ |
+| V. Web estática leve | Vite build estático; orçamento verificado no CI | ✅ |
+| VI. Sensação clássica | Parâmetros em `fisica.json`; playtest registrado (SC-003) | ✅ |
+| VII. Acessível/inclusivo | Remapeamento, toque, gamepad, PT/EN | ✅ |
+| VIII. Simplicidade | Sem PWA/editor embutido nesta fase | ✅ |
+
+## Project Structure
+
+### Documentation (this feature)
+
+```text
+specs/001-fundacao-plataforma/
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/
+│   └── fase.schema.json
+└── tasks.md
+```
+
+### Source Code (repository root)
+
+```text
+index.html
+vite.config.ts                 # base '/str/'
+package.json
+tsconfig.json
+public/
+├── data/
+│   ├── fisica.json            # ParametrosFisica
+│   └── fases/teste-001.json   # fase técnica de teste
+└── assets/placeholder/        # Kenney CC0 (registrados em ASSETS.md)
+src/
+├── main.ts                    # bootstrap Phaser
+├── domain/                    # TS puro — PROIBIDO importar phaser
+│   ├── rng.ts                 # PRNG com semente (usado a partir da 002)
+│   ├── terreno/perfil.ts      # z(x), greide, lacunas, máximo em intervalo
+│   ├── terreno/colisao.ts     # pé no perfil, plataformas AABB, one-way
+│   ├── fisica/parametros.ts   # tipos + validação de fisica.json
+│   ├── fisica/controlador.ts  # passo fixo: andar/correr/disparada/pulo/coyote/buffer
+│   └── fase/carregarFase.ts   # valida JSON contra o esquema e monta o domínio
+├── game/
+│   ├── scenes/Boot.ts, Preload.ts, Titulo.ts, FaseTeste.ts, Hud.ts, Pausa.ts, Opcoes.ts
+│   ├── loop/passoFixo.ts      # acumulador 60 Hz, máx. 5 sub-passos
+│   ├── input/acoes.ts, teclado.ts, gamepad.ts, toque.ts, mapeamento.ts
+│   ├── camera/cameraClassica.ts
+│   └── render/terrenoRenderer.ts
+├── i18n/
+│   ├── i18n.ts
+│   ├── pt-BR.json
+│   └── en.json
+└── persistencia/config.ts     # localStorage com versão de esquema
+scripts/
+└── tiled-para-fase.ts         # conversor Tiled → fase.json
+tests/
+├── unit/domain/…              # Vitest
+├── unit/i18n.test.ts          # chaves PT == EN
+└── e2e/fumaca.spec.ts         # Playwright
+.github/workflows/
+├── ci.yml                     # typecheck, lint, test, build, orçamento de tamanho
+└── deploy.yml                 # Pages a partir da main
+ASSETS.md
+```
+
+**Structure Decision**: projeto único; a fronteira `src/domain` (puro) × `src/game` (Phaser) é imposta por regra
+de lint (`no-restricted-imports` de `phaser` em `src/domain/**`).
+
+## Key Design Notes
+
+- **Laço**: `passoFixo` acumula `delta`, executa `controlador.passo()` em passos de 1/60 s (máx. 5), interpola a
+  renderização pelo resto.
+- **Colisão com o perfil**: o personagem é um AABB; no chão, o "pé" (centro inferior) é fixado em z(x) após o
+  movimento horizontal; ao descer rampas, *snap* até 4 px para não "decolar"; ao entrar em lacuna, passa ao estado
+  "no ar". Plataformas: varredura separada X depois Y.
+- **Unidades**: domínio em px e subpixels inteiros (×16) para determinismo; conversão m ↔ px na fronteira
+  (1 m = 16 px).
+- **Câmera**: zona morta horizontal de 32 px, alvo deslocado 64 px à frente na direção do movimento, interpolação
+  0,1/quadro; vertical só acompanha ao aterrissar (estilo clássico).
+
+## Complexity Tracking
+
+Nenhuma violação.
