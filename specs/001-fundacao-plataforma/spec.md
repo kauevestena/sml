@@ -121,7 +121,8 @@ do HUD no canto superior esquerdo são pré-requisitos para a spec 002.
 - **FR-001**: O jogo MUST rodar como site estático no GitHub Pages, sem backend, nos navegadores-alvo da constituição.
 - **FR-002**: A simulação MUST usar passo fixo de 60 Hz, independente da taxa de quadros da tela, com no máximo
   5 sub-passos por quadro.
-- **FR-003**: Posições e velocidades MUST usar subpixels (1/16 px) e parâmetros de física lidos de arquivo de
+- **FR-003**: Posições e velocidades MUST usar ponto fixo de 1/256 px (ajuste de implementação: 1/16 px não
+  representa as acelerações iniciais, ex. 1,5/16 px/quadro²) e parâmetros de física lidos de arquivo de
   configuração (ver `data-model.md`).
 - **FR-004**: O controlador do personagem MUST oferecer: andar, correr (botão), disparada após tempo correndo no
   chão, derrapagem ao inverter sentido, pulo com altura variável (gravidade reduzida enquanto o botão é segurado e
@@ -131,7 +132,8 @@ do HUD no canto superior esquerdo são pré-requisitos para a spec 002.
   (abismos), mais plataformas retangulares sólidas e atravessáveis por baixo.
 - **FR-006**: Rampas MUST ser percorríveis até um greide máximo configurável (padrão 100 % para movimento;
   fases didáticas usam greides realistas — ver spec 007); a velocidade MUST ser afetada pelo greide.
-- **FR-007**: A escala MUST ser 1 m = 16 px; resolução interna 384×216 com escala inteira e pixels nítidos.
+- **FR-007**: A escala MUST ser 1 m = 16 px; resolução interna 384×216 com pixels nítidos e escala inteira sempre
+  que a tela comportar ≥ 2×; abaixo disso (ex.: celulares), ajuste fracionário para não desperdiçar tela.
 - **FR-008**: A câmera MUST seguir Romário com zona morta e "olhar à frente" na direção do movimento, limitada aos
   limites da fase.
 - **FR-009**: Entradas MUST ser abstraídas em ações (mover, pular, correr/ação, instalar/trocar, pausa) com

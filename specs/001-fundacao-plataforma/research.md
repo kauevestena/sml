@@ -24,8 +24,8 @@ de jogos 2D web; leitura nativa de mapas Tiled; roda em modo headless para teste
 
 ## 2. Física do personagem
 
-**Decision**: controlador cinemático próprio em `src/domain/fisica/` (TS puro), passo fixo 60 Hz, subpixels de
-1/16 px, sem usar Arcade Physics nem Matter.js para o jogador.
+**Decision**: controlador cinemático próprio em `src/domain/fisica/` (TS puro), passo fixo 60 Hz, ponto fixo de
+1/256 px (todas as constantes iniciais são múltiplos exatos), sem usar Arcade Physics nem Matter.js para o jogador.
 
 **Rationale**: Arcade Physics não suporta rampas; Matter.js dá sensação "flutuante" e difícil de calibrar.
 Platformers clássicos de 16 bits usam integração simples por quadro com tabelas de velocidade — fácil de
@@ -61,14 +61,23 @@ LDtk (MIT) é alternativa válida, mas o suporte a polilinhas livres do Tiled en
 
 ## 5. Entrada
 
-**Decision**: camada de ações (`mover`, `pular`, `correr`, `instalar`, `pausa`) com três fontes: teclado
-(Phaser Keyboard), Gamepad (Phaser Gamepad, *standard mapping*) e toque (botões virtuais próprios via Pointer).
-Sem Ctrl/Cmd/Alt nas teclas padrão (conflitam com atalhos do navegador, ex.: Ctrl+W fecha a aba).
+**Decision**: camada de ações (`esquerda`, `direita`, `cima`, `baixo`, `pular`, `correr`, `instalar`, `pausa`)
+com três fontes próprias, sem os plugins de entrada do Phaser (testáveis e independentes da cena ativa): teclado
+(`KeyboardEvent.code`), Gamepad API (*standard mapping*, lida a cada quadro) e toque (botões HTML com Pointer
+Events). Os apertos ficam pendentes até o próximo passo fixo, para não se perderem em telas de 120/144 Hz.
+Sem Ctrl/Cmd/Alt nas teclas padrão nem no remapeamento (conflitam com atalhos do navegador, ex.: Ctrl+W).
 
 ## 6. Escala e renderização
 
-**Decision**: resolução interna 384×216; `pixelArt: true`, `roundPixels: true`; zoom inteiro calculado no
-redimensionamento com faixas pretas ("letterbox").
+**Decision**: resolução interna 384×216; `pixelArt: true`, `roundPixels: true`; `Scale.NONE` + zoom calculado no
+redimensionamento (inteiro quando cabe ≥ 2×, fracionário abaixo disso), centralizado com faixas ("letterbox").
+
+## 6.1 Interface em HTML sobre o canvas (decisão de implementação)
+
+**Decision**: menus, HUD, pausa, opções e botões de toque são HTML posicionado sobre o canvas (variável CSS `--u`
+= tamanho de 1 px do jogo). **Rationale**: texto renderizado no canvas de 384×216 fica borrado/serrilhado ao
+ampliar; em HTML o texto é nítido em qualquer escala, acessível a leitores de tela e fácil de traduzir.
+O mundo do jogo continua 100 % no Phaser.
 
 ## 7. Internacionalização
 
@@ -77,9 +86,13 @@ chaves. **Alternative**: i18next — desnecessário para o volume de texto (Prin
 
 ## 8. Testes
 
-**Decision**: Vitest (domínio, cobertura ≥ 90 %); Playwright (fumaça: página carrega, canvas desenha, uma fase de
-teste inicia com Phaser em modo normal; screenshots só para depuração); Phaser em modo `HEADLESS` para testes de
-integração de cenas quando necessário.
+**Decision**: Vitest (domínio, cobertura ≥ 90 %); Playwright 1.63 (mesma versão dos navegadores pré-instalados no
+ambiente de desenvolvimento) para fumaça: título, troca de idioma, mover/pular, pausa, reaparecer após o abismo e
+botões de toque. Estado do jogo exposto em `window.__STR__` só com `?e2e=1`.
+
+## 8.1 Versão do TypeScript
+
+**Decision**: TypeScript 6.0.x (não 7.x): `typescript-eslint` 8.74 exige TS < 6.1.
 
 ## 9. Deploy
 

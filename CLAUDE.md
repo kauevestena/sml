@@ -14,3 +14,7 @@ Guia para agentes trabalhando neste repositório.
 - Terminologia: **fase** (stage) ≠ **nível** (instrumento). Ver `docs/glossario.md`.
 - Nunca use assets, nomes ou músicas de jogos existentes; registre todo asset em `ASSETS.md`.
 - Atalhos de teclado nunca usam Ctrl/Cmd/Alt.
+- Comandos: `npm test` (Vitest + cobertura), `npm run e2e` (Playwright, `--trace off`), `npm run lint`,
+  `npm run typecheck`, `npm run format:check`, `npm run validar-fases`, `npm run build && npm run orcamento`.
+- Interface (menus, HUD, toque) é HTML sobre o canvas (`src/game/ui`, `src/estilo.css`); o mundo é Phaser.
+- Imports relativos com extensão `.ts` (scripts rodam com `node --experimental-strip-types`).

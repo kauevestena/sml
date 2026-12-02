@@ -13,13 +13,16 @@ remapeável, i18n PT-BR/EN, HUD base, pausa, e CI/CD. Domínio em TS puro testad
 
 ## Technical Context
 
-**Language/Version**: TypeScript 7.x (`strict: true`), ES2022 modules
+**Language/Version**: TypeScript 6.0.x (`strict: true`, `erasableSyntaxOnly`), ES2022 modules — 7.x adiado:
+`typescript-eslint` ainda exige TS < 6.1
 
-**Primary Dependencies**: Phaser 4.2.x (render, cenas, áudio, entrada), Vite 8.x (dev server/build)
+**Primary Dependencies**: Phaser 4.2.1 (render, cenas), Vite 8.4 (dev server/build); entrada e interface próprias
+(HTML sobre o canvas — research §5 e §6.1)
 
 **Storage**: `localStorage` (configurações; progresso nas specs 004/006)
 
-**Testing**: Vitest 5.x (unitário + cobertura), Playwright 1.65.x (fumaça e2e com o Chromium pré-instalado)
+**Testing**: Vitest 5.1 (unitário + cobertura), Playwright 1.63 (fumaça e2e; mesma versão dos navegadores
+pré-instalados), Ajv 8 (contrato do esquema de fase)
 
 **Target Platform**: navegadores desktop (Chrome, Edge, Firefox, Safari — 2 últimas versões), Chrome Android,
 Safari iOS; GitHub Pages
@@ -64,45 +67,41 @@ specs/001-fundacao-plataforma/
 
 ### Source Code (repository root)
 
+Estrutura implementada:
+
 ```text
-index.html
+index.html                     # #jogo (canvas) + #ui (interface HTML)
 vite.config.ts                 # base '/str/'
-package.json
-tsconfig.json
-public/
-├── data/
-│   ├── fisica.json            # ParametrosFisica
-│   └── fases/teste-001.json   # fase técnica de teste
-└── assets/placeholder/        # Kenney CC0 (registrados em ASSETS.md)
+public/data/
+├── fisica.json                # ParametrosFisica
+└── fases/teste-001.json       # fase técnica de teste
 src/
-├── main.ts                    # bootstrap Phaser
-├── domain/                    # TS puro — PROIBIDO importar phaser
-│   ├── rng.ts                 # PRNG com semente (usado a partir da 002)
-│   ├── terreno/perfil.ts      # z(x), greide, lacunas, máximo em intervalo
-│   ├── terreno/colisao.ts     # pé no perfil, plataformas AABB, one-way
-│   ├── fisica/parametros.ts   # tipos + validação de fisica.json
-│   ├── fisica/controlador.ts  # passo fixo: andar/correr/disparada/pulo/coyote/buffer
-│   └── fase/carregarFase.ts   # valida JSON contra o esquema e monta o domínio
+├── main.ts                    # serviços + Phaser.Game + escala
+├── estilo.css                 # interface HTML (--u = 1 px do jogo)
+├── domain/                    # TS puro — PROIBIDO importar phaser (regra de lint)
+│   ├── rng.ts
+│   ├── terreno/perfil.ts, mundo.ts, colisao.ts
+│   ├── fisica/parametros.ts, controlador.ts
+│   └── fase/carregarFase.ts
 ├── game/
-│   ├── scenes/Boot.ts, Preload.ts, Titulo.ts, FaseTeste.ts, Hud.ts, Pausa.ts, Opcoes.ts
-│   ├── loop/passoFixo.ts      # acumulador 60 Hz, máx. 5 sub-passos
-│   ├── input/acoes.ts, teclado.ts, gamepad.ts, toque.ts, mapeamento.ts
+│   ├── contexto.ts            # serviços compartilhados (registry)
+│   ├── arte/placeholders.ts   # pixel art provisória gerada por código (ASSETS.md)
+│   ├── loop/passoFixo.ts
 │   ├── camera/cameraClassica.ts
-│   └── render/terrenoRenderer.ts
-├── i18n/
-│   ├── i18n.ts
-│   ├── pt-BR.json
-│   └── en.json
-└── persistencia/config.ts     # localStorage com versão de esquema
+│   ├── render/terrenoRenderer.ts
+│   ├── input/acoes.ts, mapeamento.ts, teclado.ts, gamepad.ts, toque.ts
+│   ├── ui/overlay.ts, menu.ts
+│   └── scenes/Boot.ts, Titulo.ts, FaseTeste.ts (cenas Phaser) + Hud.ts, Pausa.ts, Opcoes.ts (telas HTML)
+├── i18n/i18n.ts, pt-BR.json, en.json
+└── persistencia/config.ts
 scripts/
+├── checar-orcamento.mjs       # ≤ 3 MB gzip
+├── validar-fases.ts           # Ajv + carregarFase
 └── tiled-para-fase.ts         # conversor Tiled → fase.json
 tests/
-├── unit/domain/…              # Vitest
-├── unit/i18n.test.ts          # chaves PT == EN
+├── unit/…                     # Vitest (domínio, jogo puro, i18n, config, conversor)
 └── e2e/fumaca.spec.ts         # Playwright
-.github/workflows/
-├── ci.yml                     # typecheck, lint, test, build, orçamento de tamanho
-└── deploy.yml                 # Pages a partir da main
+.github/workflows/ci.yml, deploy.yml
 ASSETS.md
 ```
 

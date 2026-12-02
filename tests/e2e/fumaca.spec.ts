@@ -37,6 +37,8 @@ test('título carrega, menu em PT-BR e troca para EN (US1, US3)', async ({ page 
 test('Enter inicia a fase; Romário anda, corre e pula (US1)', async ({ page }) => {
   const erros = coletarErros(page);
   await page.goto('./?e2e=1');
+  // Espera o menu existir antes de apertar Enter (um jogador também só aperta depois de ver o menu).
+  await expect(page.locator('.menu-item.ativo')).toBeVisible();
   await page.keyboard.press('Enter');
   await expect.poll(async () => (await jogador(page).catch(() => null))?.noChao).toBe(true);
   const inicio = await jogador(page);
