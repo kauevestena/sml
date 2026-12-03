@@ -77,8 +77,10 @@ test('criaturas só no Difícil (FR-005 da 004; FR-006)', async ({ page }) => {
   await pronto(page);
   const tipos = new Set((await sessao(page)).criaturas.map((c) => c.tipo));
   expect([...tipos].sort()).toEqual([
+    'boitata',
     'formigueiro',
     'marimbondos',
+    'mula',
     'pernilongos',
     'queroquero',
     'saci',
@@ -94,9 +96,13 @@ test('caixa dá a perneira; ela absorve o golpe das saúvas, e o segundo golpe c
   await page.goto(`${FASE}&dificuldade=dificil`);
   await pronto(page);
   await irPara(page, 14.3);
+  // Perto da caixa fechada aparece a etiqueta de ação; depois de aberta ela some.
+  await expect(page.locator('.etiqueta-caixa')).toBeVisible();
+  await expect(page.locator('.etiqueta-caixa')).toContainText('abrir');
   await page.keyboard.press('KeyX');
   await expect.poll(async () => (await sessao(page)).epi.perneira).toBe(true);
   expect((await sessao(page)).caixasAbertas).toEqual(['caixa-0']);
+  await expect(page.locator('.etiqueta-caixa')).toBeHidden();
   await expect(page.locator('.hud-status')).toContainText('perneira');
   await expect(page.locator('.hud-aviso')).toContainText('picadas de cobra');
 
@@ -139,4 +145,22 @@ test('o Saci perturba a mira de ré e a caderneta marca "PM perturbado" (US3, FR
   await page.getByRole('menuitem', { name: 'EPIs e bestiário' }).click();
   await expect(page.locator('.bestiario')).toContainText('Saci (folclore brasileiro)');
   await expect(page.locator('.bestiario')).toContainText('Capacete com jugular');
+  // Os quatro EPIs básicos têm ficha com ícone; o contador mostra as criaturas descobertas.
+  for (const nome of [
+    'Capacete com jugular',
+    'Camisa de manga longa',
+    'Calça com faixas refletivas',
+    'Botina',
+  ])
+    await expect(page.locator('.bestiario .ficha-titulo', { hasText: nome })).toBeVisible();
+  await expect(page.locator('.bestiario .ficha-icone')).toHaveCount(7);
+  await expect(page.locator('.bestiario .bestiario-secao').last()).toContainText(/\d+ de 8 descobertas/);
+  await expect(page.locator('.bestiario .ficha-retrato.silhueta').first()).toBeVisible();
+});
+
+test('o Bestiário também abre pelo título, sem fase em andamento', async ({ page }) => {
+  await page.goto('./?e2e=1');
+  await page.getByRole('menuitem', { name: 'EPIs e bestiário' }).click();
+  await expect(page.locator('.bestiario')).toContainText('Perneira');
+  await expect(page.locator('.bestiario .ficha-retrato')).toHaveCount(8);
 });

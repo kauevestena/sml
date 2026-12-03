@@ -34,7 +34,10 @@ export type EventoInteracao =
   | { readonly tipo: 'arremessou'; readonly id: string }
   | { readonly tipo: 'dissipou'; readonly id: string };
 
-const NUNCA_PISAVEIS = new Set(['pernilongos', 'marimbondos']);
+/** Nuvens: ferem no contato, mas fogem do repelente. */
+const NUVENS = new Set(['pernilongos', 'marimbondos']);
+/** Criaturas de fogo: ferem no contato (pisão não vale) e o repelente não as afasta. */
+const SEMPRE_FEREM = new Set(['boitata', 'mula']);
 
 /**
  * Resolve um quadro de contato. Muta as criaturas e `epi.carregando`; devolve os eventos (o dano é aplicado por
@@ -57,6 +60,7 @@ export function interagir(
       c.x = r.x + r.dir * 0.8;
       c.z = perfil.z(c.x) ?? r.z;
       chutar(c, r.dir);
+      c.gracaS = p.epi.gracaChuteS;
       eventos.push({ tipo: 'arremessou', id: c.id });
     }
   }
@@ -82,7 +86,11 @@ export function interagir(
       }
       continue;
     }
-    if (NUNCA_PISAVEIS.has(c.tipo)) {
+    if (SEMPRE_FEREM.has(c.tipo)) {
+      eventos.push({ tipo: 'dano', id: c.id });
+      continue;
+    }
+    if (NUVENS.has(c.tipo)) {
       if (epi.repelenteS <= 0) eventos.push({ tipo: 'dano', id: c.id });
       continue;
     }
@@ -93,11 +101,13 @@ export function interagir(
       } else eventos.push({ tipo: 'dano', id: c.id });
       continue;
     }
-    // Tatu-bola.
+    // Tatu-bola. Na janela de graça (recém-enrolada ou arremessada) a bola ignora o contato de Romário.
+    if (c.gracaS > 0 && (c.estado === 'enrolada' || c.estado === 'rolando')) continue;
     if (c.estado === 'ativa') {
       if (pisao) {
         c.estado = 'enrolada';
         c.t = 0;
+        c.gracaS = p.epi.gracaChuteS;
         eventos.push({ tipo: 'pisou', id: c.id });
       } else eventos.push({ tipo: 'dano', id: c.id });
     } else if (c.estado === 'enrolada') {

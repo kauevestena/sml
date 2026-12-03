@@ -53,6 +53,8 @@ listada aqui, com a referência do procedimento real, para o professor comentar 
 | Só a mira que espera a próxima leitura de ré pode ser perturbada; sobre uma RN não há erro (o marco é fixo), e a estação total com Lagartonho ao lado não cai. | Qualquer mira ou tripé pode ser derrubado. | simplificação de jogo |
 | O **repelente** aparece junto dos EPIs como "proteção complementar". | Repelente não é EPI pela NR-6; é medida de proteção individual contra insetos. | NR-6 (anexo I) |
 | A perneira absorve um golpe de qualquer criatura. | Protege contra picadas de cobra, que atingem sobretudo pés e pernas. | NR-31 |
+| Nenhum animal é pisado de verdade nem ferido: quem é afugentado foge e some, e o tatu só se enrola. | A Lei de Crimes Ambientais proíbe ferir ou matar a fauna silvestre; o trabalho de campo convive com os animais sem feri-los. | Lei 9.605/1998, art. 29 |
+| Boitatá e Mula-sem-cabeça são só criaturas de fogo que ferem no contato e não são pisáveis; o repelente não os afasta. | — (figuras do folclore; sem base técnica) | Premissas da spec 005 |
 | Fichas das criaturas: textos curtos de divulgação (bioma, curiosidade, conservação). | — | revisão do autor recomendada (T019) |
 
 ## Arte

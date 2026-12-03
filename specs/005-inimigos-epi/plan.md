@@ -34,7 +34,7 @@ Igual à 004 (TypeScript 6.0, Phaser 4.2.1, Vitest, Playwright, Ajv). Nenhuma de
 | V. Web estática | Bestiário em `localStorage` | ✅ |
 | VI. Sensação clássica | Pisão com quique (mais alto segurando o pulo), chute da bola, invulnerabilidade piscando | ✅ |
 | VII. Acessível/respeitoso | Nenhum animal morre; o Saci não é alvo de pisão; tatu-bola com ficha de conservação | ✅ |
-| VIII. Simplicidade | Boitatá e mula-sem-cabeça (Mundo 2) ficam para a spec 007, junto com o Mundo 2 | ✅ |
+| VIII. Simplicidade | Boitatá e mula-sem-cabeça (Mundo 2) entram agora só como criaturas e arte (T021–T023); as fases do Mundo 2 ficam para a spec 007 | ✅ |
 
 ## Source Code (incremento)
 
@@ -70,4 +70,4 @@ tests/e2e/inimigos.spec.ts
 
 ## Complexity Tracking
 
-Nenhuma violação. Boitatá e mula-sem-cabeça são criaturas do Mundo 2; entram com as fases do Mundo 2 (spec 007).
+Nenhuma violação. Boitatá e mula-sem-cabeça são criaturas do Mundo 2: o comportamento, a arte e as fichas entram na 005 (aproveitados da implementação alternativa do PR #8); só as fases do Mundo 2 ficam para a spec 007.

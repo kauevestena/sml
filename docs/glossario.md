@@ -57,6 +57,8 @@ quando aplicável.
 | Piquete | Stake | Coletável (100 = 1 vida). |
 | Pisão | Stomp | Pular sobre um animal pisável: ele foge (o tatu-bola enrola); nenhum animal morre (spec 005). |
 | Caixa de equipamento | Equipment box | Caixa aberta com o botão de ação que dá um EPI complementar (spec 005). |
+| Boitatá | Boitatá | Serpente de fogo do folclore brasileiro: criatura do Mundo 2 que patrulha em trajetória ondulada; fere no contato e não é pisável (spec 005). |
+| Mula-sem-cabeça | Headless Mule | Criatura de fogo do Mundo 2 que investe várias vezes pela trilha e vai embora; fere no contato e não é pisável (spec 005). |
 | PM perturbado | Disturbed turning point | Ponto de mudança movido entre a leitura de vante e a de ré; erro no lance (spec 005). |
 | Save | Save file | Progresso independente: um para Treinamento e outro para Speedrun (spec 004). |
 | EPI | PPE | Equipamento de proteção individual (NR-6). |

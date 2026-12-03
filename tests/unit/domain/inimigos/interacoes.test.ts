@@ -155,3 +155,64 @@ describe('Saci (US3)', () => {
     expect(s.estado).toBe('dissipada');
   });
 });
+
+describe('janela de graça do chute (robustez)', () => {
+  it('logo após enrolar o tatu, tocar na bola ainda não a chuta', () => {
+    const t = uma('tatu', 20);
+    interagir([t], pulandoEm(t, 100.55), criarEPI(), false, perfil, p);
+    expect(t.estado).toBe('enrolada');
+    expect(t.gracaS).toBeGreaterThan(0);
+    // No quadro seguinte Romário ainda sobe, tocando a bola.
+    expect(interagir([t], rom({ x: 20, z: 100.4, noChao: false }), criarEPI(), false, perfil, p)).toEqual([]);
+    expect(t.estado).toBe('enrolada');
+    t.gracaS = 0;
+    expect(interagir([t], rom({ x: 20, z: 100.4, noChao: false }), criarEPI(), false, perfil, p)).toEqual([
+      { tipo: 'chutou', id: t.id },
+    ]);
+  });
+
+  it('a bola arremessada não é parada pelo próprio arremessador', () => {
+    const t = uma('tatu', 20.5);
+    t.estado = 'enrolada';
+    const epi = criarEPI();
+    epi.luvas = true;
+    interagir([t], rom(), epi, true, perfil, p);
+    expect(t.estado).toBe('carregada');
+    interagir([t], rom(), epi, false, perfil, p);
+    expect(t.estado).toBe('rolando');
+    expect(t.gracaS).toBeGreaterThan(0);
+    // Romário pula logo em seguida sobre a bola: nada acontece durante a graça.
+    expect(interagir([t], pulandoEm(t, 100.55), epi, false, perfil, p)).toEqual([]);
+    expect(t.estado).toBe('rolando');
+  });
+
+  it('depois da graça, pisar na bola parada ainda a chuta (comportamento anterior)', () => {
+    const t = uma('tatu', 20);
+    t.estado = 'enrolada';
+    t.gracaS = 0;
+    const ev = interagir([t], { ...pulandoEm(t, 100.55), dir: -1 }, criarEPI(), false, perfil, p);
+    expect(ev).toEqual([
+      { tipo: 'pisou', id: t.id },
+      { tipo: 'chutou', id: t.id },
+    ]);
+  });
+});
+
+describe('Boitatá e Mula-sem-cabeça (nunca pisáveis)', () => {
+  it.each(['boitata', 'mula'])('%s fere no contato, até com pisão, e nunca é afugentado por ele', (tipo) => {
+    const c = uma(tipo, 20);
+    const b = { z1: c.z + p.criaturas[tipo as 'boitata' | 'mula'].altura };
+    const ev = interagir([c], pulandoEm(c, b.z1), criarEPI(), false, perfil, p);
+    expect(ev).toEqual([{ tipo: 'dano', id: c.id }]);
+    expect(c.estado).toBe('ativa');
+  });
+
+  it.each(['boitata', 'mula'])('o repelente não protege contra %s', (tipo) => {
+    const c = uma(tipo, 20);
+    const epi = criarEPI();
+    epi.repelenteS = 10;
+    expect(interagir([c], rom({ x: c.x, z: c.z }), epi, false, perfil, p)).toEqual([
+      { tipo: 'dano', id: c.id },
+    ]);
+  });
+});

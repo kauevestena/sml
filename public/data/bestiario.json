@@ -22,7 +22,7 @@
       "alturaVooM": 3.5,
       "fugirMS": 6
     },
-    "formigueiro": { "largura": 0, "altura": 0.2 },
+    "formigueiro": { "altura": 0.2 },
     "pernilongos": {
       "largura": 1.2,
       "altura": 1,
@@ -39,12 +39,37 @@
       "desistirM": 14,
       "fugirMS": 4
     },
-    "saci": { "largura": 1, "altura": 2, "velocidadeMS": 2.5 }
+    "saci": {
+      "largura": 1,
+      "altura": 2,
+      "velocidadeMS": 2.5
+    },
+    "boitata": {
+      "largura": 1.2,
+      "altura": 0.6,
+      "velocidadeMS": 2.8,
+      "amplitudeM": 0.9,
+      "frequenciaHz": 0.8,
+      "patrulhaM": 8,
+      "alturaBaseM": 1.2,
+      "fugirMS": 3
+    },
+    "mula": {
+      "largura": 1.4,
+      "altura": 0.75,
+      "gatilhoM": 11,
+      "velocidadeMS": 7.2,
+      "arenaM": 10,
+      "investidas": 3,
+      "pausaS": 0.8,
+      "fugirMS": 8
+    }
   },
   "epi": {
     "invulneravelS": 2,
     "repelenteS": 15,
     "alcanceCaixaM": 1,
-    "quiqueSemPulo": 0.7
+    "quiqueSemPulo": 0.7,
+    "gracaChuteS": 0.25
   }
 }

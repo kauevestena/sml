@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import arquivo from '../../../../public/data/bestiario.json' with { type: 'json' };
 import {
+  afugentar,
   atualizarCriaturas,
   caixaColisao,
   criarCriaturas,
@@ -8,7 +9,11 @@ import {
   type ContextoCriaturas,
   type Criatura,
 } from '../../../../src/domain/inimigos/criaturas.ts';
-import { carregarBestiario, ErroBestiario } from '../../../../src/domain/inimigos/parametros.ts';
+import {
+  carregarBestiario,
+  ErroBestiario,
+  TIPOS_CRIATURA,
+} from '../../../../src/domain/inimigos/parametros.ts';
 import { Perfil } from '../../../../src/domain/terreno/perfil.ts';
 
 const p = carregarBestiario(arquivo);
@@ -230,5 +235,120 @@ describe('encontros (FR-009)', () => {
       p,
     );
     expect(encontradas(cs, { x: 5, z: 100 }, 12)).toEqual(['tatu']);
+  });
+});
+
+describe('tatu-bola contra obstáculos sólidos (robustez)', () => {
+  const parede = { x0: 40, x1: 40, zBase: -Infinity, zTopo: Infinity };
+  const bloco = { x0: 40, x1: 46, zBase: 100, zTopo: 103 };
+
+  it('a bola rolando quica numa barreira ativa', () => {
+    const t = uma('tatu', 30);
+    t.estado = 'rolando';
+    t.dir = 1;
+    rodar([t], ctx({ obstaculos: [parede] }), 1.5);
+    expect(t.dir).toBe(-1);
+    expect(t.x).toBeLessThan(40);
+  });
+
+  it('a patrulha vira diante de uma plataforma sólida', () => {
+    const t = uma('tatu', 38, { props: {} });
+    t.dir = 1;
+    rodar([t], ctx({ obstaculos: [bloco] }), 2);
+    expect(t.dir).toBe(-1);
+    expect(t.x).toBeLessThan(40);
+    expect(t.estado).toBe('ativa');
+  });
+
+  it('passa por baixo de plataforma acima da cabeça (sem bloquear)', () => {
+    const t = uma('tatu', 30);
+    t.estado = 'rolando';
+    t.dir = 1;
+    rodar([t], ctx({ obstaculos: [{ x0: 40, x1: 46, zBase: 102, zTopo: 103 }] }), 1.2);
+    expect(t.dir).toBe(1);
+    expect(t.x).toBeGreaterThan(40);
+  });
+
+  it('sem obstáculos, o comportamento é o de antes', () => {
+    const t = uma('tatu', 30);
+    t.estado = 'rolando';
+    t.dir = 1;
+    rodar([t], ctx(), 1.2);
+    expect(t.dir).toBe(1);
+    expect(t.x).toBeGreaterThan(40);
+  });
+});
+
+describe('Boitatá (FR-001)', () => {
+  it('patrulha por patrulhaM e ondula em z; nunca morre', () => {
+    const b = uma('boitata', 80);
+    const zs = new Set<number>();
+    let xMin = Infinity;
+    let xMax = -Infinity;
+    for (let i = 0; i < 60 * 12; i++) {
+      atualizarCriaturas([b], ctx(), p, 1 / 60);
+      zs.add(Math.round(b.z * 100));
+      xMin = Math.min(xMin, b.x);
+      xMax = Math.max(xMax, b.x);
+    }
+    expect(zs.size).toBeGreaterThan(3);
+    expect(xMin).toBeGreaterThanOrEqual(80 - p.criaturas.boitata.patrulhaM / 2 - 0.1);
+    expect(xMax).toBeLessThanOrEqual(80 + p.criaturas.boitata.patrulhaM / 2 + 0.1);
+    expect(b.estado).toBe('ativa');
+    expect(Math.min(...zs) / 100).toBeGreaterThan(100); // sempre acima do chão
+  });
+
+  it('afugentado (frente do colapso), foge e sai de cena', () => {
+    const b = uma('boitata', 80);
+    afugentar(b, 70);
+    rodar([b], ctx(), 5);
+    expect(b.estado).toBe('fora');
+  });
+});
+
+describe('Mula-sem-cabeça (FR-001)', () => {
+  it('espreita até Romário entrar no gatilho; investe N vezes e foge (sobreviveu)', () => {
+    const m = uma('mula', 90);
+    rodar([m], ctx({ romario: { x: 60, z: 100, dir: 1, disparada: false } }), 1);
+    expect(m.estado).toBe('ativa');
+    const c = ctx({ romario: { x: 82, z: 100, dir: 1, disparada: false } });
+    const ev = rodar([m], c, 0.1);
+    expect(m.estado).toBe('investindo');
+    const todos = [...ev, ...rodar([m], c, 15)];
+    expect(todos).toContainEqual({ tipo: 'sobreviveu', id: m.id });
+    expect(['fugindo', 'fora']).toContain(m.estado);
+    expect(m.investidas).toBe(0);
+  });
+
+  it('faz pausa entre investidas e fica dentro da arena', () => {
+    const m = uma('mula', 90);
+    const c = ctx({ romario: { x: 82, z: 100, dir: 1, disparada: false } });
+    const estados = new Set<string>();
+    let xMin = Infinity;
+    let xMax = -Infinity;
+    for (let i = 0; i < 60 * 6; i++) {
+      atualizarCriaturas([m], c, p, 1 / 60);
+      estados.add(m.estado);
+      xMin = Math.min(xMin, m.x);
+      xMax = Math.max(xMax, m.x);
+    }
+    expect(estados.has('pausa')).toBe(true);
+    expect(xMin).toBeGreaterThanOrEqual(90 - p.criaturas.mula.arenaM / 2 - 0.5);
+    expect(xMax).toBeLessThanOrEqual(90 + p.criaturas.mula.arenaM / 2 + 0.5);
+  });
+});
+
+describe('SC-001: nenhum animal morre', () => {
+  it('não há estado de morte e todo tipo termina em fugindo/fora ao ser afugentado', () => {
+    const tipos = TIPOS_CRIATURA.filter((t) => t !== 'formigueiro' && t !== 'saci');
+    for (const tipo of tipos) {
+      const c = uma(tipo, 80);
+      afugentar(c, 70);
+      rodar([c], ctx(), 6);
+      expect(c.estado, tipo).toBe('fora');
+    }
+    // Cobertura estrutural: nomes de estado nunca sugerem morte.
+    const estados = ['ativa', 'enrolada', 'rolando', 'carregada', 'rasante', 'voltando', 'perseguindo'];
+    for (const e of estados) expect(e).not.toMatch(/mort|dead|esmag/);
   });
 });

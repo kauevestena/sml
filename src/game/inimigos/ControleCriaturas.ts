@@ -8,8 +8,10 @@ import type { FaseCarregada } from '../../domain/fase/carregarFase.ts';
 import { SUB } from '../../domain/fisica/parametros.ts';
 import type { Criatura } from '../../domain/inimigos/criaturas.ts';
 import type { CaixaEquipamento } from '../../domain/inimigos/epi.ts';
+import type { ConteudoCaixa } from '../../domain/inimigos/parametros.ts';
 import type { TopoDe } from '../arte/terreno.ts';
 import { PROFUNDIDADE } from '../render/terrenoRenderer.ts';
+import { el } from '../ui/overlay.ts';
 
 const LARGURA_SEGMENTO_TRILHA = 8;
 
@@ -20,6 +22,8 @@ export class ControleCriaturas {
   private readonly trilhas: Phaser.GameObjects.TileSprite[] = [];
   private readonly spritesCaixa = new Map<string, Phaser.GameObjects.Sprite>();
   private relogio = 0;
+  private readonly camada: HTMLElement;
+  private etiquetaCaixa: HTMLElement | null = null;
 
   constructor(
     cena: Phaser.Scene,
@@ -27,8 +31,10 @@ export class ControleCriaturas {
     criaturas: readonly Criatura[],
     caixas: readonly CaixaEquipamento[],
     topoDe: TopoDe,
+    camada: HTMLElement,
   ) {
     this.cena = cena;
+    this.camada = camada;
     this.fase = fase;
     for (const c of criaturas) {
       const x = this.xPx(c.x);
@@ -63,6 +69,12 @@ export class ControleCriaturas {
         }
         case 'saci':
           this.sprites.set(c.id, this.sprite(x, c, 'saci', '0').play('saci-girar').setVisible(false));
+          break;
+        case 'boitata':
+          this.sprites.set(c.id, this.sprite(x, c, 'boitata', '0').play('boitata-ondular'));
+          break;
+        case 'mula':
+          this.sprites.set(c.id, this.sprite(x, c, 'mula', '0').play('mula-galopar'));
           break;
         case 'formigueiro': {
           cena.add
@@ -109,11 +121,38 @@ export class ControleCriaturas {
       .setDepth(PROFUNDIDADE.jogador - 1);
   }
 
-  abrirCaixa(id: string): void {
+  abrirCaixa(id: string, conteudo: ConteudoCaixa): void {
     const s = this.spritesCaixa.get(id);
     if (!s) return;
     s.setFrame('aberta');
     this.cena.tweens.add({ targets: s, y: s.y - 3, duration: 90, yoyo: true });
+    // O ícone do EPI sobe da caixa e some.
+    const icone = this.cena.add.image(s.x, s.y - 12, `epi-${conteudo}`).setDepth(PROFUNDIDADE.jogador + 2);
+    this.cena.tweens.add({
+      targets: icone,
+      y: icone.y - 18,
+      alpha: 0,
+      duration: 900,
+      onComplete: () => icone.destroy(),
+    });
+  }
+
+  /** Etiqueta de ação sobre a caixa fechada ao alcance (`caixa` null a esconde); camX/camY em px do jogo. */
+  etiquetarCaixa(caixa: CaixaEquipamento | null, texto: string, camX: number, camY: number): void {
+    const s = caixa ? this.spritesCaixa.get(caixa.id) : undefined;
+    if (!caixa || !s) {
+      if (this.etiquetaCaixa) this.etiquetaCaixa.style.display = 'none';
+      return;
+    }
+    if (!this.etiquetaCaixa) {
+      this.etiquetaCaixa = el('div', 'etiqueta-leitura etiqueta-caixa');
+      this.camada.appendChild(this.etiquetaCaixa);
+    }
+    const e = this.etiquetaCaixa;
+    e.style.display = '';
+    if (e.textContent !== texto) e.textContent = texto;
+    e.style.left = `calc(var(--u) * ${s.x - camX})`;
+    e.style.top = `calc(var(--u) * ${s.y - 18 - camY})`;
   }
 
   /** Chamado a cada quadro de renderização. */
@@ -138,6 +177,16 @@ export class ControleCriaturas {
             if (!s.anims.isPlaying) s.play('queroquero-voar');
             s.setFlipX(c.dir === 1);
           }
+          break;
+        case 'boitata':
+          s.setFlipX(c.dir === 1);
+          break;
+        case 'mula':
+          // Parada (espreita ou pausa) ou em fuga fica no primeiro quadro; só galopa ao investir.
+          if (c.estado === 'investindo') {
+            if (!s.anims.isPlaying) s.play('mula-galopar');
+          } else s.stop().setFrame('0');
+          s.setFlipX(c.dir === 1);
           break;
         case 'saci':
           if (c.estado === 'dissipada') s.setAlpha(Math.max(0, 1 - c.t / 1.5)).setScale(1 + c.t * 0.6, 1);
@@ -166,6 +215,8 @@ export class ControleCriaturas {
   }
 
   destruir(): void {
+    this.etiquetaCaixa?.remove();
+    this.etiquetaCaixa = null;
     this.sprites.clear();
     this.spritesCaixa.clear();
   }

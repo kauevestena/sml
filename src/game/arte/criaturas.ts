@@ -2,7 +2,8 @@
  * Arte do bestiário do Mundo 1 e das caixas de equipamento (spec 005; MIT, ver ASSETS.md): tatu-bola (andando e
  * enrolado), quero-quero (no ninho e voando), formigueiro de saúvas e trilha de formigas carregando folhas, nuvem
  * de pernilongos, casa e enxame de marimbondos, redemoinho do Saci (só o gorro vermelho aparece), caixa de
- * equipamento e névoa do repelente. Nenhum quadro de morte (SC-001).
+ * equipamento e névoa do repelente; e, do Mundo 2, o Boitatá e a Mula-sem-cabeça (criaturas de fogo). Nenhum quadro
+ * de morte (SC-001).
  */
 import {
   contornar,
@@ -255,6 +256,97 @@ export function casaMarimbondos(): Imagem {
     ),
     CONTORNO,
   );
+}
+
+// ——— Mundo 2: Boitatá (serpente de fogo) e Mula-sem-cabeça (criatura de fogo que investe) ———
+// Originais, sem referência a personagens de terceiros; sem quadros de morte (SC-001).
+const PALETA_FOGO: Paleta = {
+  W: 0xfff6b8, // núcleo incandescente
+  Y: 0xffcc33, // chama amarela
+  O: 0xff7417, // chama laranja
+  R: 0xd93226, // brasa vermelha
+  C: 0x362a38, // carvão
+  e: 0x64f0ff, // olho luminoso
+};
+
+export const LARGURA_BOITATA = 26;
+export const ALTURA_BOITATA = 10;
+export const QUADROS_BOITATA = ['0', '1'] as const;
+
+const BOITATA = [
+  [
+    '................OOOOOO..',
+    '...OOOO.......OOYYYYeYO.',
+    '.OOYYYYOO...OOYYWWWWYYOO',
+    'OYYWWWWYYOOOYYWWOOOOYYO.',
+    '.OORRRRYYYYYRRRR....RR..',
+    '...RRRRROOOOR...........',
+  ],
+  [
+    '....OOOO........OOOOOO..',
+    '..OOYYYYOO....OOYYYYeYO.',
+    'OOYYWWWWYYOOOOYYWWWWYYOO',
+    '.OORRRRYYYYYYYWWOOOOYYO.',
+    '....RRRROOOOOORR....RR..',
+    '........RRRRR...........',
+  ],
+];
+
+export function folhaBoitata(): Imagem {
+  const folha = criarImagem(LARGURA_BOITATA * 2, ALTURA_BOITATA);
+  BOITATA.forEach((q, i) =>
+    colarBase(
+      folha,
+      contornar(deMatriz(q, PALETA_FOGO), CONTORNO),
+      i * LARGURA_BOITATA,
+      LARGURA_BOITATA,
+      ALTURA_BOITATA,
+    ),
+  );
+  return folha;
+}
+
+export const LARGURA_MULA = 26;
+export const ALTURA_MULA = 11;
+export const QUADROS_MULA = ['0', '1'] as const;
+
+const MULA = [
+  [
+    '..............YYWY....',
+    '.............OYYYYO...',
+    '............OOYWWYOO..',
+    '...OO......CCCCCCCC...',
+    '..OYYCCCCCCCCCCCCCC...',
+    '...CCCCCCCCCCCCCCCC...',
+    '....CCC........CCC....',
+    '...CC..CC....CC..CC...',
+    '..OO....OO..OO....OO..',
+  ],
+  [
+    '.............YYWY.....',
+    '............OYYYYO....',
+    '............OOYWWYOO..',
+    '..OYY......CCCCCCCC...',
+    '...OOCCCCCCCCCCCCCC...',
+    '....CCCCCCCCCCCCCCC...',
+    '.....CCC......CCC.....',
+    '......CC.CC..CC.CC....',
+    '......OO..OOOO..OO....',
+  ],
+];
+
+export function folhaMula(): Imagem {
+  const folha = criarImagem(LARGURA_MULA * 2, ALTURA_MULA);
+  MULA.forEach((q, i) =>
+    colarBase(
+      folha,
+      contornar(deMatriz(q, PALETA_FOGO), CONTORNO),
+      i * LARGURA_MULA,
+      LARGURA_MULA,
+      ALTURA_MULA,
+    ),
+  );
+  return folha;
 }
 
 /** Redemoinho do Saci (3 quadros): funil de poeira e folhas; só o gorro vermelho aparece no alto. */

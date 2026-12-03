@@ -9,7 +9,7 @@ Os parâmetros de comportamento são **de jogo** (`public/data/bestiario.json`),
 | Item | Decisão |
 |---|---|
 | Criaturas do Mundo 1 (tatu-bola, quero-quero, saúvas, pernilongos, marimbondos, Saci) | Implementadas. |
-| Boitatá e mula-sem-cabeça | São do Mundo 2 (FR-001); entram com as fases do Mundo 2 (spec 007). O formato e o domínio já aceitam novos tipos. |
+| Boitatá e mula-sem-cabeça | Implementados (T021–T023): Boitatá patrulha em senoide e a Mula espreita, investe `investidas` vezes e vai embora; nenhuma é pisável. Só as fases do Mundo 2 ficam para a spec 007. |
 | Bestiário (FR-009) | Fichas nos catálogos de i18n; os encontros ficam numa chave global (`str.bestiario`), porque o conteúdo didático não é progresso de um save (004 SC-004). |
 | Caixas e EPIs complementares só no Difícil (FR-006) | `entidadesAtivas` (004) já filtra. Nos demais modos, os EPIs complementares aparecem só na tela "EPIs e Bestiário". |
 

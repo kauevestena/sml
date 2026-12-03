@@ -12,6 +12,7 @@ import { paraCanvas, registrar } from '../arte/texturas.ts';
 import { CHAVE_CONTEXTO, type Contexto } from '../contexto.ts';
 import { camadasCerrado, Parallax } from '../render/parallax.ts';
 import { el } from '../ui/overlay.ts';
+import { conteudoBestiario } from '../ui/bestiario.ts';
 import { Menu } from '../ui/menu.ts';
 import { alternarIdioma, TelaOpcoes } from './Opcoes.ts';
 
@@ -51,6 +52,18 @@ export class CenaTitulo extends Phaser.Scene {
     this.fundo?.atualizar(this.rolagem, 0, delta);
   }
 
+  /** "EPIs e Bestiário" a partir do título (spec 005, FR-005, FR-009); o Bestiário é global, não depende do save. */
+  private abrirBestiario(ctx: Contexto): void {
+    if (!this.camada) return;
+    this.menu?.destruir();
+    const voltar = () => this.abrirMenu(ctx);
+    this.menu = new Menu(ctx, this.camada, [{ rotulo: () => t('menu.voltar'), acao: voltar }], {
+      cabecalho: conteudoBestiario,
+      aoVoltar: voltar,
+      classe: 'menu-resultado',
+    });
+  }
+
   private abrirMenu(ctx: Contexto): void {
     if (!this.camada) return;
     // Dois saves independentes, cada um com o resumo do progresso (spec 004, US5.1).
@@ -65,6 +78,7 @@ export class CenaTitulo extends Phaser.Scene {
       [
         item('treinamento'),
         item('speedrun'),
+        { rotulo: () => t('menu.bestiario'), acao: () => this.abrirBestiario(ctx) },
         {
           rotulo: () => t('menu.opcoes'),
           acao: () => {

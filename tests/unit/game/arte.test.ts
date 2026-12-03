@@ -1,4 +1,14 @@
 import { piquete } from '../../../src/game/arte/topografia.ts';
+import {
+  folhaBoitata,
+  folhaMula,
+  LARGURA_BOITATA,
+  LARGURA_MULA,
+  QUADROS_BOITATA,
+  QUADROS_MULA,
+} from '../../../src/game/arte/criaturas.ts';
+import { iconeEpi, retratoCriatura, TODOS_EPIS } from '../../../src/game/arte/epis.ts';
+import { TIPOS_CRIATURA } from '../../../src/domain/inimigos/parametros.ts';
 import { describe, expect, it } from 'vitest';
 import { arbustos, ceu, chapadas, LARGURA_CENARIO, morros, nuvens } from '../../../src/game/arte/cenario.ts';
 import {
@@ -174,5 +184,34 @@ describe('cenário', () => {
     expect(camadas.map((c) => c.chave)).toEqual(['ceu', 'nuvens', 'chapadas', 'morros', 'arbustos']);
     const fx = camadas.map((c) => c.fx);
     expect([...fx].sort((a, b) => a - b)).toEqual(fx);
+  });
+});
+
+describe('bestiário e EPIs (spec 005)', () => {
+  it('Boitatá e Mula-sem-cabeça: folhas com um quadro por nome, sem quadro de morte (SC-001)', () => {
+    for (const [folha, largura, quadros] of [
+      [folhaBoitata(), LARGURA_BOITATA, QUADROS_BOITATA],
+      [folhaMula(), LARGURA_MULA, QUADROS_MULA],
+    ] as const) {
+      expect(folha.largura).toBe(largura * quadros.length);
+      expect(temConteudo(folha)).toBe(true);
+      for (const nome of quadros) expect(nome).not.toMatch(/mort|dead|esmag/);
+    }
+  });
+
+  it('há ícone 16 × 16 com conteúdo para cada um dos 7 EPIs', () => {
+    expect(TODOS_EPIS).toHaveLength(7);
+    for (const tipo of TODOS_EPIS) {
+      const icone = iconeEpi(tipo);
+      expect([icone.largura, icone.altura], tipo).toEqual([16, 16]);
+      expect(temConteudo(icone), tipo).toBe(true);
+    }
+  });
+
+  it('há retrato com conteúdo para cada criatura do bestiário', () => {
+    for (const tipo of TIPOS_CRIATURA) {
+      expect(temConteudo(retratoCriatura(tipo)), tipo).toBe(true);
+      expect(tipo).not.toMatch(/mort|dead|esmag/);
+    }
   });
 });

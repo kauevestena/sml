@@ -150,6 +150,18 @@ export class TelaResultado {
     );
     if (nf.situacao === 'foraTolerancia')
       raiz.appendChild(el('p', 'resultado-nota alerta', t('resultado.foraDica')));
+    // Ponto de mudança perturbado pelo tatu-bola ou pelo Saci (spec 005, FR-004): explica o erro somado.
+    const perturbados = lances.filter((l) => l.pontoRe.perturbacaoMm);
+    if (perturbados.length > 0)
+      raiz.appendChild(
+        el(
+          'p',
+          'resultado-nota alerta',
+          t('resultado.notaPerturbado', {
+            pontos: [...new Set(perturbados.map((l) => l.pontoRe.nome))].join(', '),
+          }),
+        ),
+      );
     // Lances trigonométricos: a correção de curvatura e refração é calculada e mostrada (spec 003 FR-006, US3).
     for (const l of lances) {
       if (l.tipo !== 'trigonometrico') continue;
