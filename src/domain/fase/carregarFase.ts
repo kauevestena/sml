@@ -3,6 +3,7 @@
  * Validação estrutural + consistência geométrica; o esquema JSON completo é verificado nos testes e no
  * script `npm run validar-fases` (Ajv).
  */
+import { ehConteudoCaixa, ehTipoCriatura } from '../inimigos/parametros.ts';
 import { criarMundo, type Mundo, type PlataformaDef } from '../terreno/mundo.ts';
 import { Perfil, type PontoXZ } from '../terreno/perfil.ts';
 
@@ -39,7 +40,12 @@ export interface FaseDef {
     readonly zTopo: number;
   }[];
   readonly abismos?: readonly { readonly id: string; readonly x0: number; readonly x1: number }[];
-  readonly entidades?: readonly { readonly tipo: string; readonly x: number; readonly z?: number }[];
+  readonly entidades?: readonly {
+    readonly tipo: string;
+    readonly x: number;
+    readonly z?: number;
+    readonly props?: Readonly<Record<string, unknown>>;
+  }[];
   readonly inicio: { readonly xRomario: number };
   readonly limites: { readonly xMin: number; readonly xMax: number; readonly zQueda: number };
 }
@@ -125,6 +131,25 @@ export function carregarFase(dado: unknown): FaseCarregada {
     `Fase ${def.id}: limites menores que o perfil.`,
   );
   exigir(perfil.z(def.inicio.xRomario) !== null, `Fase ${def.id}: Romário começa fora do terreno.`);
+
+  // Entidades (specs 004/005): piquetes, caixas de equipamento e criaturas do bestiário.
+  for (const e of def.entidades ?? []) {
+    const onde = `Fase ${def.id}: entidade ${e.tipo} em x = ${String(e.x)}`;
+    exigir(
+      e.tipo === 'piquete' || e.tipo === 'caixa' || ehTipoCriatura(e.tipo),
+      `${onde}: tipo desconhecido.`,
+    );
+    exigir(ehNumero(e.x) && e.x >= def.limites.xMin && e.x <= def.limites.xMax, `${onde}: fora dos limites.`);
+    if (e.tipo === 'caixa')
+      exigir(
+        ehConteudoCaixa(e.props?.conteudo),
+        `${onde}: props.conteudo deve ser perneira, luvas ou repelente.`,
+      );
+    if (e.tipo === 'formigueiro')
+      exigir(ehNumero(e.props?.ate) && e.props.ate > e.x, `${onde}: props.ate deve ser maior que x.`);
+    if (e.tipo === 'caixa' || e.tipo === 'formigueiro' || e.tipo === 'tatu' || e.tipo === 'queroquero')
+      exigir(perfil.z(e.x) !== null, `${onde}: precisa de chão.`);
+  }
 
   const plataformas = def.plataformas ?? [];
   for (const p of plataformas) {

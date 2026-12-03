@@ -173,6 +173,25 @@ export class Levantamento {
     return this.resultado;
   }
 
+  /**
+   * PM perturbado (spec 005, FR-004): a bola do tatu ou o Saci moveram a mira que espera a leitura de ré. Soma um
+   * erro sorteado (`erro.perturbacaoPmMm`, sinal aleatório) a esse ponto; o lance seguinte o carrega e é marcado
+   * na caderneta. Sobre uma RN não há erro (o marco é fixo e a mira é recolocada). Uma vez por PM.
+   */
+  perturbarRe():
+    | { readonly ok: true; readonly mm: number }
+    | { readonly ok: false; readonly motivo: 'rn' | 'jaPerturbado' | 'encerrado' } {
+    if (this.resultado) return { ok: false, motivo: 'encerrado' };
+    if (this.lances.length === 0) return { ok: false, motivo: 'rn' };
+    if (this.re.perturbacaoMm !== 0) return { ok: false, motivo: 'jaPerturbado' };
+    const [min, max] = this.cfg.regras.erro.perturbacaoPmMm;
+    const sinal = this.rng.proximo() < 0.5 ? -1 : 1;
+    const mm = Math.round(sinal * this.rng.uniforme(min, max) * 10) / 10;
+    // Novo objeto: o lance anterior (em que este ponto foi vante) não muda.
+    this.re = { ...this.re, perturbacaoMm: mm };
+    return { ok: true, mm };
+  }
+
   // ——— Nivelamento trigonométrico (spec 003) ———
 
   /** Próximo abismo marcado à frente da ré atual (antes da RN final). */

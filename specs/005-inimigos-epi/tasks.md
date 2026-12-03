@@ -1,0 +1,51 @@
+---
+description: "Tasks — 005 Bestiário, pisão, tatu-bola e EPIs"
+---
+
+# Tasks: Bestiário brasileiro, pisão, tatu-bola e EPIs como power-ups
+
+**Input**: `specs/005-inimigos-epi/` (plan.md, spec.md, research.md, data-model.md, contracts/)
+
+**Prerequisites**: 004 concluída.
+
+**Tests**: obrigatórios para o domínio (Princípio IV) — escritos antes.
+
+## Phase 1: Setup
+
+- [ ] T001 `public/data/bestiario.json` + `contracts/bestiario.schema.json`; validação no `validar-fases`
+- [ ] T002 [P] Entidades no esquema de fase (tipos conhecidos, `props.conteudo`, `props.ate`) e em `carregarFase`
+- [ ] T003 [P] Chaves i18n: fichas de criaturas (nome, bioma, curiosidade, conservação), fichas de EPI, avisos
+
+## Phase 2: Foundational (domínio)
+
+- [ ] T004 [P] Testes de `inimigos/criaturas.ts`: criação pelas entidades; tatu (andar, virar, enrolar, rolar, quicar no limite, cair na lacuna, fugir); quero-quero (rasante, descanso); pernilongos e marimbondos (perseguir, repelente, voltar); Saci (surgir, ir à mira, perturbar) (FR-001–FR-003, US1–US3)
+- [ ] T005 [P] Testes de `inimigos/interacoes.ts`: pisão × contato lateral; chute; carregar com luvas; dissipar o Saci; nunca pisáveis (US1, US2, US3)
+- [ ] T006 [P] Testes de `inimigos/epi.ts`: perneira absorve, invulnerabilidade, repelente, caixas (US4, FR-006, FR-007)
+- [ ] T007 [P] Testes de `Levantamento.perturbarRe` e da caderneta "PM perturbado" (FR-004)
+- [ ] T008 [P] Testes de `progresso/bestiario.ts` (FR-009) e de `quicar` (controlador)
+- [ ] T009 Implementar os módulos de domínio
+
+## Phase 3: User Story 1 — Pisão e afugentamento (P1) 🎯
+
+- [ ] T010 [US1] Arte: tatu-bola, quero-quero, saúvas, pernilongos, marimbondos, redemoinho do Saci, caixa; Romário com perneira/luvas
+- [ ] T011 [US1] `ControleCriaturas`: sprites, estados, fuga sem morte; pisão com quique; dano → perneira ou derrota (004)
+
+## Phase 4: User Story 2 — Tatu-bola (P1)
+
+- [ ] T012 [US2] Chute, rolagem, afugentar outros, perturbar a mira, carregar e arremessar com luvas; Lagartonho pula a bola
+
+## Phase 5: User Story 3 — Saci (P2)
+
+- [ ] T013 [US3] Redemoinho até a mira de ré; perturbação com aviso; dissipar em disparada (risada)
+
+## Phase 6: User Story 4 — EPIs (P2)
+
+- [ ] T014 [US4] Caixas com o botão de ação; HUD dos EPIs; invulnerabilidade piscando; névoa do repelente
+- [ ] T015 [US4] Tela "EPIs e Bestiário" (pausa e mapa) com fichas; aviso no primeiro encontro e ao pegar EPI (FR-005, FR-009)
+
+## Phase 7: Polish
+
+- [ ] T016 Fase `teste-005` (todas as criaturas do Mundo 1 e caixas) e item no mapa
+- [ ] T017 E2E `tests/e2e/inimigos.spec.ts` (research §7)
+- [ ] T018 Docs: README, `simplificacoes.md`, `decisoes.md`, `glossario.md`, `ASSETS.md` (checklist do Princípio III)
+- [ ] T019 Playtest (SC-002, SC-003) — **autor**

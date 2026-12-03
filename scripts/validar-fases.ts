@@ -10,6 +10,9 @@ import arquivoRegras from '../public/data/regras.json' with { type: 'json' };
 import esquemaModos from '../specs/004-modos-dificuldade/contracts/modos.schema.json' with { type: 'json' };
 import arquivoModos from '../public/data/modos.json' with { type: 'json' };
 import arquivoFisica from '../public/data/fisica.json' with { type: 'json' };
+import esquemaBestiario from '../specs/005-inimigos-epi/contracts/bestiario.schema.json' with { type: 'json' };
+import arquivoBestiario from '../public/data/bestiario.json' with { type: 'json' };
+import { carregarBestiario } from '../src/domain/inimigos/parametros.ts';
 import { carregarFase, type FaseCarregada } from '../src/domain/fase/carregarFase.ts';
 import { Levantamento } from '../src/domain/nivelamento/levantamento.ts';
 import { carregarRegras, resolverRegras, type Regras } from '../src/domain/nivelamento/regras.ts';
@@ -37,6 +40,14 @@ if (!validarModos(arquivoModos)) {
 }
 const modos = carregarParametrosModos(arquivoModos);
 console.log('✔ public/data/modos.json');
+
+const validarBestiario = ajv.compile(esquemaBestiario);
+if (!validarBestiario(arquivoBestiario)) {
+  console.error(`✘ public/data/bestiario.json: ${JSON.stringify(validarBestiario.errors)}`);
+  process.exit(1);
+}
+carregarBestiario(arquivoBestiario);
+console.log('✔ public/data/bestiario.json');
 /** Correr (px/quadro a 60 Hz, 16 px/m) em m/s: velocidade do jogador de referência. */
 const V_CORRER_MS = (arquivoFisica.correrVelMax * 60) / 16;
 

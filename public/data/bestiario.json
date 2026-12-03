@@ -1,0 +1,50 @@
+{
+  "versaoEsquema": 1,
+  "nota": "Parâmetros de jogo da spec 005 (sem norma), a calibrar em playtest. Distâncias em m, tempos em s, velocidades em m/s; referência: correr ≈ 8,4 m/s.",
+  "criaturas": {
+    "tatu": {
+      "largura": 0.9,
+      "altura": 0.55,
+      "velocidadeMS": 1.5,
+      "raioPatrulhaM": 6,
+      "enroladoS": 8,
+      "rolarMS": 9,
+      "rolarS": 6,
+      "fugirMS": 3
+    },
+    "queroquero": {
+      "largura": 0.6,
+      "altura": 0.6,
+      "alertaM": 7,
+      "rasanteS": 1.4,
+      "voltaS": 1,
+      "descansoS": 2,
+      "alturaVooM": 3.5,
+      "fugirMS": 6
+    },
+    "formigueiro": { "largura": 0, "altura": 0.2 },
+    "pernilongos": {
+      "largura": 1.2,
+      "altura": 1,
+      "alcanceM": 10,
+      "velocidadeMS": 2.2,
+      "desistirM": 18,
+      "fugirMS": 3
+    },
+    "marimbondos": {
+      "largura": 1.4,
+      "altura": 1,
+      "gatilhoM": 5,
+      "velocidadeMS": 3.5,
+      "desistirM": 14,
+      "fugirMS": 4
+    },
+    "saci": { "largura": 1, "altura": 2, "velocidadeMS": 2.5 }
+  },
+  "epi": {
+    "invulneravelS": 2,
+    "repelenteS": 15,
+    "alcanceCaixaM": 1,
+    "quiqueSemPulo": 0.7
+  }
+}

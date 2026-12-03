@@ -13,6 +13,8 @@ export interface PontoTrig {
   readonly nome: string;
   readonly x: number;
   readonly cotaVerdadeiraM: number;
+  /** PM perturbado antes da medição (spec 005): a estação fica sobre o ponto deslocado. */
+  readonly perturbacaoMm?: number;
 }
 
 export interface LanceTrigonometrico {
@@ -117,7 +119,9 @@ export function simularLanceTrig(
     zenitalGraus,
     dhM,
     correcaoCrMm: correcaoCurvRefrM(dhM, regras) * 1000,
-    desnivelM: arredMm(desnivelTrigLongo(hi, hs, diM, zenitalGraus, regras)),
+    desnivelM: arredMm(
+      desnivelTrigLongo(hi, hs, diM, zenitalGraus, regras) + (pontoRe.perturbacaoMm ?? 0) / 1000,
+    ),
     desnivelVerdadeiroM: pontoVante.cotaVerdadeiraM - pontoRe.cotaVerdadeiraM,
     componentesErro: { angularSeg, distanciaMm, hiMm, hsMm },
   };
