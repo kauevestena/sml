@@ -45,6 +45,16 @@ listada aqui, com a referência do procedimento real, para o professor comentar 
 | Seção rejeitada (\|Ec\| ≥ 1,00 m) recomeça na sua RN inicial: sem custo no Treinamento, com perda de vida no Speedrun. | Refaz-se o trecho. | spec 002 FR-017c |
 | Vidas, piquetes, tempos de graça e velocidades do colapso. | — | parâmetros de jogo (`public/data/modos.json`) |
 
+## Bestiário e EPIs (spec 005)
+
+| No jogo | No campo | Referência |
+|---|---|---|
+| A bola do tatu ou o Saci "perturbam" o PM: um erro de 5 a 30 mm entra na leitura de ré seguinte, e a caderneta marca a linha. | Um PM que se move entre a leitura de vante e a de ré invalida o lance; não há como saber quanto ele se moveu. | Veiga et al. 2012, p. 209–210; parâmetro de jogo |
+| Só a mira que espera a próxima leitura de ré pode ser perturbada; sobre uma RN não há erro (o marco é fixo), e a estação total com Lagartonho ao lado não cai. | Qualquer mira ou tripé pode ser derrubado. | simplificação de jogo |
+| O **repelente** aparece junto dos EPIs como "proteção complementar". | Repelente não é EPI pela NR-6; é medida de proteção individual contra insetos. | NR-6 (anexo I) |
+| A perneira absorve um golpe de qualquer criatura. | Protege contra picadas de cobra, que atingem sobretudo pés e pernas. | NR-31 |
+| Fichas das criaturas: textos curtos de divulgação (bioma, curiosidade, conservação). | — | revisão do autor recomendada (T019) |
+
 ## Arte
 
 - **Lagartonho:** cerca de 2 m de comprimento contando a cauda, maior que o 1,2 m da spec 008, para o colete e o
