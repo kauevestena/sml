@@ -54,7 +54,8 @@ conhecida), o jogo entrega a **caderneta de campo**, o erro de fechamento e a to
 | [005 — Inimigos e EPIs](specs/005-inimigos-epi/spec.md) | Bestiário brasileiro, tatu-bola, power-ups |
 | [006 — Mapa-múndi](specs/006-mapa-mundi/spec.md) | Caminhos guiados com bifurcações |
 | [007 — Fases](specs/007-fases/spec.md) | Formato de fase e campanha de 12 fases |
-| [008 — Identidade visual e áudio](specs/008-identidade-visual-audio/spec.md) | Romário, Lagartonho, paleta, áudio |
+| [008 — Identidade visual e áudio](specs/008-identidade-visual-audio/spec.md) | Romário, Lagartonho, Luizão, Teiúzito, paleta, áudio |
+| [009 — Disputa em tela dividida](specs/009-versus-tela-dividida/spec.md) | 2 jogadores (controle ou teclado), pistas paralelas, Velocidade/Precisão/Pontos |
 | [Revisão do draft e decisões](docs/decisoes.md) | Inconsistências encontradas e decisões |
 | [Draft original](docs/draft-original.md) | Texto que originou o projeto |
 | [Glossário PT/EN](docs/glossario.md) | Termos de topografia e do jogo |
@@ -121,7 +122,7 @@ Modos (spec 004):
 
 As skills do Spec Kit estão em `.claude/skills/` (Claude Code). Fluxo por feature:
 `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement`.
-As specs 001–004 estão implementadas. A próxima é a 005; as specs 005–008 ainda precisam de plano e tarefas.
+As specs 001–004 estão implementadas. A próxima é a 005; as specs 005–009 ainda precisam de plano e tarefas.
 
 ## Pendências / Open questions
 

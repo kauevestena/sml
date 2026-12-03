@@ -90,3 +90,19 @@ Decisões tomadas na implementação, registradas em `specs/004-modos-dificuldad
 | Beco sem saída perto da RN (correção da 002) | Fechar na RN final vale mesmo a menos do lance mínimo (4 m). | Um PM fincado a 1–4 m da RN deixava a faixa vazia. O bug foi achado pelo "fantasma". |
 | Menus | O mouse só muda a seleção quando se move (`pointermove`). | Um menu que abria sob o cursor parado roubava a seleção feita pelo teclado. |
 
+### Spec 009 (disputa em tela dividida) — 2026-12-03
+
+Pedido do autor ("no fim da fila"): modo de tela dividida com desafiante e três modos de disputa; personagens
+Luizão e Teiúzito; ideal com controle, mas jogável com 2 no teclado. Respostas do autor às dúvidas:
+
+| Tema | Decisão do autor | Como ficou nas specs |
+|---|---|---|
+| Quem é o Teiúzito | "Exatamente a mesma função do Lagartonho, só outro personagem, similar a Mario e Luigi" | Teiúzito = teiú auxiliar com as mesmas animações e função (008 FR-009); Luizão = contraponto humano de Romário (008 FR-008). **Premissa adotada:** P1 = Romário + Lagartonho, P2 = Luizão + Teiúzito |
+| Formato da disputa | Pistas paralelas **e** possibilidade de atrapalhar o rival | Duas pistas com levantamento próprio; itens (tatu-bola, redemoinho) lançados na pista do rival (009 US4, FR-010); opção "sem atrapalhar" |
+| Constituição | Pode emendar | v1.0.3 (PATCH): Princípios II e III cobrem Luizão e Teiúzito; novo item no checklist de PI |
+| Nome "Speedrun" | (decisão do agente) já é modo de jogo na 004 | Modos de disputa: **Velocidade / Precisão / Pontos** (EN: Speed run / Accuracy / Points) |
+| Controle e teclado | Ideal com ≥ 1 controle; 2 no mesmo teclado possível | Três configurações (2 controles; 1 controle + teclado; só teclado com dois conjuntos de teclas) — 009 FR-011 |
+
+Parâmetros de pontuação (pesos, `f`, penalidades, janelas) são **parâmetros de jogo**, a calibrar por playtest.
+Fora de escopo: desafiante CPU/fantasma, online, mais de 2 jogadores, melhor de N.
+

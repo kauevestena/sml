@@ -1,11 +1,13 @@
 <!--
 Sync Impact Report
-- Versão: 1.0.1 → 1.0.2 (PATCH)
-- Alteração: parceiro renomeado de "Teiúzinho" para "Lagartonho" (decisão do autor, 2026-12-02).
-- Princípios modificados: nenhum em substância.
+- Versão: 1.0.2 → 1.0.3 (PATCH)
+- Alteração: Princípios II e III passam a cobrir também **Luizão** e **Teiúzito**, personagens do modo de disputa em
+  tela dividida (spec 009; decisão do autor, 2026-12-03). Itens novos no checklist do III (emblema sem letra, sem
+  alusão a personagens existentes).
+- Princípios modificados: nenhum em substância (escopo dos Princípios II e III ampliado a novos personagens).
 - Templates: plan-template.md ✅ | spec-template.md ✅ | tasks-template.md ✅
 - TODOs: nenhum
-- Histórico: 1.0.1 (2026-12-02) — "Lagartoshi" → "Teiúzinho", removida a nota sobre alusão de nome no checklist do
+- Histórico: 1.0.2 (2026-12-02) — parceiro renomeado de "Teiúzinho" para "Lagartonho"; 1.0.1 (2026-12-02) — "Lagartoshi" → "Teiúzinho", removida a nota sobre alusão de nome no checklist do
   Princípio III; 1.0.0 (2026-12-01) — criação dos princípios I–VIII e das seções de restrições, fluxo e governança.
 -->
 
@@ -14,7 +16,8 @@ Sync Impact Report
 Jogo didático de plataforma, para navegador, que ensina **nivelamento geométrico pelo método das visadas
 iguais** e **nivelamento trigonométrico** (Topografia II). O jogador é Romário, um topógrafo de uniforme
 laranja de alta visibilidade, acompanhado de **Lagartonho**, um lagarto teiú (lagarto-do-papo-amarelo) auxiliar
-de topografia.
+de topografia. No modo de disputa em tela dividida (spec 009), o segundo jogador é **Luizão**, de uniforme
+amarelo-limão fluorescente, acompanhado de **Teiúzito**, outro teiú auxiliar, com a mesma função de Lagartonho.
 
 ## Princípios Fundamentais
 
@@ -32,7 +35,7 @@ de topografia.
 
 ### II. Segurança do Trabalho como Exemplo
 
-- Romário e Lagartonho MUST aparecer sempre com os EPIs básicos (capacete com jugular, camisa de manga longa e
+- Romário, Lagartonho, Luizão e Teiúzito MUST aparecer sempre com os EPIs básicos (capacete com jugular, camisa de manga longa e
   calça de campo com faixas refletivas, botina). O jogo nunca mostra prática insegura como vantajosa.
 - Cada EPI MUST ter tooltip/explicação curta (ex.: "Romário utiliza capacete visando a segurança do trabalho").
 - Barreiras de segurança (fita zebrada, guarda-corpo) são parte das mecânicas e do discurso didático.
@@ -47,7 +50,10 @@ Checklist obrigatório em toda revisão de arte/áudio/fase:
 - [ ] Romário não usa boné com letra nem macacão; uniforme laranja de alta visibilidade com faixas refletivas e
       capacete de segurança; não se assemelha fisicamente a pessoas reais (inclusive ao ex-jogador Romário).
 - [ ] Lagartonho é um teiú (padrão preto e branco, papo amarelo), **não é montável**, não tem sela e **não come
-      inimigos com a língua**.
+      inimigos com a língua**. O mesmo vale para Teiúzito.
+- [ ] Luizão não usa boné, macacão nem a letra "L" no emblema (símbolo próprio de nível de bolha); não se parece
+      fisicamente com pessoas reais nem aparece como variação de cor de Romário; Luizão e Teiúzito não aludem a
+      personagens existentes (inclusive à dupla de irmãos de jogos clássicos).
 - [ ] Tatu-bola não se assemelha a mascotes registrados (ex.: Fuleco, Copa 2014).
 - [ ] Layout de fases e do mapa-múndi são originais (nenhuma fase "recriada").
 - [ ] Todo asset de terceiros tem licença compatível registrada em `ASSETS.md` (preferência CC0; CC-BY com crédito).
@@ -113,4 +119,4 @@ Checklist obrigatório em toda revisão de arte/áudio/fase:
   (SemVer: MAJOR remove/redefine princípio; MINOR adiciona princípio/seção; PATCH esclarece texto).
 - Revisões de arte, áudio e fases MUST anexar o checklist do Princípio III preenchido.
 
-**Version**: 1.0.2 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-02
+**Version**: 1.0.3 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-03

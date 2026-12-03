@@ -45,7 +45,7 @@ quando aplicável.
 | Fase | Stage | Unidade jogável do mapa (ex.: 1-3). **Nunca chamar de "nível".** |
 | Mundo | World | Conjunto de fases no mapa-múndi. |
 | Dificuldade | Difficulty | Fácil, Médio, Difícil (Speedrun). |
-| Treinamento / Speedrun | Training / Speedrun | Modos de jogo (spec 004). |
+| Treinamento / Speedrun | Training / Speedrun | Modos de jogo (spec 004). **Não confundir** com os modos de disputa (spec 009). |
 | Aljava | Quiver | Romário carrega sempre uma mira. |
 | Faixa válida | Valid zone | Trecho onde a vante pode ser fincada (spec 002). |
 | Zona-alvo | Target zone | Trecho do outro lado do abismo onde o bastão com prisma pode cravar (spec 003). |
@@ -58,3 +58,12 @@ quando aplicável.
 | Save | Save file | Progresso independente: um para Treinamento e outro para Speedrun (spec 004). |
 | EPI | PPE | Equipamento de proteção individual (NR-6). |
 | Lagartonho | Lagartonho (nickname from *lagarto*, "lizard") | Teiú (lagarto-do-papo-amarelo) auxiliar de topografia. |
+| Luizão | Luizão (augmentative of *Luiz*) | Topógrafo humano, uniforme amarelo-limão fluorescente (cor de marca-texto), segundo jogador da disputa (spec 009 / 008). |
+| Teiúzito | Teiúzito (from *teiú* + *teodolito*, "theodolite") | Teiú auxiliar de Luizão, com a mesma função de Lagartonho (spec 008). Não confundir com o nome antigo "Teiúzinho". |
+| Disputa / tela dividida | Versus / split screen | Modo de 2 jogadores, cada um na sua metade da tela, em pistas paralelas da mesma fase (spec 009). |
+| Modo de disputa | Match mode | Regra de vitória da disputa: **Velocidade** (*Speed run*), **Precisão** (*Accuracy*) ou **Pontos** (*Points*) — spec 009. Diferente de "modo de jogo" (Treinamento/Speedrun). |
+| Pista | Lane | A metade da tela de um jogador na disputa, com levantamento próprio (spec 009). |
+| Desafiante | Challenger | O outro jogador da disputa (spec 009). |
+| Qualidade (nota) | Quality score | `100·(1 − \|Ec\|/t)`, de 0 a 100: mede a precisão do levantamento na disputa (spec 009 FR-005). |
+| Janela final | Final window | Tempo extra que o outro jogador tem para concluir depois que o primeiro conclui (spec 009 FR-008). |
+| Item de disputa | Match item | Tatu-bola ou redemoinho lançado na pista do rival (spec 009 FR-010). |
