@@ -37,7 +37,29 @@ export const PALETA_ROMARIO: Paleta = {
   V: 0xb07440, // botina (luz)
   B: 0x7c4a24, // botina
   b: 0x4a2a14, // sola
+  G: 0xc9a46a, // perneira de couro (spec 005)
+  g: 0x8f6f3e, // perneira (sombra)
+  Q: 0xe0cc9c, // luva de raspa (spec 005)
+  q: 0x9c8656, // luva (sombra)
 };
+
+/** EPIs complementares visíveis no sprite (spec 005): perneira nas canelas e luvas de raspa nas mãos. */
+export interface EquipamentoVisivel {
+  readonly perneira: boolean;
+  readonly luvas: boolean;
+}
+const SEM_EQUIPAMENTO: EquipamentoVisivel = { perneira: false, luvas: false };
+
+/** Abaixo da faixa refletiva do joelho, a calça fica coberta pela perneira (a botina continua à mostra). */
+function comPerneira(linhas: readonly string[]): string[] {
+  const joelho = linhas.findIndex((l) => l.includes('R'));
+  return linhas.map((l, i) =>
+    i > joelho && !/[Bb]/.test(l) ? l.replace(/[NU]/g, 'G').replace(/n/g, 'g') : l,
+  );
+}
+
+/** As mãos (pele nos braços) ganham luvas de raspa. */
+const comLuvas = (linhas: readonly string[]) => linhas.map((l) => l.replace(/[LK]/g, 'Q').replace(/k/g, 'q'));
 
 const CABECA = [
   '...WWWWWSSS...',
@@ -206,15 +228,21 @@ function parteCache(chave: string, linhas: readonly string[], tras = false): Ima
   return img;
 }
 
-export function montarQuadro(nome: string): Imagem {
+export function montarQuadro(nome: string, eq: EquipamentoVisivel = SEM_EQUIPAMENTO): Imagem {
   const p = POSES[nome];
   if (!p) throw new Error(`quadro desconhecido: ${nome}`);
   const q = criarImagem(LARGURA_QUADRO, ALTURA_QUADRO);
   const desenhar = (img: Imagem, x: number, y: number) => colar(q, img, x - 1, y - 1);
-  const braco = (b: Parte, tras: boolean) =>
-    desenhar(parteCache(`braco-${b.forma}`, BRACOS[b.forma]!, tras), b.x, b.y);
-  const perna = (b: Parte, tras: boolean) =>
-    desenhar(parteCache(`perna-${b.forma}`, PERNAS[b.forma]!, tras), b.x, b.y);
+  const braco = (b: Parte, tras: boolean) => {
+    const linhas = BRACOS[b.forma]!;
+    const chave = `braco-${b.forma}${eq.luvas ? '-luvas' : ''}`;
+    desenhar(parteCache(chave, eq.luvas ? comLuvas(linhas) : linhas, tras), b.x, b.y);
+  };
+  const perna = (b: Parte, tras: boolean) => {
+    const linhas = PERNAS[b.forma]!;
+    const chave = `perna-${b.forma}${eq.perneira ? '-perneira' : ''}`;
+    desenhar(parteCache(chave, eq.perneira ? comPerneira(linhas) : linhas, tras), b.x, b.y);
+  };
   braco(p.bracoTras, true);
   perna(p.pernaTras, true);
   perna(p.pernaFrente, false);
@@ -225,8 +253,8 @@ export function montarQuadro(nome: string): Imagem {
 }
 
 /** Folha horizontal com todos os quadros, na ordem de NOMES_QUADROS. */
-export function folhaRomario(): Imagem {
+export function folhaRomario(eq: EquipamentoVisivel = SEM_EQUIPAMENTO): Imagem {
   const folha = criarImagem(LARGURA_QUADRO * NOMES_QUADROS.length, ALTURA_QUADRO);
-  NOMES_QUADROS.forEach((nome, i) => colar(folha, montarQuadro(nome), i * LARGURA_QUADRO, 0));
+  NOMES_QUADROS.forEach((nome, i) => colar(folha, montarQuadro(nome, eq), i * LARGURA_QUADRO, 0));
   return folha;
 }

@@ -694,3 +694,49 @@ body.com-toque .toque:not([hidden]) {
 .tela-fim-de-jogo .menu-titulo {
   color: #ff6b6b;
 }
+
+/* ——— Spec 005: EPIs e bestiário ——— */
+.hud-epi {
+  color: #ffd23a;
+}
+
+.bestiario-secao {
+  margin: calc(var(--u) * 5) 0 calc(var(--u) * 2);
+  font-size: calc(var(--u) * 7);
+  color: var(--laranja-claro);
+  text-align: left;
+}
+
+.fichas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--u) * 140), 1fr));
+  gap: calc(var(--u) * 3);
+  text-align: left;
+}
+
+.ficha {
+  padding: calc(var(--u) * 3) calc(var(--u) * 4);
+  background: rgba(12, 8, 28, 0.45);
+  box-shadow: inset 0 0 0 var(--u) #7d70cc;
+  font-size: calc(var(--u) * 5.5);
+}
+
+.ficha-titulo {
+  margin: 0 0 calc(var(--u) * 2);
+  font-size: calc(var(--u) * 6.5);
+  color: #fff;
+}
+
+.ficha-texto,
+.ficha-dados dd {
+  margin: 0;
+  color: var(--creme);
+}
+
+.ficha-dados dt {
+  color: var(--laranja-claro);
+}
+
+.ficha-oculta {
+  opacity: 0.6;
+}

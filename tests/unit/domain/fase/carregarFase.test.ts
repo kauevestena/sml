@@ -99,6 +99,22 @@ describe('carregarFase', () => {
         return { ...b, rns: [...rns, { id: 'RN-X', x: 2, cota: 100, tipo: 'intermediaria' }] };
       },
     ],
+    [
+      'duas RNs alternativas',
+      () => {
+        const b = base();
+        const rns = b.rns as object[];
+        const alt = { id: 'RN-S', x: 20, cota: 100, tipo: 'alternativa' };
+        return { ...b, rns: [...rns, alt, { ...alt, id: 'RN-T' }] };
+      },
+    ],
+    ['entidade de tipo desconhecido', () => ({ ...base(), entidades: [{ tipo: 'dragao', x: 10 }] })],
+    [
+      'caixa sem conteúdo válido',
+      () => ({ ...base(), entidades: [{ tipo: 'caixa', x: 10, props: { conteudo: 'pá' } }] }),
+    ],
+    ['trilha de saúvas sem fim', () => ({ ...base(), entidades: [{ tipo: 'formigueiro', x: 10 }] })],
+    ['tatu sobre a lacuna', () => ({ ...base(), entidades: [{ tipo: 'tatu', x: 152 }] })],
     ['zQueda acima do terreno', () => ({ ...base(), limites: { xMin: 0, xMax: 260, zQueda: 200 } })],
   ])('rejeita: %s', (_nome, fabricar) => {
     expect(() => carregarFase(fabricar())).toThrow(ErroFase);

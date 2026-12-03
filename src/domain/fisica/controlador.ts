@@ -237,3 +237,22 @@ function estadoDeAnimacao(e: EstadoJogador, p: ParametrosFixos, derrapando: bool
 export function reposicionar(e: EstadoJogador, mundo: Mundo, xMetros: number): void {
   Object.assign(e, criarEstado(mundo, xMetros), { direcao: e.direcao });
 }
+
+/**
+ * Quique ao pisar numa criatura (spec 005): segurando o pulo, sobe como num pulo inteiro; sem segurar, uma fração
+ * (`fatorSemPulo`). Velocidade de pulo da física (FR-004 da 001).
+ */
+export function quicar(
+  e: EstadoJogador,
+  p: ParametrosFixos,
+  segurandoPulo: boolean,
+  fatorSemPulo: number,
+): void {
+  const v = velocidadeDePulo(p, Math.abs(e.vx));
+  e.vy = segurandoPulo ? v : Math.round(v * fatorSemPulo);
+  e.pulando = segurandoPulo;
+  e.noChao = false;
+  e.apoio = null;
+  e.quadrosCoyote = 0;
+  e.estado = 'subindo';
+}

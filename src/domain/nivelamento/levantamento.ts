@@ -53,6 +53,8 @@ export interface ConfigLevantamento {
   readonly miraInicial?: IdMira;
   /** Índice da seção na fase: entra na semente do sorteio (a seção 0 sorteia como antes). */
   readonly secao?: number;
+  /** RN alternativa antes da RN final (saída secreta — spec 006 FR-003): fechar nela também termina a seção. */
+  readonly rnAlternativa?: RNSecao;
 }
 
 export type MotivoRecusa = RegraFaixa | 'noAr' | 'semMira' | 'encerrado' | 'modoPrisma';
@@ -98,6 +100,7 @@ export class Levantamento {
     this.rng = criarRng((this.cfg.semente * 7919 + this.tentativa * 104729 + secao * 15485863) >>> 0);
     this.lances = [];
     this.resultado = null;
+    this.rnFechamento = null;
     const mira = this.cfg.miraInicial ?? 1;
     this.aljava = mira === 1 ? 2 : 1;
     this.modo = 'mira';
@@ -127,15 +130,16 @@ export class Levantamento {
     if (!noChao) return { ok: false, regra: 'noAr' };
     if (this.aljava === null) return { ok: false, regra: 'semMira' };
     const { cfg } = this;
-    const naRn = Math.abs(x - cfg.rnFinal.x) <= TOLERANCIA_RN_M;
-    const xv = naRn ? cfg.rnFinal.x : x;
+    const rn = this.rnPerto(x);
+    const naRn = rn !== null;
+    const xv = rn ? rn.x : x;
     const av = avaliarVante(cfg.terreno, cfg.regras, this.re.x, xv, cfg.rnFinal.x);
     if (!av.ok) return { ok: false, regra: av.regra };
 
     const vante: PontoMudanca = {
-      nome: naRn ? cfg.rnFinal.id : `PM${this.proximoNumero}`,
+      nome: rn ? rn.id : `PM${this.proximoNumero}`,
       x: xv,
-      cotaVerdadeiraM: naRn ? cfg.rnFinal.cota : cfg.terreno.perfil.z(xv)!,
+      cotaVerdadeiraM: rn ? rn.cota : cfg.terreno.perfil.z(xv)!,
       miraId: this.aljava,
       inclinacaoGraus: inclinacaoAoFincar(vxPxQ, cfg.vCorrerPxQ, cfg.regras),
       perturbacaoMm: 0,
@@ -155,15 +159,33 @@ export class Levantamento {
     this.aljava = this.re.miraId;
     this.re = vante;
     this.faixaCache = null;
-    return { ok: true, lance, fechamento: naRn ? this.fechar() : null };
+    return { ok: true, lance, fechamento: naRn ? this.fechar(rn) : null };
   }
 
-  private fechar(): ResultadoFechamento {
+  /** RN de fechamento (final ou alternativa) a até TOLERANCIA_RN_M de x. */
+  private rnPerto(x: number): RNSecao | null {
+    const { rnFinal, rnAlternativa } = this.cfg;
+    if (Math.abs(x - rnFinal.x) <= TOLERANCIA_RN_M) return rnFinal;
+    if (rnAlternativa && Math.abs(x - rnAlternativa.x) <= TOLERANCIA_RN_M) return rnAlternativa;
+    return null;
+  }
+
+  /** RN em que a seção fechou (spec 006: a final ou a alternativa). */
+  rnFechamento: RNSecao | null = null;
+
+  /** Saída pela qual a seção fechou: a RN final ou a alternativa (null se ainda aberta). */
+  get saida(): 'final' | 'alternativa' | null {
+    if (!this.rnFechamento) return null;
+    return this.rnFechamento === this.cfg.rnFinal ? 'final' : 'alternativa';
+  }
+
+  private fechar(rn: RNSecao = this.cfg.rnFinal): ResultadoFechamento {
     const { cfg } = this;
+    this.rnFechamento = rn;
     this.resultado = fecharSecao(
       {
         cotaCalculadaM: cfg.rnInicial.cota + this.desnivelAcumuladoM,
-        cotaConhecidaM: cfg.rnFinal.cota,
+        cotaConhecidaM: rn.cota,
         extensaoKm: this.extensaoKm,
         sigmaPropagadoMm: this.sigmaPropagadoMm,
       },
@@ -171,6 +193,25 @@ export class Levantamento {
     );
     this.aljava = null;
     return this.resultado;
+  }
+
+  /**
+   * PM perturbado (spec 005, FR-004): a bola do tatu ou o Saci moveram a mira que espera a leitura de ré. Soma um
+   * erro sorteado (`erro.perturbacaoPmMm`, sinal aleatório) a esse ponto; o lance seguinte o carrega e é marcado
+   * na caderneta. Sobre uma RN não há erro (o marco é fixo e a mira é recolocada). Uma vez por PM.
+   */
+  perturbarRe():
+    | { readonly ok: true; readonly mm: number }
+    | { readonly ok: false; readonly motivo: 'rn' | 'jaPerturbado' | 'encerrado' } {
+    if (this.resultado) return { ok: false, motivo: 'encerrado' };
+    if (this.lances.length === 0) return { ok: false, motivo: 'rn' };
+    if (this.re.perturbacaoMm !== 0) return { ok: false, motivo: 'jaPerturbado' };
+    const [min, max] = this.cfg.regras.erro.perturbacaoPmMm;
+    const sinal = this.rng.proximo() < 0.5 ? -1 : 1;
+    const mm = Math.round(sinal * this.rng.uniforme(min, max) * 10) / 10;
+    // Novo objeto: o lance anterior (em que este ponto foi vante) não muda.
+    this.re = { ...this.re, perturbacaoMm: mm };
+    return { ok: true, mm };
   }
 
   // ——— Nivelamento trigonométrico (spec 003) ———

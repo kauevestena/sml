@@ -1,0 +1,118 @@
+{
+  "versaoEsquema": 1,
+  "id": "teste-006",
+  "mundo": 0,
+  "nome": {
+    "pt-BR": "Bônus: lagoa",
+    "en": "Bonus: pond"
+  },
+  "regras": {
+    "visadaMaxM": 60
+  },
+  "perfil": {
+    "trechos": [
+      {
+        "vertices": [
+          [0, 100],
+          [60, 100],
+          [100, 100.6],
+          [160, 100.6],
+          [200, 100.2],
+          [260, 100.2]
+        ]
+      }
+    ]
+  },
+  "rns": [
+    {
+      "id": "RN-A",
+      "x": 5,
+      "cota": 100.0,
+      "tipo": "inicial"
+    },
+    {
+      "id": "RN-B",
+      "x": 250,
+      "cota": 100.2,
+      "tipo": "final"
+    }
+  ],
+  "obstaculos": [
+    {
+      "tipo": "agua",
+      "x0": 70,
+      "x1": 76
+    },
+    {
+      "tipo": "agua",
+      "x0": 130,
+      "x1": 134
+    },
+    {
+      "tipo": "lama",
+      "x0": 185,
+      "x1": 188
+    }
+  ],
+  "entidades": [
+    {
+      "tipo": "piquete",
+      "x": 30
+    },
+    {
+      "tipo": "piquete",
+      "x": 32
+    },
+    {
+      "tipo": "piquete",
+      "x": 34
+    },
+    {
+      "tipo": "piquete",
+      "x": 110
+    },
+    {
+      "tipo": "piquete",
+      "x": 112
+    },
+    {
+      "tipo": "piquete",
+      "x": 114
+    },
+    {
+      "tipo": "piquete",
+      "x": 220
+    },
+    {
+      "tipo": "piquete",
+      "x": 222
+    },
+    {
+      "tipo": "piquete",
+      "x": 224
+    },
+    {
+      "tipo": "queroquero",
+      "x": 150
+    },
+    {
+      "tipo": "pernilongos",
+      "x": 200
+    },
+    {
+      "tipo": "caixa",
+      "x": 95,
+      "props": {
+        "conteudo": "repelente"
+      }
+    }
+  ],
+  "inicio": {
+    "xRomario": 8
+  },
+  "limites": {
+    "xMin": 0,
+    "xMax": 260,
+    "zQueda": 95
+  }
+}

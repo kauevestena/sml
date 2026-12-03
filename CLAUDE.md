@@ -14,6 +14,8 @@ Guia para agentes trabalhando neste repositório.
   (Veiga et al. 2012 / NBR 13133). Valores sem fonte são marcados `"tipo": "jogo"`.
 - Parâmetros dos modos (spec 004: vidas, piquetes, colapso por dificuldade) em `public/data/modos.json`, todos
   `tipo jogo`; o `validar-fases` confere a margem do "fantasma" de referência (SC-002).
+- Parâmetros das criaturas e dos EPIs (spec 005) em `public/data/bestiario.json` (tipo jogo); fichas do bestiário
+  e dos EPIs só nos catálogos de i18n. Nenhum animal morre no jogo (SC-001 da 005).
 - Terminologia: **fase** (stage) ≠ **nível** (instrumento). Ver `docs/glossario.md`.
 - Nunca use assets, nomes ou músicas de jogos existentes; registre todo asset em `ASSETS.md`.
 - Atalhos de teclado nunca usam Ctrl/Cmd/Alt.

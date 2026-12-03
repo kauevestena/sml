@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kauevestena.github.io/str/schemas/mapa.schema.json",
+  "title": "Mapa-múndi (spec 006, FR-001)",
+  "type": "object",
+  "required": ["versaoEsquema", "largura", "altura", "mundos", "nos", "arestas"],
+  "additionalProperties": false,
+  "properties": {
+    "versaoEsquema": { "const": 1 },
+    "nota": { "type": "string" },
+    "largura": { "type": "integer", "minimum": 1 },
+    "altura": { "type": "integer", "minimum": 1 },
+    "mundos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "x0", "x1"],
+        "additionalProperties": false,
+        "properties": { "id": { "type": "integer" }, "x0": { "type": "number" }, "x1": { "type": "number" } }
+      }
+    },
+    "nos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "tipo", "mundo", "x", "y"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "tipo": { "enum": ["base", "fase", "passagem"] },
+          "mundo": { "type": "integer" },
+          "x": { "type": "number" },
+          "y": { "type": "number" },
+          "fase": { "type": ["string", "null"], "description": "Arquivo da fase; null = em construção." }
+        }
+      }
+    },
+    "arestas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["de", "para", "revela"],
+        "additionalProperties": false,
+        "properties": {
+          "de": { "type": "string" },
+          "para": { "type": "string" },
+          "revela": {
+            "oneOf": [
+              { "type": "null" },
+              {
+                "type": "object",
+                "required": ["no", "saida"],
+                "additionalProperties": false,
+                "properties": { "no": { "type": "string" }, "saida": { "enum": ["final", "alternativa"] } }
+              }
+            ]
+          },
+          "pontos": {
+            "type": "array",
+            "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+          }
+        }
+      }
+    }
+  }
+}

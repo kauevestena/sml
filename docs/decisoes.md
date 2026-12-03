@@ -90,6 +90,19 @@ Decisões tomadas na implementação, registradas em `specs/004-modos-dificuldad
 | Beco sem saída perto da RN (correção da 002) | Fechar na RN final vale mesmo a menos do lance mínimo (4 m). | Um PM fincado a 1–4 m da RN deixava a faixa vazia. O bug foi achado pelo "fantasma". |
 | Menus | O mouse só muda a seleção quando se move (`pointermove`). | Um menu que abria sob o cursor parado roubava a seleção feita pelo teclado. |
 
+### Spec 005 (bestiário, pisão, tatu-bola e EPIs)
+
+Registradas em `specs/005-inimigos-epi/research.md`:
+
+| Tema | Decisão | Por quê |
+|---|---|---|
+| Boitatá e mula-sem-cabeça | Ficam para a spec 007, junto com as fases do Mundo 2. | São criaturas do Mundo 2 (FR-001), e ainda não há fases do Mundo 2. |
+| Qual mira pode ser perturbada | Só a que espera a próxima leitura de ré. Sobre uma RN não há erro, e a estação total não cai. | A leitura de um lance é calculada na instalação, e o marco da RN é fixo. |
+| Bestiário | Os encontros ficam numa chave global (`str.bestiario`), fora dos saves. | É conteúdo didático, não progresso, e um save não deve alterar o outro (004 SC-004). |
+| Repelente | Aparece como "proteção complementar", com a ressalva de que não é EPI da NR-6. | Correção didática (Princípio I). |
+| Contato com a bola rolando | Não fere Romário. | Simplicidade: a bola serve para chutar e afugentar. |
+| Teste sem colapso | `&semColapso` desliga a frente, só no modo e2e. | No Difícil, o colapso chega à RN-A em cerca de 5 s, pouco para testar as criaturas. |
+
 ### Spec 009 (disputa em tela dividida) — 2026-12-03
 
 Pedido do autor ("no fim da fila"): modo de tela dividida com desafiante e três modos de disputa; personagens

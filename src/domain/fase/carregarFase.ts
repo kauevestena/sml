@@ -3,6 +3,7 @@
  * Validação estrutural + consistência geométrica; o esquema JSON completo é verificado nos testes e no
  * script `npm run validar-fases` (Ajv).
  */
+import { ehConteudoCaixa, ehTipoCriatura } from '../inimigos/parametros.ts';
 import { criarMundo, type Mundo, type PlataformaDef } from '../terreno/mundo.ts';
 import { Perfil, type PontoXZ } from '../terreno/perfil.ts';
 
@@ -39,7 +40,12 @@ export interface FaseDef {
     readonly zTopo: number;
   }[];
   readonly abismos?: readonly { readonly id: string; readonly x0: number; readonly x1: number }[];
-  readonly entidades?: readonly { readonly tipo: string; readonly x: number; readonly z?: number }[];
+  readonly entidades?: readonly {
+    readonly tipo: string;
+    readonly x: number;
+    readonly z?: number;
+    readonly props?: Readonly<Record<string, unknown>>;
+  }[];
   readonly inicio: { readonly xRomario: number };
   readonly limites: { readonly xMin: number; readonly xMax: number; readonly zQueda: number };
 }
@@ -96,6 +102,14 @@ export function carregarFase(dado: unknown): FaseCarregada {
   const finais = def.rns.filter((r) => r.tipo === 'final');
   exigir(iniciais.length === 1, `Fase ${def.id}: deve haver exatamente uma RN inicial.`);
   exigir(finais.length === 1, `Fase ${def.id}: deve haver exatamente uma RN final.`);
+  // RN alternativa (saída secreta — spec 006 FR-003): no máximo uma, entre a inicial e a final.
+  const alternativas = def.rns.filter((r) => r.tipo === 'alternativa');
+  exigir(alternativas.length <= 1, `Fase ${def.id}: no máximo uma RN alternativa.`);
+  for (const rn of alternativas)
+    exigir(
+      rn.x > iniciais[0]!.x && rn.x < finais[0]!.x,
+      `Fase ${def.id}: RN alternativa ${rn.id} fora do trecho entre a RN inicial e a final.`,
+    );
   // RNs intermediárias (checkpoints — spec 004 FR-007) ficam entre a inicial e a final.
   for (const rn of def.rns.filter((r) => r.tipo === 'intermediaria'))
     exigir(
@@ -125,6 +139,25 @@ export function carregarFase(dado: unknown): FaseCarregada {
     `Fase ${def.id}: limites menores que o perfil.`,
   );
   exigir(perfil.z(def.inicio.xRomario) !== null, `Fase ${def.id}: Romário começa fora do terreno.`);
+
+  // Entidades (specs 004/005): piquetes, caixas de equipamento e criaturas do bestiário.
+  for (const e of def.entidades ?? []) {
+    const onde = `Fase ${def.id}: entidade ${e.tipo} em x = ${String(e.x)}`;
+    exigir(
+      e.tipo === 'piquete' || e.tipo === 'caixa' || ehTipoCriatura(e.tipo),
+      `${onde}: tipo desconhecido.`,
+    );
+    exigir(ehNumero(e.x) && e.x >= def.limites.xMin && e.x <= def.limites.xMax, `${onde}: fora dos limites.`);
+    if (e.tipo === 'caixa')
+      exigir(
+        ehConteudoCaixa(e.props?.conteudo),
+        `${onde}: props.conteudo deve ser perneira, luvas ou repelente.`,
+      );
+    if (e.tipo === 'formigueiro')
+      exigir(ehNumero(e.props?.ate) && e.props.ate > e.x, `${onde}: props.ate deve ser maior que x.`);
+    if (e.tipo === 'caixa' || e.tipo === 'formigueiro' || e.tipo === 'tatu' || e.tipo === 'queroquero')
+      exigir(perfil.z(e.x) !== null, `${onde}: precisa de chão.`);
+  }
 
   const plataformas = def.plataformas ?? [];
   for (const p of plataformas) {

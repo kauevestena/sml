@@ -7,9 +7,9 @@ nivelamento geométrico pelo método das visadas iguais e nivelamento trigonomé
 trigonometric leveling.* [English below](#english).
 
 > **Status**: specs 001 (fundação de plataforma), 002 (nivelamento geométrico por visadas iguais), 003
-> (nivelamento trigonométrico para atravessar abismos) e 004 (modos, dificuldades, vidas e checkpoints)
-> implementadas.
-> - **Fases de teste:** plataforma, nivelamento, abismo e travessia longa (com RN intermediária).
+> (nivelamento trigonométrico para atravessar abismos), 004 (modos, dificuldades, vidas e checkpoints) e
+> 005 (bestiário do Mundo 1 e EPIs) implementadas.
+> - **Fases de teste:** plataforma, nivelamento, abismo, travessia longa (com RN intermediária) e bestiário.
 > - **Nivelamento geométrico:** miras que se alternam, Lagartonho montando o nível no ponto médio, leituras
 >   simuladas com erros, fechamento na RN final com tolerância n·√k e caderneta em CSV.
 > - **Abismos:** fita zebrada; bastão com prisma arremessado para a zona-alvo e estação total sobre o último PM,
@@ -18,9 +18,15 @@ trigonometric leveling.* [English below](#english).
 >   - dois saves independentes, Treinamento (sem perigos) e Speedrun;
 >   - no Speedrun, o terreno desaba atrás de Romário em Fácil, Médio ou Difícil;
 >   - vidas, piquetes, checkpoint nas RNs intermediárias e recordes locais.
+> - **Bestiário (Speedrun Difícil):**
+>   - tatu-bola, quero-quero, saúvas, pernilongos, marimbondos e o Saci;
+>   - pisar afugenta, e o tatu-bola enrola e vira bola de chutar;
+>   - a bola e o Saci perturbam o PM;
+>   - perneira, luvas de raspa e repelente saem de caixas de equipamento;
+>   - fichas de EPIs e de criaturas.
 > - **Arte:** pixel art de 16 bits própria (cerrado, obra e topografia).
 >
-> Próxima etapa: spec 005 (inimigos e EPIs).
+> Próxima etapa: spec 006 (mapa-múndi).
 > Desenvolvimento orientado por specs com [GitHub Spec Kit](https://github.github.com/spec-kit/).
 >
 > **Jogar**: <https://kauevestena.github.io/str/> (publicado pelo GitHub Actions a cada merge na `main`).
@@ -83,6 +89,7 @@ Para ir direto a uma fase, use `?fase=<id>`:
 | `teste-002` | Nivelamento geométrico |
 | `teste-003` | Abismo (nivelamento trigonométrico) |
 | `teste-004` | Travessia longa, com RN intermediária, abismo e piquetes |
+| `teste-005` | Bestiário do Mundo 1 e caixas de equipamento (as criaturas só aparecem no Speedrun Difícil) |
 
 - **Modo:** o acesso direto abre no Treinamento; `&modo=speedrun&dificuldade=facil|medio|dificil` joga no
   Speedrun.
@@ -118,11 +125,19 @@ Modos (spec 004):
   - fechar a seção numa RN intermediária cria um checkpoint;
   - 100 piquetes dão +1 vida.
 
+Bestiário (spec 005, só no Speedrun Difícil):
+- **Pisão:** pular sobre o tatu-bola o faz enrolar; encostar na bola a chuta.
+- **Quero-quero:** pisado no chão, ele foge voando.
+- **Sem pisão:** saúvas, pernilongos e marimbondos não podem ser pisados.
+- **Saci:** passe por ele em disparada para desfazer o redemoinho antes que ele mexa na mira de ré.
+- **Caixas de equipamento:** abrem com X (botão de ação) e dão perneira, luvas de raspa ou repelente.
+- **Fichas:** em "EPIs e bestiário", na pausa ou na lista de fases.
+
 ## Como contribuir (Spec Kit)
 
 As skills do Spec Kit estão em `.claude/skills/` (Claude Code). Fluxo por feature:
 `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement`.
-As specs 001–004 estão implementadas. A próxima é a 005; as specs 005–009 ainda precisam de plano e tarefas.
+As specs 001–005 estão implementadas. A próxima é a 006; as specs 006–009 ainda precisam de plano e tarefas.
 
 ## Pendências / Open questions
 
@@ -139,7 +154,8 @@ line: plant the foresight staff inside the highlighted valid zone, and your part
 sets up the level at the midpoint, reads both staffs and computes the height difference. From stage 3 on, chasms
 require **trigonometric leveling** with a prism pole and a total station. Reaching the final benchmark yields the
 field book, the misclosure and the allowable tolerance. Modes: Training, and Speedrun (the world collapses behind
-you) in Easy/Medium/Hard (Hard will add Brazilian wildlife and folklore enemies). Each mode has its own save, with
+you) in Easy/Medium/Hard; Hard adds Brazilian wildlife and folklore (three-banded armadillo, lapwing,
+leaf-cutter ants, mosquitoes, wasps and the Saci whirlwind) and PPE power-ups from equipment boxes. Each mode has its own save, with
 lives, checkpoints at intermediate benchmarks and local records. Built with Phaser 4 + TypeScript, hosted on
 GitHub Pages. Specs (in Portuguese) live in [`specs/`](specs/); project principles in the
 [constitution](.specify/memory/constitution.md).

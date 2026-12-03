@@ -9,6 +9,7 @@ import {
   criarEstado,
   ENTRADA_NEUTRA,
   passo,
+  quicar,
   reposicionar,
   type EstadoJogador,
 } from '../../domain/fisica/controlador.ts';
@@ -35,6 +36,26 @@ import {
   type MotivoDerrota,
 } from '../../domain/modos/colapso.ts';
 import {
+  afugentar,
+  atualizarCriaturas,
+  criarCriaturas,
+  encontradas,
+  type Criatura,
+} from '../../domain/inimigos/criaturas.ts';
+import {
+  avancarEPI,
+  caixaAoAlcance,
+  caixasDaFase,
+  criarEPI,
+  receberEPI,
+  sofrerDano,
+  type CaixaEquipamento,
+  type EstadoEPI,
+} from '../../domain/inimigos/epi.ts';
+import { interagir } from '../../domain/inimigos/interacoes.ts';
+import { carregarBestiario, type ParametrosBestiario } from '../../domain/inimigos/parametros.ts';
+import { CHAVE_BESTIARIO, lerBestiario, registrarEncontros } from '../../domain/progresso/bestiario.ts';
+import {
   regrasDaPartida,
   type Dificuldade,
   type Modo,
@@ -57,6 +78,7 @@ import { ORIGEM_Y_PE } from '../arte/romario.ts';
 import { CameraClassica } from '../camera/cameraClassica.ts';
 import { CHAVE_CONTEXTO, type Contexto } from '../contexto.ts';
 import { PassoFixo } from '../loop/passoFixo.ts';
+import { ControleCriaturas } from '../inimigos/ControleCriaturas.ts';
 import { ControleLevantamento, fmt } from '../nivelamento/ControleLevantamento.ts';
 import { MiniPerfil } from '../nivelamento/MiniPerfil.ts';
 import { TelaResultado } from '../nivelamento/Resultado.ts';
@@ -72,6 +94,23 @@ import { Hud } from './Hud.ts';
 import { TelaPausa } from './Pausa.ts';
 
 const QUADROS_ATE_REAPARECER = 45;
+
+/** Chaves globais do localStorage (bestiário — spec 005); falhas são ignoradas. */
+function lerGlobal(chave: string): string | null {
+  try {
+    return window.localStorage.getItem(chave);
+  } catch {
+    return null;
+  }
+}
+
+function gravarGlobal(chave: string, valor: string): void {
+  try {
+    window.localStorage.setItem(chave, valor);
+  } catch {
+    // Armazenamento indisponível: segue sem registrar.
+  }
+}
 const DT = 1 / 60;
 
 /** O que sobrevive a uma derrota ou a uma seção rejeitada (spec 004, research §7). */
@@ -135,6 +174,16 @@ export class CenaFase extends Phaser.Scene {
   /** Derrotado (Speedrun) ou recomeçando a seção: a física para até a cena reiniciar. */
   private derrotado = false;
   private concluida = false;
+  // Bestiário e EPIs (spec 005): só há criaturas e caixas no Speedrun Difícil.
+  private bestiario!: ParametrosBestiario;
+  private criaturas: Criatura[] = [];
+  private caixas: CaixaEquipamento[] = [];
+  private readonly caixasAbertas = new Set<string>();
+  private epi: EstadoEPI = criarEPI();
+  private controleCriaturas: ControleCriaturas | null = null;
+  private nevoa: Phaser.GameObjects.Image | null = null;
+  private texturaRomario = 'romario';
+  private zAnterior = 0;
   private retomadoEm = Number.NEGATIVE_INFINITY;
   private limpar: (() => void)[] = [];
   /** Histórico de pausas (origem), exposto só no modo e2e para depuração. */
@@ -163,6 +212,13 @@ export class CenaFase extends Phaser.Scene {
     this.spritesPiquete.clear();
     this.derrotado = false;
     this.concluida = false;
+    this.criaturas = [];
+    this.caixas = [];
+    this.caixasAbertas.clear();
+    this.epi = criarEPI();
+    this.controleCriaturas = null;
+    this.nevoa = null;
+    this.texturaRomario = 'romario';
     this.controle = null;
     this.miniPerfil = null;
     this.resultado = null;
@@ -182,6 +238,7 @@ export class CenaFase extends Phaser.Scene {
     const base = import.meta.env.BASE_URL;
     this.load.json('fisica', `${base}data/fisica.json`);
     this.load.json('regras', `${base}data/regras.json`);
+    this.load.json('bestiario', `${base}data/bestiario.json`);
     this.load.json(`fase:${this.faseId}`, `${base}data/fases/${this.faseId}.json`);
   }
 
@@ -193,6 +250,7 @@ export class CenaFase extends Phaser.Scene {
       this.p = paraPontoFixo(validarParametrosFisica(this.cache.json.get('fisica')));
       this.fase = carregarFase(this.cache.json.get(`fase:${this.faseId}`));
       regras = resolverRegras(carregarRegras(this.cache.json.get('regras')), this.fase.def.regras);
+      this.bestiario = carregarBestiario(this.cache.json.get('bestiario'));
     } catch (erro) {
       this.mostrarErro((erro as Error).message);
       return;
@@ -245,9 +303,12 @@ export class CenaFase extends Phaser.Scene {
     // Levantamento (specs 002 e 003) em toda fase com nivelamento; fases só de plataforma declaram "nivelamento": false.
     if (this.nivelamento) this.iniciarLevantamento(regras, this.nivelamento);
     this.criarPiquetes();
-    // Frente de colapso (Speedrun): parte do xMin da fase ou atrás do checkpoint (FR-003).
+    this.criarCriaturas();
+    // Frente de colapso (Speedrun): parte do xMin da fase ou atrás do checkpoint (FR-003). No modo e2e,
+    // `&semColapso` a desliga para testar outras mecânicas do Speedrun sem pressa.
     const c = this.partida.colapso;
-    if (c) {
+    const semColapso = this.ctx.e2e && new URLSearchParams(window.location.search).has('semColapso');
+    if (c && !semColapso) {
       const x0 = xInicialFrente(def.limites.xMin, checkpoint?.x ?? null, this.ctx.modos!.recuoCheckpointM);
       this.frente = criarFrente(x0, c);
       this.colapso = new RenderColapso(this, objetos, topoDaFase(this.fase));
@@ -295,6 +356,15 @@ export class CenaFase extends Phaser.Scene {
           concluida: this.concluida,
           checkpoint: this.nivelamento?.checkpoint?.id ?? null,
           mostrarMotivos: this.save.mostrarMotivos,
+          epi: { ...this.epi },
+          caixasAbertas: [...this.caixasAbertas],
+          criaturas: this.criaturas.map((c) => ({
+            id: c.id,
+            tipo: c.tipo,
+            estado: c.estado,
+            x: c.x,
+            z: c.z,
+          })),
         }),
         resultadoAberto: () => this.resultado !== null,
         idioma: idiomaAtual,
@@ -319,6 +389,8 @@ export class CenaFase extends Phaser.Scene {
     this.sprite.setPosition(Math.round(x / SUB), Math.round(y / SUB));
     this.sprite.setFlipX(this.jogador.direcao < 0);
     this.sprite.setFrame(this.quadroDoSprite());
+    this.desenharEPI();
+    this.controleCriaturas?.atualizar(this.criaturas, delta);
     this.camera.atualizar(this.alvoCamera());
     this.aplicarCamera();
     this.fundo.atualizar(this.camera.scrollX, this.camera.scrollY, delta);
@@ -351,6 +423,7 @@ export class CenaFase extends Phaser.Scene {
       tempoS: this.tempoS,
       vidas: this.partida.vidas ? this.save.vidas : null,
       piquetes: this.save.piquetes,
+      epi: this.criaturas.length || this.caixas.length ? this.linhaEPI() : null,
       colapso: !f
         ? null
         : emGraca(f)
@@ -381,6 +454,7 @@ export class CenaFase extends Phaser.Scene {
     const c = this.controle;
     // Enquanto mira o arremesso (spec 003), Romário fica parado e cima/baixo ajustam o ângulo.
     const fisica = c?.mirando ? ENTRADA_NEUTRA : entrada.paraFisica(apertos);
+    this.zAnterior = this.fase.mundo.zDeY(this.jogador.y);
     const eventos = passo(this.jogador, fisica, this.p, this.fase.mundo);
     if (c) {
       if (apertos.has('instalar')) c.apertarInstalar(this.jogador);
@@ -394,6 +468,8 @@ export class CenaFase extends Phaser.Scene {
     if (!this.terminou) this.tempoS += DT;
     this.efeitos(eventos);
     this.recolherPiquetes();
+    if (!this.terminou && (this.criaturas.length || this.caixas.length) && this.passoBestiario(apertos))
+      return;
 
     // Frente de colapso (Speedrun): derrota se alcançar a mira protegida ou Romário (FR-004).
     const f = this.frente;
@@ -475,6 +551,166 @@ export class CenaFase extends Phaser.Scene {
       });
       this.spritesPiquete.set(pq.id, sp);
     }
+  }
+
+  // ——— Bestiário e EPIs (spec 005) ———
+
+  private criarCriaturas(): void {
+    const { def, perfil } = this.fase;
+    const ativas = entidadesAtivas(def.entidades ?? [], this.partida);
+    this.criaturas = criarCriaturas(ativas, perfil);
+    this.caixas = caixasDaFase(ativas, perfil);
+    if (this.criaturas.length === 0 && this.caixas.length === 0) return;
+    this.controleCriaturas = new ControleCriaturas(
+      this,
+      this.fase,
+      this.criaturas,
+      this.caixas,
+      topoDaFase(this.fase),
+    );
+    this.nevoa = this.add
+      .image(0, 0, 'nevoa')
+      .setOrigin(0.5, 1)
+      .setDepth(PROFUNDIDADE.jogador + 1)
+      .setVisible(false);
+  }
+
+  /** Um passo das criaturas, das caixas e dos EPIs; devolve true se Romário foi derrotado. */
+  private passoBestiario(apertos: ReadonlySet<string>): boolean {
+    const { mundo, perfil, def } = this.fase;
+    const j = this.jogador;
+    const p = this.bestiario;
+    const x = mundo.metrosDeX(j.x);
+    const z = mundo.zDeY(j.y);
+    avancarEPI(this.epi, DT);
+
+    // Caixa de equipamento: botão de ação (correr) no chão, perto dela (FR-007).
+    if (apertos.has('correr') && j.noChao) {
+      const caixa = caixaAoAlcance(this.caixas, this.caixasAbertas, x, z, p);
+      if (caixa) {
+        this.caixasAbertas.add(caixa.id);
+        receberEPI(this.epi, caixa.conteudo, p);
+        this.controleCriaturas?.abrirCaixa(caixa.id);
+        this.hud.avisar(`${t(`epi.${caixa.conteudo}.nome`)}! ${t(`epi.${caixa.conteudo}.funcao`)}`, 6000);
+      }
+    }
+
+    // Os animais fogem do desmoronamento (Speedrun).
+    const f = this.frente;
+    if (f && !emGraca(f))
+      for (const c of this.criaturas)
+        if (c.x < f.x + 1 && c.estado !== 'fugindo' && c.estado !== 'fora' && c.estado !== 'carregada')
+          afugentar(c, f.x - 10);
+
+    const disparada = j.estado === 'disparada';
+    const eventosCriaturas = atualizarCriaturas(
+      this.criaturas,
+      {
+        perfil,
+        xMin: def.limites.xMin,
+        xMax: def.limites.xMax,
+        romario: { x, z, dir: j.direcao, disparada },
+        repelente: this.epi.repelenteS > 0,
+        xMiraEmEspera: this.controle?.xMiraEmEspera ?? null,
+      },
+      p,
+      DT,
+    );
+    for (const ev of eventosCriaturas)
+      if (ev.tipo === 'perturbou') this.perturbar(ev.x, ev.id.startsWith('saci'));
+
+    // Lagartonho pula a bola do tatu que passa por ele.
+    const lagarto = this.controle?.xLagartoM;
+    if (lagarto !== undefined)
+      for (const c of this.criaturas)
+        if (c.tipo === 'tatu' && c.estado === 'rolando' && Math.abs(c.x - lagarto) < 0.6)
+          this.controle!.pularNoLugar();
+
+    const eventos = interagir(
+      this.criaturas,
+      {
+        x,
+        z,
+        zAnterior: this.zAnterior,
+        caindo: j.vy > 0 && !j.noChao,
+        noChao: j.noChao,
+        disparada,
+        dir: j.direcao,
+      },
+      this.epi,
+      this.ctx.entrada.ativa('correr'),
+      perfil,
+      p,
+    );
+    let quicou = false;
+    for (const ev of eventos) {
+      if (ev.tipo === 'pisou' && !quicou) {
+        quicou = true;
+        quicar(j, this.p, this.ctx.entrada.ativa('pular'), p.epi.quiqueSemPulo);
+        this.poeira(j.x / SUB, j.y / SUB, 0);
+      } else if (ev.tipo === 'dissipou') this.hud.avisar(t('saci.risada'), 3000);
+      else if (ev.tipo === 'dano') {
+        const r = sofrerDano(this.epi, p);
+        if (r === 'perneira') this.hud.avisar(t('epi.perneiraPerdida'), 3000);
+        else if (r === 'derrota') {
+          this.derrota('dano');
+          return true;
+        }
+      }
+    }
+
+    // Primeiro encontro com cada criatura: dica e registro no bestiário (FR-009).
+    if (this.quadros % 15 === 0) {
+      const vistos = encontradas(this.criaturas, { x, z }, 12);
+      if (vistos.length) {
+        const r = registrarEncontros(lerBestiario(lerGlobal(CHAVE_BESTIARIO)), vistos);
+        if (r.novos.length) {
+          gravarGlobal(CHAVE_BESTIARIO, JSON.stringify(r.registro));
+          this.hud.avisar(t(`encontro.${r.novos[0]!}`), 6000);
+        }
+      }
+    }
+    return false;
+  }
+
+  /** Bola do tatu ou Saci alcançou a mira de ré em espera (FR-004). */
+  private perturbar(xMira: number, saci: boolean): void {
+    const c = this.controle;
+    if (!c || c.xMiraEmEspera === null || Math.abs(c.xMiraEmEspera - xMira) > 0.6) return;
+    const r = c.lev.perturbarRe();
+    if (r.ok) {
+      c.balancarMiraRe();
+      this.hud.avisar(t(saci ? 'perturbacao.saci' : 'perturbacao.tatu', { mm: fmt(r.mm, 1, true) }), 7000);
+    } else if (r.motivo === 'rn') {
+      c.balancarMiraRe();
+      this.hud.avisar(t('perturbacao.rn'), 4000);
+    }
+  }
+
+  /** Sprite de Romário com os EPIs complementares, piscando enquanto invulnerável; névoa do repelente. */
+  private desenharEPI(): void {
+    const e = this.epi;
+    const textura =
+      e.perneira && e.luvas ? 'romario-pl' : e.perneira ? 'romario-p' : e.luvas ? 'romario-l' : 'romario';
+    if (textura !== this.texturaRomario) {
+      this.texturaRomario = textura;
+      this.sprite.setTexture(textura, this.quadroDoSprite());
+    }
+    this.sprite.setAlpha(e.invulneravelS > 0 && Math.floor(e.invulneravelS * 12) % 2 === 0 ? 0.35 : 1);
+    this.nevoa
+      ?.setVisible(e.repelenteS > 0)
+      .setPosition(this.sprite.x, this.sprite.y + 3)
+      .setAlpha(0.5 + 0.3 * Math.sin(this.quadros / 6));
+  }
+
+  private linhaEPI(): string | null {
+    const e = this.epi;
+    const itens = [
+      ...(e.perneira ? [t('hud.epiPerneira')] : []),
+      ...(e.luvas ? [t('hud.epiLuvas')] : []),
+      ...(e.repelenteS > 0 ? [t('hud.epiRepelente', { s: Math.ceil(e.repelenteS) })] : []),
+    ];
+    return itens.length ? t('hud.epi', { lista: itens.join(' · ') }) : null;
   }
 
   /** Coleta piquetes ao toque; a cada 100, +1 vida no Speedrun (US4.3). */
@@ -742,6 +978,7 @@ export class CenaFase extends Phaser.Scene {
     this.resultado?.fechar();
     this.resultado = null;
     this.controle?.destruir();
+    this.controleCriaturas?.destruir();
     this.miniPerfil?.destruir();
     this.hud?.destruir();
     for (const fn of this.limpar) fn();

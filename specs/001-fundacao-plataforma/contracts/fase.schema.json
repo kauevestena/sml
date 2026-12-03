@@ -234,7 +234,7 @@
     },
     "entidades": {
       "type": "array",
-      "description": "Inimigos, caixas de equipamento, piquetes (specs 005/007).",
+      "description": "Piquetes (spec 004), caixas de equipamento e criaturas do Mundo 1 (spec 005). Formigueiro: props.ate; caixa: props.conteudo.",
       "items": {
         "type": "object",
         "required": [
@@ -243,7 +243,16 @@
         ],
         "properties": {
           "tipo": {
-            "type": "string"
+            "enum": [
+              "piquete",
+              "caixa",
+              "tatu",
+              "queroquero",
+              "formigueiro",
+              "pernilongos",
+              "marimbondos",
+              "saci"
+            ]
           },
           "x": {
             "type": "number"

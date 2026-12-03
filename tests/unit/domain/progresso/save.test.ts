@@ -26,7 +26,7 @@ describe('save novo (FR-009, US5)', () => {
       piquetes: 0,
       ultimaDificuldade: 'facil',
       mostrarMotivos: true,
-      mapa: { posicao: null, concluidas: [] },
+      mapa: { posicao: null, concluidas: [], saidas: [], arestasVistas: [] },
       recordes: {},
     });
     expect(sr.tipo).toBe('speedrun');
@@ -73,7 +73,12 @@ describe('leitura segura (SC-003; edge case da 006)', () => {
     expect(s.piquetes).toBe(0);
     expect(s.ultimaDificuldade).toBe('facil');
     expect(s.mostrarMotivos).toBe(false);
-    expect(s.mapa).toEqual({ posicao: null, concluidas: ['teste-001', 'teste-002'] });
+    expect(s.mapa).toEqual({
+      posicao: null,
+      concluidas: ['teste-001', 'teste-002'],
+      saidas: ['teste-001:final', 'teste-002:final'],
+      arestasVistas: [],
+    });
     expect(s.recordes).toEqual({ 'teste-001': { facil: { tempoS: 50, estrelas: 3, data: '2026-12-01' } } });
   });
 
@@ -150,11 +155,16 @@ describe('recordes e conclusão (FR-009, FR-010, US5.2, US5.3)', () => {
     expect(s.recordes['teste-002']?.facil?.tempoS).toBe(90);
   });
 
-  it('concluir marca a fase e a posição no mapa só neste save, sem duplicar', () => {
+  it('concluir marca a fase e a saída só neste save, sem duplicar', () => {
     let s = saveNovo('treinamento', p);
     s = registrarConclusao(s, 'teste-001', 'treinamento', { tempoS: 20, estrelas: 0 }, '2026-12-02').save;
     s = registrarConclusao(s, 'teste-001', 'treinamento', { tempoS: 19, estrelas: 0 }, '2026-12-02').save;
-    expect(s.mapa).toEqual({ posicao: 'teste-001', concluidas: ['teste-001'] });
+    expect(s.mapa).toEqual({
+      posicao: null,
+      concluidas: ['teste-001'],
+      saidas: ['teste-001:final'],
+      arestasVistas: [],
+    });
     expect(saveNovo('speedrun', p).mapa.concluidas).toEqual([]);
   });
 

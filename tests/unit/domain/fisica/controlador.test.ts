@@ -194,3 +194,18 @@ describe('controlador — reposicionamento', () => {
     expect(() => criarEstado(mundo, 15)).toThrow();
   });
 });
+
+describe('quicar no pisão (spec 005)', () => {
+  it('segurando o pulo, sobe como num pulo; sem segurar, 70 %', async () => {
+    const { quicar } = await import('../../../../src/domain/fisica/controlador.ts');
+    const e1 = criarEstado(mundoPlano(), 10);
+    const e2 = criarEstado(mundoPlano(), 10);
+    quicar(e1, P, true, 0.7);
+    quicar(e2, P, false, 0.7);
+    expect(e1.vy).toBeLessThan(0);
+    expect(e1.noChao).toBe(false);
+    expect(e1.pulando).toBe(true);
+    expect(e2.vy).toBe(Math.round(e1.vy * 0.7));
+    expect(e2.pulando).toBe(false);
+  });
+});

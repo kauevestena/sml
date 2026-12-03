@@ -15,6 +15,8 @@ export interface SecaoDef {
   readonly indice: number;
   readonly rnInicial: RNSecao;
   readonly rnFinal: RNSecao;
+  /** Saída secreta (spec 006): RN alternativa dentro da última seção. */
+  readonly rnAlternativa?: RNSecao;
 }
 
 export interface SecaoFechada {
@@ -55,7 +57,15 @@ export function secoesDaFase(rns: readonly RNDef[]): SecaoDef[] {
     .filter((r) => r.tipo === 'intermediaria' && r.x > ini.x && r.x < fim.x)
     .sort((a, b) => a.x - b.x);
   const marcos = [ini, ...meio, fim].map(rnSecao);
-  return marcos.slice(1).map((rnFinal, i) => ({ indice: i, rnInicial: marcos[i]!, rnFinal }));
+  const secoes: SecaoDef[] = marcos
+    .slice(1)
+    .map((rnFinal, i) => ({ indice: i, rnInicial: marcos[i]!, rnFinal }));
+  // RN alternativa (saída secreta — spec 006 FR-003): só na última seção, entre a RN de partida e a final.
+  const alt = rns.find((r) => r.tipo === 'alternativa');
+  const ultima = secoes.at(-1)!;
+  if (alt && alt.x > ultima.rnInicial.x && alt.x < ultima.rnFinal.x)
+    secoes[secoes.length - 1] = { ...ultima, rnAlternativa: rnSecao(alt) };
+  return secoes;
 }
 
 const PIOR: readonly Situacao[] = ['aprovado', 'foraTolerancia', 'rejeitado'];
@@ -65,6 +75,8 @@ export class NivelamentoFase {
   readonly secoes: readonly SecaoDef[];
   readonly fechadas: SecaoFechada[];
   atual: Levantamento;
+  /** Saída pela qual a fase terminou (spec 006): null enquanto não termina. */
+  saidaFase: 'final' | 'alternativa' | null = null;
 
   constructor(cfg: ConfigNivelamentoFase) {
     this.cfg = cfg;
@@ -90,6 +102,7 @@ export class NivelamentoFase {
       lancesAnteriores: this.fechadas.reduce((n, f) => n + f.lances.length, 0),
       miraInicial,
       secao: indice,
+      rnAlternativa: secao.rnAlternativa,
     });
   }
 
@@ -102,6 +115,11 @@ export class NivelamentoFase {
     return this.indice === this.secoes.length - 1;
   }
 
+  /** A seção atual termina a fase se fechar agora (última seção, ou fechou na RN alternativa). */
+  get terminaAoFechar(): boolean {
+    return this.ultima || this.atual.saida === 'alternativa';
+  }
+
   /** RN final da última seção concluída (onde Romário reaparece — US4.1), ou null. */
   get checkpoint(): RNSecao | null {
     return this.fechadas.length > 0 && this.fechadas.length < this.secoes.length
@@ -112,19 +130,22 @@ export class NivelamentoFase {
   /** Conclui a seção fechada (aprovada ou fora da tolerância) e abre a próxima, se houver. */
   concluirSecao(): 'proxima' | 'fim' {
     const lev = this.atual;
-    if (this.fechadas.length >= this.secoes.length) throw new Error('Fase já concluída.');
+    if (this.fechadas.length >= this.secoes.length || this.saidaFase) throw new Error('Fase já concluída.');
     if (!lev.resultado) throw new Error('Seção aberta: feche na RN antes de concluir.');
     if (lev.resultado.situacao === 'rejeitado') throw new Error('Seção rejeitada: recomece na RN inicial.');
     this.fechadas.push({
       indice: this.indice,
       rnInicial: lev.cfg.rnInicial,
-      rnFinal: lev.cfg.rnFinal,
+      rnFinal: lev.rnFechamento ?? lev.cfg.rnFinal,
       lances: [...lev.lances],
       resultado: lev.resultado,
       tentativa: lev.tentativa,
       miraNaRnFinal: lev.re.miraId,
     });
-    if (this.fechadas.length === this.secoes.length) return 'fim';
+    if (this.fechadas.length === this.secoes.length || lev.saida === 'alternativa') {
+      this.saidaFase = lev.saida ?? 'final';
+      return 'fim';
+    }
     this.atual = this.abrir(this.fechadas.length, 1);
     return 'proxima';
   }
@@ -132,6 +153,10 @@ export class NivelamentoFase {
   /** Seção rejeitada (002 FR-017c): recomeça na sua RN inicial, com nova tentativa. */
   reiniciarSecao(): void {
     this.atual.reiniciarSecao();
+  }
+
+  get terminada(): boolean {
+    return this.saidaFase !== null || this.fechadas.length === this.secoes.length;
   }
 
   /** Para reiniciar a fase no checkpoint depois de uma derrota (research §7). */
@@ -142,14 +167,13 @@ export class NivelamentoFase {
   /** Lances de todas as seções: as fechadas e a atual (se ainda aberta). */
   get lancesTodos(): Lance[] {
     const fechados = this.fechadas.flatMap((f) => f.lances);
-    return this.fechadas.length === this.secoes.length ? fechados : [...fechados, ...this.atual.lances];
+    return this.terminada ? fechados : [...fechados, ...this.atual.lances];
   }
 
   /** Caderneta da fase: cada seção recomeça na cota conhecida da sua RN. */
   linhasCaderneta(): LinhaCaderneta[] {
     const linhas = this.fechadas.flatMap((f) => linhasCaderneta(f.rnInicial.cota, f.lances));
-    if (this.fechadas.length < this.secoes.length)
-      linhas.push(...linhasCaderneta(this.atual.cfg.rnInicial.cota, this.atual.lances));
+    if (!this.terminada) linhas.push(...linhasCaderneta(this.atual.cfg.rnInicial.cota, this.atual.lances));
     return linhas;
   }
 

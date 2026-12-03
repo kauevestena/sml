@@ -88,7 +88,7 @@ export function linhasCaderneta(cotaInicialM: number, lances: readonly Lance[]):
         distVM: l.dhM,
         verifReMm: null,
         verifVMm: null,
-        alertas: [],
+        alertas: l.pontoRe.perturbacaoMm ? ['perturbado'] : [],
         diM: l.diM,
         zDms: formatarDms(l.zenitalGraus),
         hiM: l.hiM,
