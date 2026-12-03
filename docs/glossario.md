@@ -57,6 +57,9 @@ quando aplicável.
 | Piquete | Stake | Coletável (100 = 1 vida). |
 | Pisão | Stomp | Pular sobre um animal pisável: ele foge (o tatu-bola enrola); nenhum animal morre (spec 005). |
 | Caixa de equipamento | Equipment box | Caixa aberta com o botão de ação que dá um EPI complementar (spec 005). |
+| Mapa-múndi | World map | Vista de cima com os caminhos entre as fases; caminhos se revelam ao concluir fases (spec 006). |
+| Base de campo | Field camp | Nó inicial do mapa: opções, bestiário, glossário, tutorial e saves (spec 006). |
+| Saída alternativa | Secret exit | Fechar o nivelamento numa RN alternativa abre um ramo bônus do mapa (spec 006). |
 | PM perturbado | Disturbed turning point | Ponto de mudança movido entre a leitura de vante e a de ré; erro no lance (spec 005). |
 | Save | Save file | Progresso independente: um para Treinamento e outro para Speedrun (spec 004). |
 | EPI | PPE | Equipamento de proteção individual (NR-6). |

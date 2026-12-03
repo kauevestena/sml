@@ -36,6 +36,16 @@ import {
   QUADROS_TATU,
   trilhaFormigas,
 } from './criaturas.ts';
+import {
+  folhaRomarioMapa,
+  LARGURA_ROMARIO_MAPA,
+  noAberto,
+  noBase,
+  noConcluido,
+  noObras,
+  noPonte,
+  piqueteMapa,
+} from './mapa.ts';
 import { criarImagem, pintar, type Imagem } from './pixel.ts';
 import { ALTURA_QUADRO, folhaRomario, LARGURA_QUADRO, NOMES_QUADROS } from './romario.ts';
 import {
@@ -123,6 +133,14 @@ export function gerarTexturas(cena: Phaser.Scene): void {
   registrar(cena, 'saci', folhaSaci, { nomes: ['0', '1', '2'], largura: LARGURA_SACI });
   registrar(cena, 'caixa', folhaCaixa, { nomes: QUADROS_CAIXA, largura: LARGURA_CAIXA });
   registrar(cena, 'nevoa', nevoaRepelente);
+  // Mapa-múndi (spec 006).
+  registrar(cena, 'no-aberto', noAberto);
+  registrar(cena, 'no-concluido', noConcluido);
+  registrar(cena, 'no-obras', noObras);
+  registrar(cena, 'no-base', noBase);
+  registrar(cena, 'no-ponte', noPonte);
+  registrar(cena, 'piquete-mapa', piqueteMapa);
+  registrar(cena, 'romario-mapa', folhaRomarioMapa, { nomes: ['0', '1'], largura: LARGURA_ROMARIO_MAPA });
   registrar(cena, 'marco-rn', marcoRn);
   registrar(cena, 'baliza', folhaBaliza, {
     nomes: numeros(QUADROS_BANDEIRA),
@@ -173,6 +191,7 @@ export function gerarTexturas(cena: Phaser.Scene): void {
   anim('pernilongos-zumbir', 'pernilongos', ['0', '1'], 12);
   anim('marimbondos-zumbir', 'marimbondos', ['0', '1'], 12);
   anim('saci-girar', 'saci', ['0', '1', '2'], 14);
+  anim('romario-mapa-andar', 'romario-mapa', ['0', '1'], 8);
   if (!anims.exists('poeira'))
     anims.create({
       key: 'poeira',

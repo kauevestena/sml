@@ -740,3 +740,78 @@ body.com-toque .toque:not([hidden]) {
 .ficha-oculta {
   opacity: 0.6;
 }
+
+/* ——— Spec 006: mapa-múndi e base de campo ——— */
+.mapa-topo {
+  position: absolute;
+  top: calc(var(--u) * 4);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: calc(var(--u) * 7);
+  color: var(--laranja-claro);
+  text-shadow: var(--contorno);
+  white-space: nowrap;
+}
+
+.mapa-painel {
+  position: absolute;
+  left: calc(var(--u) * 4);
+  bottom: calc(var(--u) * 4);
+  max-width: calc(var(--u) * 196);
+  padding: calc(var(--u) * 2) calc(var(--u) * 4);
+  font-size: calc(var(--u) * 5.5);
+  color: var(--creme);
+  background: rgba(28, 20, 38, 0.82);
+  box-shadow:
+    0 0 0 var(--u) var(--tinta),
+    inset 0 0 0 var(--u) #7d70cc;
+}
+
+.mapa-dica {
+  margin-top: calc(var(--u) * 1);
+  font-size: calc(var(--u) * 4.5);
+  color: #c8c0e8;
+}
+
+.mapa-no-nome {
+  font-size: calc(var(--u) * 6.5);
+  font-weight: 700;
+  color: #fff;
+}
+
+.mapa-no-recordes {
+  color: #ffd23a;
+}
+
+.tela-mapa-mundi .hud-aviso {
+  top: calc(var(--u) * 20);
+}
+
+.glossario-lista {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: calc(var(--u) * 2) calc(var(--u) * 6);
+  text-align: left;
+  font-size: calc(var(--u) * 6);
+}
+
+.glossario-lista dt {
+  color: var(--laranja-claro);
+  font-weight: 700;
+}
+
+.glossario-lista dd {
+  margin: 0;
+  color: var(--creme);
+}
+
+.tutorial-passos {
+  text-align: left;
+  font-size: calc(var(--u) * 6.5);
+  color: var(--creme);
+  line-height: 1.5;
+}
+
+.entrada-arquivo {
+  display: none;
+}

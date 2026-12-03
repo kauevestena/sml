@@ -8,7 +8,7 @@ trigonometric leveling.* [English below](#english).
 
 > **Status**: specs 001 (fundação de plataforma), 002 (nivelamento geométrico por visadas iguais), 003
 > (nivelamento trigonométrico para atravessar abismos), 004 (modos, dificuldades, vidas e checkpoints) e
-> 005 (bestiário do Mundo 1 e EPIs) implementadas.
+> 005 (bestiário do Mundo 1 e EPIs) e 006 (mapa-múndi) implementadas.
 > - **Fases de teste:** plataforma, nivelamento, abismo, travessia longa (com RN intermediária) e bestiário.
 > - **Nivelamento geométrico:** miras que se alternam, Lagartonho montando o nível no ponto médio, leituras
 >   simuladas com erros, fechamento na RN final com tolerância n·√k e caderneta em CSV.
@@ -26,7 +26,12 @@ trigonometric leveling.* [English below](#english).
 >   - fichas de EPIs e de criaturas.
 > - **Arte:** pixel art de 16 bits própria (cerrado, obra e topografia).
 >
-> Próxima etapa: spec 006 (mapa-múndi).
+> - **Mapa-múndi:**
+>   - caminhos guiados com bifurcações, revelados com piquetes ao concluir fases;
+>   - uma saída secreta abre o bônus;
+>   - base de campo com glossário, tutorial e exportar/importar o save.
+>
+> Próxima etapa: spec 007 (as 12 fases da campanha; o Mundo 2 está "em construção").
 > Desenvolvimento orientado por specs com [GitHub Spec Kit](https://github.github.com/spec-kit/).
 >
 > **Jogar**: <https://kauevestena.github.io/str/> (publicado pelo GitHub Actions a cada merge na `main`).
@@ -78,7 +83,10 @@ npm ci
 npm run dev
 ```
 
-Abra <http://localhost:5173/str/>. No título, escolha o save (Treinamento ou Speedrun) e depois a fase.
+Abra <http://localhost:5173/str/>.
+1. No título, escolha o save (Treinamento ou Speedrun).
+2. No mapa-múndi, ande com as setas e entre com Enter.
+3. Na base de campo há glossário, tutorial, exportar/importar o save e a lista de todas as fases de teste.
 
 Para ir direto a uma fase, use `?fase=<id>`:
 
@@ -89,6 +97,7 @@ Para ir direto a uma fase, use `?fase=<id>`:
 | `teste-003` | Abismo (nivelamento trigonométrico) |
 | `teste-004` | Travessia longa, com RN intermediária, abismo e piquetes |
 | `teste-005` | Bestiário do Mundo 1 e caixas de equipamento (as criaturas só aparecem no Speedrun Difícil) |
+| `teste-006` | Bônus "lagoa": precisão com visadas de até 60 m (ramo da saída secreta da `teste-004`) |
 
 - **Modo:** o acesso direto abre no Treinamento; `&modo=speedrun&dificuldade=facil|medio|dificil` joga no
   Speedrun.
@@ -136,7 +145,7 @@ Bestiário (spec 005, só no Speedrun Difícil):
 
 As skills do Spec Kit estão em `.claude/skills/` (Claude Code). Fluxo por feature:
 `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement`.
-As specs 001–005 estão implementadas. A próxima é a 006; as specs 006–008 ainda precisam de plano e tarefas.
+As specs 001–006 estão implementadas. A próxima é a 007; as specs 007 e 008 ainda precisam de plano e tarefas.
 
 ## Pendências / Open questions
 

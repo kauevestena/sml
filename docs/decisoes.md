@@ -103,3 +103,15 @@ Registradas em `specs/005-inimigos-epi/research.md`:
 | Contato com a bola rolando | Não fere Romário. | Simplicidade: a bola serve para chutar e afugentar. |
 | Teste sem colapso | `&semColapso` desliga a frente, só no modo e2e. | No Difícil, o colapso chega à RN-A em cerca de 5 s, pouco para testar as criaturas. |
 
+### Spec 006 (mapa-múndi)
+
+Registradas em `specs/006-mapa-mundi/research.md`:
+
+| Tema | Decisão | Por quê |
+|---|---|---|
+| Fases dos nós | O Mundo 1 usa as fases de teste (1-1 = plataforma … 1-5 = bestiário; 1-B = bônus "lagoa"); o Mundo 2 aparece "em construção". | As fases da campanha são da spec 007. |
+| O que o save guarda | Saídas usadas (`fase:final` ou `fase:alternativa`), não arestas; saves da 004 contam cada fase concluída como saída final. | O mapa pode ganhar caminhos sem invalidar saves. |
+| Saída secreta | RN `alternativa` na última seção; fechar nela termina a fase, com Ec contra a cota dela. Só no geométrico. | Fechar em RN de cota conhecida mantém a correção didática. |
+| Lista de fases da 004 | Vira "Fases de teste" na base de campo. | O professor continua indo direto a qualquer fase. |
+| Exportar/importar | Arquivo JSON com o tipo do save; só importa no save do mesmo tipo, com confirmação. | Um save nunca altera o outro (004 SC-004). |
+

@@ -4,48 +4,258 @@
   "largura": 768,
   "altura": 216,
   "mundos": [
-    { "id": 1, "x0": 0, "x1": 384 },
-    { "id": 2, "x0": 384, "x1": 768 }
+    {
+      "id": 1,
+      "x0": 0,
+      "x1": 384
+    },
+    {
+      "id": 2,
+      "x0": 384,
+      "x1": 768
+    }
   ],
   "nos": [
-    { "id": "base", "tipo": "base", "mundo": 1, "x": 36, "y": 150 },
-    { "id": "1-1", "tipo": "fase", "mundo": 1, "x": 84, "y": 150, "fase": "teste-001" },
-    { "id": "1-2", "tipo": "fase", "mundo": 1, "x": 132, "y": 116, "fase": "teste-002" },
-    { "id": "1-3", "tipo": "fase", "mundo": 1, "x": 196, "y": 72, "fase": "teste-003" },
-    { "id": "1-4", "tipo": "fase", "mundo": 1, "x": 200, "y": 164, "fase": "teste-004" },
-    { "id": "1-B", "tipo": "fase", "mundo": 1, "x": 252, "y": 196, "fase": "teste-006" },
-    { "id": "1-5", "tipo": "fase", "mundo": 1, "x": 280, "y": 112, "fase": "teste-005" },
-    { "id": "ponte", "tipo": "passagem", "mundo": 1, "x": 352, "y": 112 },
-    { "id": "2-1", "tipo": "fase", "mundo": 2, "x": 420, "y": 128, "fase": null },
-    { "id": "2-2", "tipo": "fase", "mundo": 2, "x": 476, "y": 92, "fase": null },
-    { "id": "2-3", "tipo": "fase", "mundo": 2, "x": 540, "y": 56, "fase": null },
-    { "id": "2-4", "tipo": "fase", "mundo": 2, "x": 548, "y": 146, "fase": null },
-    { "id": "2-B", "tipo": "fase", "mundo": 2, "x": 612, "y": 190, "fase": null },
-    { "id": "2-5", "tipo": "fase", "mundo": 2, "x": 636, "y": 96, "fase": null }
+    {
+      "id": "base",
+      "tipo": "base",
+      "mundo": 1,
+      "x": 36,
+      "y": 150
+    },
+    {
+      "id": "1-1",
+      "tipo": "fase",
+      "mundo": 1,
+      "x": 84,
+      "y": 150,
+      "fase": "teste-001"
+    },
+    {
+      "id": "1-2",
+      "tipo": "fase",
+      "mundo": 1,
+      "x": 132,
+      "y": 116,
+      "fase": "teste-002"
+    },
+    {
+      "id": "1-3",
+      "tipo": "fase",
+      "mundo": 1,
+      "x": 196,
+      "y": 72,
+      "fase": "teste-003"
+    },
+    {
+      "id": "1-4",
+      "tipo": "fase",
+      "mundo": 1,
+      "x": 200,
+      "y": 164,
+      "fase": "teste-004"
+    },
+    {
+      "id": "1-B",
+      "tipo": "fase",
+      "mundo": 1,
+      "x": 252,
+      "y": 196,
+      "fase": "teste-006"
+    },
+    {
+      "id": "1-5",
+      "tipo": "fase",
+      "mundo": 1,
+      "x": 280,
+      "y": 112,
+      "fase": "teste-005"
+    },
+    {
+      "id": "ponte",
+      "tipo": "passagem",
+      "mundo": 1,
+      "x": 381,
+      "y": 112
+    },
+    {
+      "id": "2-1",
+      "tipo": "fase",
+      "mundo": 2,
+      "x": 420,
+      "y": 128,
+      "fase": null
+    },
+    {
+      "id": "2-2",
+      "tipo": "fase",
+      "mundo": 2,
+      "x": 476,
+      "y": 92,
+      "fase": null
+    },
+    {
+      "id": "2-3",
+      "tipo": "fase",
+      "mundo": 2,
+      "x": 540,
+      "y": 56,
+      "fase": null
+    },
+    {
+      "id": "2-4",
+      "tipo": "fase",
+      "mundo": 2,
+      "x": 548,
+      "y": 146,
+      "fase": null
+    },
+    {
+      "id": "2-B",
+      "tipo": "fase",
+      "mundo": 2,
+      "x": 612,
+      "y": 190,
+      "fase": null
+    },
+    {
+      "id": "2-5",
+      "tipo": "fase",
+      "mundo": 2,
+      "x": 636,
+      "y": 96,
+      "fase": null
+    }
   ],
   "arestas": [
-    { "de": "base", "para": "1-1", "revela": null },
-    { "de": "1-1", "para": "1-2", "revela": { "no": "1-1", "saida": "final" }, "pontos": [[108, 150]] },
-    { "de": "1-2", "para": "1-3", "revela": { "no": "1-2", "saida": "final" }, "pontos": [[150, 80]] },
-    { "de": "1-2", "para": "1-4", "revela": { "no": "1-2", "saida": "final" }, "pontos": [[150, 164]] },
-    { "de": "1-3", "para": "1-5", "revela": { "no": "1-3", "saida": "final" }, "pontos": [[260, 72]] },
-    { "de": "1-4", "para": "1-5", "revela": { "no": "1-4", "saida": "final" }, "pontos": [[260, 164]] },
-    { "de": "1-4", "para": "1-B", "revela": { "no": "1-4", "saida": "alternativa" }, "pontos": [[200, 196]] },
-    { "de": "1-5", "para": "ponte", "revela": { "no": "1-5", "saida": "final" } },
+    {
+      "de": "base",
+      "para": "1-1",
+      "revela": null
+    },
+    {
+      "de": "1-1",
+      "para": "1-2",
+      "revela": {
+        "no": "1-1",
+        "saida": "final"
+      },
+      "pontos": [[108, 150]]
+    },
+    {
+      "de": "1-2",
+      "para": "1-3",
+      "revela": {
+        "no": "1-2",
+        "saida": "final"
+      },
+      "pontos": [[150, 80]]
+    },
+    {
+      "de": "1-2",
+      "para": "1-4",
+      "revela": {
+        "no": "1-2",
+        "saida": "final"
+      },
+      "pontos": [[150, 164]]
+    },
+    {
+      "de": "1-3",
+      "para": "1-5",
+      "revela": {
+        "no": "1-3",
+        "saida": "final"
+      },
+      "pontos": [[260, 72]]
+    },
+    {
+      "de": "1-4",
+      "para": "1-5",
+      "revela": {
+        "no": "1-4",
+        "saida": "final"
+      },
+      "pontos": [[260, 164]]
+    },
+    {
+      "de": "1-4",
+      "para": "1-B",
+      "revela": {
+        "no": "1-4",
+        "saida": "alternativa"
+      },
+      "pontos": [[200, 196]]
+    },
+    {
+      "de": "1-5",
+      "para": "ponte",
+      "revela": {
+        "no": "1-5",
+        "saida": "final"
+      }
+    },
     {
       "de": "ponte",
       "para": "2-1",
-      "revela": { "no": "1-5", "saida": "final" },
-      "pontos": [
-        [384, 112],
-        [400, 128]
-      ]
+      "revela": {
+        "no": "1-5",
+        "saida": "final"
+      },
+      "pontos": [[400, 128]]
     },
-    { "de": "2-1", "para": "2-2", "revela": { "no": "2-1", "saida": "final" } },
-    { "de": "2-2", "para": "2-3", "revela": { "no": "2-2", "saida": "final" }, "pontos": [[500, 56]] },
-    { "de": "2-2", "para": "2-4", "revela": { "no": "2-2", "saida": "final" }, "pontos": [[500, 146]] },
-    { "de": "2-3", "para": "2-5", "revela": { "no": "2-3", "saida": "final" }, "pontos": [[600, 56]] },
-    { "de": "2-4", "para": "2-5", "revela": { "no": "2-4", "saida": "final" }, "pontos": [[600, 146]] },
-    { "de": "2-4", "para": "2-B", "revela": { "no": "2-4", "saida": "alternativa" }, "pontos": [[548, 190]] }
+    {
+      "de": "2-1",
+      "para": "2-2",
+      "revela": {
+        "no": "2-1",
+        "saida": "final"
+      }
+    },
+    {
+      "de": "2-2",
+      "para": "2-3",
+      "revela": {
+        "no": "2-2",
+        "saida": "final"
+      },
+      "pontos": [[500, 56]]
+    },
+    {
+      "de": "2-2",
+      "para": "2-4",
+      "revela": {
+        "no": "2-2",
+        "saida": "final"
+      },
+      "pontos": [[500, 146]]
+    },
+    {
+      "de": "2-3",
+      "para": "2-5",
+      "revela": {
+        "no": "2-3",
+        "saida": "final"
+      },
+      "pontos": [[600, 56]]
+    },
+    {
+      "de": "2-4",
+      "para": "2-5",
+      "revela": {
+        "no": "2-4",
+        "saida": "final"
+      },
+      "pontos": [[600, 146]]
+    },
+    {
+      "de": "2-4",
+      "para": "2-B",
+      "revela": {
+        "no": "2-4",
+        "saida": "alternativa"
+      },
+      "pontos": [[548, 190]]
+    }
   ]
 }

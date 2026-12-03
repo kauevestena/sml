@@ -85,10 +85,11 @@ test('título → Speedrun → dificuldade lembrada; saves independentes (US5, F
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await cena(page, 'Mapa');
-  await expect(page.locator('.menu-titulo')).toContainText('Speedrun');
-  await expect(page.locator('.menu-subtitulo')).toContainText('Vidas 5');
-  await page.keyboard.press('ArrowDown');
-  await expect(page.locator('.menu-item.ativo')).toContainText('nivelamento');
+  await expect(page.locator('.mapa-topo')).toContainText('Speedrun');
+  await expect(page.locator('.mapa-topo')).toContainText('Vidas 5');
+  // Mapa-múndi (spec 006): da base até a 1-1.
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.mapa-no-nome')).toContainText('1-1');
   await page.keyboard.press('Enter');
   // Primeira vez: Fácil pré-selecionado.
   await expect(page.locator('.menu-item.ativo')).toContainText('Fácil');
@@ -99,15 +100,14 @@ test('título → Speedrun → dificuldade lembrada; saves independentes (US5, F
   await expect(page.locator('.hud-status')).toContainText('Vidas ×5');
   await expect(page.locator('.hud-status')).toContainText('Desaba em');
 
-  // Sair pelo pause volta à lista; a dificuldade escolhida fica pré-selecionada.
+  // Sair pelo pause volta ao mapa, no mesmo nó; a dificuldade escolhida fica pré-selecionada.
   await page.keyboard.press('Escape');
   await expect(page.locator('.menu-titulo')).toHaveText('Pausado');
   await page.keyboard.press('ArrowUp'); // o último item é "Sair para o mapa"
   await expect(page.locator('.menu-item.ativo')).toHaveText('Sair para o mapa');
   await page.keyboard.press('Enter');
   await cena(page, 'Mapa');
-  // Só a conclusão muda a posição na lista: escolhe a fase pelo teclado.
-  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('.mapa-no-nome')).toContainText('1-1');
   await page.keyboard.press('Enter');
   await expect(page.locator('.menu-item.ativo')).toContainText('Médio');
 
