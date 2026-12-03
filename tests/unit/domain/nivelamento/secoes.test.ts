@@ -166,3 +166,56 @@ describe('nivelamento por seções e checkpoint (US4.1)', () => {
     expect(sec1.lances.map((l) => l.desnivelM)).not.toEqual(mesmaGeometria.lances.map((l) => l.desnivelM));
   });
 });
+
+describe('RN alternativa — saída secreta (spec 006, FR-003)', () => {
+  const comAlt: RNDef[] = [
+    ...rns.filter((r) => r.tipo !== 'alternativa'),
+    { id: 'RN-S', x: 300, cota: 101, tipo: 'alternativa' },
+  ];
+  const fase = () =>
+    new NivelamentoFase({ terreno, regras, rns: comAlt, abismos: [], semente: 7, vCorrerPxQ: 2.25 });
+
+  it('fica só na última seção, entre a RN de partida e a final', () => {
+    const s = secoesDaFase(comAlt);
+    expect(s[0]!.rnAlternativa).toBeUndefined();
+    expect(s[1]!.rnAlternativa).toMatchObject({ id: 'RN-S', x: 300 });
+    expect(secoesDaFase(rns)[1]!.rnAlternativa).toMatchObject({ id: 'RN-X' });
+  });
+
+  it('fechar na alternativa termina a fase com saída "alternativa" e Ec contra a cota dela', () => {
+    const nf = fase();
+    percorrer(nf.atual);
+    nf.concluirSecao();
+    const lev = nf.atual;
+    expect(nf.terminaAoFechar).toBe(true);
+    while (!lev.resultado) {
+      const u = lev.faixa.intervalos.at(-1)!;
+      const r = lev.instalar(u.x1 >= 300 ? 300 : u.x1, 0, true);
+      if (!r.ok) throw new Error(r.regra);
+    }
+    expect(lev.saida).toBe('alternativa');
+    expect(lev.lances.at(-1)!.pontoVante.nome).toBe('RN-S');
+    expect(lev.resultado!.cotaConhecidaM).toBe(101);
+    expect(nf.concluirSecao()).toBe('fim');
+    expect(nf.saidaFase).toBe('alternativa');
+    expect(nf.fechadas.at(-1)!.rnFinal.id).toBe('RN-S');
+    expect(nf.terminada).toBe(true);
+    expect(nf.linhasCaderneta()).toHaveLength(nf.lancesTodos.length);
+  });
+
+  it('pela RN final, a saída é "final"', () => {
+    const nf = fase();
+    percorrer(nf.atual);
+    nf.concluirSecao();
+    const lev = nf.atual;
+    while (!lev.resultado) {
+      const u = lev.faixa.intervalos.at(-1)!;
+      // Evita a alternativa: finca longe dela.
+      const alvo = u.x1 >= 420 - 1e-6 ? 420 : Math.abs(u.x1 - 300) <= 1.5 ? u.x1 - 3 : u.x1;
+      const r = lev.instalar(alvo, 0, true);
+      if (!r.ok) throw new Error(r.regra);
+    }
+    nf.concluirSecao();
+    expect(nf.saidaFase).toBe('final');
+  });
+});

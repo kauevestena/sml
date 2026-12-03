@@ -13,6 +13,10 @@ import arquivoFisica from '../public/data/fisica.json' with { type: 'json' };
 import esquemaBestiario from '../specs/005-inimigos-epi/contracts/bestiario.schema.json' with { type: 'json' };
 import arquivoBestiario from '../public/data/bestiario.json' with { type: 'json' };
 import { carregarBestiario } from '../src/domain/inimigos/parametros.ts';
+import esquemaMapa from '../specs/006-mapa-mundi/contracts/mapa.schema.json' with { type: 'json' };
+import arquivoMapa from '../public/data/mapa.json' with { type: 'json' };
+import { carregarMapa } from '../src/domain/mapa/grafo.ts';
+import { existsSync } from 'node:fs';
 import { carregarFase, type FaseCarregada } from '../src/domain/fase/carregarFase.ts';
 import { Levantamento } from '../src/domain/nivelamento/levantamento.ts';
 import { carregarRegras, resolverRegras, type Regras } from '../src/domain/nivelamento/regras.ts';
@@ -48,6 +52,23 @@ if (!validarBestiario(arquivoBestiario)) {
 }
 carregarBestiario(arquivoBestiario);
 console.log('✔ public/data/bestiario.json');
+
+// Mapa-múndi (spec 006): esquema, grafo e arquivos das fases dos nós.
+const validarMapa = ajv.compile(esquemaMapa);
+if (!validarMapa(arquivoMapa)) {
+  console.error(`✘ public/data/mapa.json: ${JSON.stringify(validarMapa.errors)}`);
+  process.exit(1);
+}
+const mapa = carregarMapa(arquivoMapa);
+const semArquivo = mapa.nos.filter((n) => n.fase && !existsSync(`public/data/fases/${n.fase}.json`));
+if (semArquivo.length) {
+  console.error(`✘ public/data/mapa.json: fases sem arquivo: ${semArquivo.map((n) => n.fase).join(', ')}`);
+  process.exit(1);
+}
+const emObras = mapa.nos.filter((n) => n.tipo === 'fase' && !n.fase).length;
+console.log(
+  `✔ public/data/mapa.json — ${mapa.nos.length} nós, ${mapa.arestas.length} caminhos, ${emObras} fase(s) em construção`,
+);
 /** Correr (px/quadro a 60 Hz, 16 px/m) em m/s: velocidade do jogador de referência. */
 const V_CORRER_MS = (arquivoFisica.correrVelMax * 60) / 16;
 

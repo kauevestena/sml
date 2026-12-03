@@ -102,6 +102,14 @@ export function carregarFase(dado: unknown): FaseCarregada {
   const finais = def.rns.filter((r) => r.tipo === 'final');
   exigir(iniciais.length === 1, `Fase ${def.id}: deve haver exatamente uma RN inicial.`);
   exigir(finais.length === 1, `Fase ${def.id}: deve haver exatamente uma RN final.`);
+  // RN alternativa (saída secreta — spec 006 FR-003): no máximo uma, entre a inicial e a final.
+  const alternativas = def.rns.filter((r) => r.tipo === 'alternativa');
+  exigir(alternativas.length <= 1, `Fase ${def.id}: no máximo uma RN alternativa.`);
+  for (const rn of alternativas)
+    exigir(
+      rn.x > iniciais[0]!.x && rn.x < finais[0]!.x,
+      `Fase ${def.id}: RN alternativa ${rn.id} fora do trecho entre a RN inicial e a final.`,
+    );
   // RNs intermediárias (checkpoints — spec 004 FR-007) ficam entre a inicial e a final.
   for (const rn of def.rns.filter((r) => r.tipo === 'intermediaria'))
     exigir(

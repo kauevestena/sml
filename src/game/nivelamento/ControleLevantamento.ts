@@ -653,7 +653,7 @@ export class ControleLevantamento {
       this.cena.time.delayedCall(TL.fechamentoS * 1000, () => this.op.aoRejeitar(f, lev));
       return true;
     }
-    if (nf.ultima) {
+    if (nf.terminaAoFechar) {
       nf.concluirSecao();
       this.estado = 'fim';
       this.atualizarHud();

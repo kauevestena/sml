@@ -31,7 +31,15 @@ export interface Save {
   readonly piquetes: number;
   readonly ultimaDificuldade: Dificuldade;
   readonly mostrarMotivos: boolean;
-  readonly mapa: { readonly posicao: string | null; readonly concluidas: readonly string[] };
+  readonly mapa: {
+    /** Nó do mapa-múndi onde Romário está (spec 006). */
+    readonly posicao: string | null;
+    readonly concluidas: readonly string[];
+    /** Saídas usadas, "faseId:final" ou "faseId:alternativa": revelam os caminhos (spec 006 FR-003). */
+    readonly saidas: readonly string[];
+    /** Caminhos já mostrados (a animação de revelação toca uma vez). */
+    readonly arestasVistas: readonly string[];
+  };
   readonly recordes: Readonly<Record<string, Readonly<Partial<Record<ChaveRecorde, Recorde>>>>>;
 }
 
@@ -43,10 +51,13 @@ export function saveNovo(tipo: Modo, p: ParametrosModos): Save {
     piquetes: 0,
     ultimaDificuldade: 'facil',
     mostrarMotivos: tipo === 'treinamento',
-    mapa: { posicao: null, concluidas: [] },
+    mapa: { posicao: null, concluidas: [], saidas: [], arestasVistas: [] },
     recordes: {},
   };
 }
+
+const listaDeTextos = (v: unknown): string[] =>
+  Array.isArray(v) ? [...new Set(v.filter((c): c is string => typeof c === 'string'))] : [];
 
 const inteiroNaoNeg = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0;
 const ehEstrelas = (v: unknown): v is Estrelas => v === 0 || v === 1 || v === 2 || v === 3;
@@ -68,9 +79,7 @@ export function normalizarSave(bruto: unknown, tipo: Modo, p: ParametrosModos): 
   if (!ehObjeto(bruto) || bruto.versao !== VERSAO_SAVE || !ehModo(bruto.tipo) || bruto.tipo !== tipo)
     return padrao;
   const mapa = ehObjeto(bruto.mapa) ? bruto.mapa : {};
-  const concluidas = Array.isArray(mapa.concluidas)
-    ? [...new Set(mapa.concluidas.filter((c): c is string => typeof c === 'string'))]
-    : [];
+  const concluidas = listaDeTextos(mapa.concluidas);
   const recordes: Record<string, Partial<Record<ChaveRecorde, Recorde>>> = {};
   if (ehObjeto(bruto.recordes)) {
     for (const [fase, porChave] of Object.entries(bruto.recordes)) {
@@ -90,7 +99,15 @@ export function normalizarSave(bruto: unknown, tipo: Modo, p: ParametrosModos): 
     piquetes: inteiroNaoNeg(bruto.piquetes) ? bruto.piquetes % p.piquetesPorVida : 0,
     ultimaDificuldade: ehDificuldade(bruto.ultimaDificuldade) ? bruto.ultimaDificuldade : 'facil',
     mostrarMotivos: typeof bruto.mostrarMotivos === 'boolean' ? bruto.mostrarMotivos : padrao.mostrarMotivos,
-    mapa: { posicao: typeof mapa.posicao === 'string' ? mapa.posicao : null, concluidas },
+    mapa: {
+      posicao: typeof mapa.posicao === 'string' ? mapa.posicao : null,
+      concluidas,
+      // Saves da 004 não tinham saídas: cada fase concluída conta como saída final.
+      saidas: Array.isArray(mapa.saidas)
+        ? listaDeTextos(mapa.saidas).filter((s) => /:(final|alternativa)$/.test(s))
+        : concluidas.map((f) => `${f}:final`),
+      arestasVistas: listaDeTextos(mapa.arestasVistas),
+    },
     recordes,
   };
 }
@@ -126,6 +143,17 @@ export function coletarPiquetes(
   };
 }
 
+/** Romário chegou a um nó do mapa-múndi (spec 006). */
+export function moverNoMapa(save: Save, noId: string): Save {
+  return { ...save, mapa: { ...save.mapa, posicao: noId } };
+}
+
+/** Caminhos cuja revelação já foi mostrada (spec 006 US2). */
+export function marcarArestasVistas(save: Save, ids: readonly string[]): Save {
+  const vistas = [...new Set([...save.mapa.arestasVistas, ...ids])];
+  return { ...save, mapa: { ...save.mapa, arestasVistas: vistas } };
+}
+
 export function escolherDificuldade(save: Save, d: Dificuldade): Save {
   return { ...save, ultimaDificuldade: d };
 }
@@ -144,6 +172,7 @@ export function registrarConclusao(
   chave: ChaveRecorde,
   r: { tempoS: number; estrelas: Estrelas },
   data: string,
+  saida: 'final' | 'alternativa' = 'final',
 ): { save: Save; novoTempo: boolean; novasEstrelas: boolean } {
   const atual = save.recordes[faseId]?.[chave];
   const novoTempo = !atual || atual.tempoS === null || r.tempoS < atual.tempoS;
@@ -159,10 +188,12 @@ export function registrarConclusao(
   const concluidas = save.mapa.concluidas.includes(faseId)
     ? save.mapa.concluidas
     : [...save.mapa.concluidas, faseId];
+  const chaveSaida = `${faseId}:${saida}`;
+  const saidas = save.mapa.saidas.includes(chaveSaida) ? save.mapa.saidas : [...save.mapa.saidas, chaveSaida];
   return {
     save: {
       ...save,
-      mapa: { posicao: faseId, concluidas },
+      mapa: { ...save.mapa, concluidas, saidas },
       recordes: { ...save.recordes, [faseId]: { ...save.recordes[faseId], [chave]: recorde } },
     },
     novoTempo,

@@ -51,6 +51,12 @@
       "x": 345,
       "cota": 101.8,
       "tipo": "final"
+    },
+    {
+      "id": "RN-S",
+      "x": 285,
+      "cota": 102.2,
+      "tipo": "alternativa"
     }
   ],
   "obstaculos": [

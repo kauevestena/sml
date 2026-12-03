@@ -99,6 +99,15 @@ describe('carregarFase', () => {
         return { ...b, rns: [...rns, { id: 'RN-X', x: 2, cota: 100, tipo: 'intermediaria' }] };
       },
     ],
+    [
+      'duas RNs alternativas',
+      () => {
+        const b = base();
+        const rns = b.rns as object[];
+        const alt = { id: 'RN-S', x: 20, cota: 100, tipo: 'alternativa' };
+        return { ...b, rns: [...rns, alt, { ...alt, id: 'RN-T' }] };
+      },
+    ],
     ['entidade de tipo desconhecido', () => ({ ...base(), entidades: [{ tipo: 'dragao', x: 10 }] })],
     [
       'caixa sem conteúdo válido',
