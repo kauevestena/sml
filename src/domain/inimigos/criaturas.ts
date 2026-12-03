@@ -17,6 +17,8 @@ export type EstadoCriatura =
   | 'oculta'
   | 'fugindo'
   | 'dissipada'
+  | 'investindo'
+  | 'pausa'
   | 'fora';
 
 export interface Criatura {
@@ -36,6 +38,10 @@ export interface Criatura {
   x1: number;
   /** x da última mira perturbada (uma vez por mira). */
   perturbouEm: number | null;
+  /** Tempo restante (s) em que a bola ignora o contato de Romário (após enrolar ou ser arremessada). */
+  gracaS: number;
+  /** Investidas que a Mula-sem-cabeça ainda fará antes de ir embora. */
+  investidas: number;
 }
 
 export interface EntidadeCriatura {
@@ -58,12 +64,23 @@ export interface ContextoCriaturas {
   readonly repelente: boolean;
   /** Mira de ré que espera a próxima leitura (alvo do Saci, perturbável pela bola). */
   readonly xMiraEmEspera: number | null;
+  /** Obstáculos sólidos (plataformas e barreiras ativas) que barram o tatu; ausente = só o perfil e os limites. */
+  readonly obstaculos?: readonly Obstaculo[];
+}
+
+/** Retângulo sólido em metros; barreira = `x0 === x1` com `zBase = -Infinity` e `zTopo = Infinity`. */
+export interface Obstaculo {
+  readonly x0: number;
+  readonly x1: number;
+  readonly zBase: number;
+  readonly zTopo: number;
 }
 
 export type EventoCriatura =
   | { readonly tipo: 'perturbou'; readonly id: string; readonly x: number }
   | { readonly tipo: 'afugentou'; readonly id: string; readonly alvo: string }
-  | { readonly tipo: 'caiuNaLacuna'; readonly id: string };
+  | { readonly tipo: 'caiuNaLacuna'; readonly id: string }
+  | { readonly tipo: 'sobreviveu'; readonly id: string };
 
 export interface CaixaColisao {
   readonly x0: number;
@@ -101,6 +118,8 @@ export function criarCriaturas(
       z0: z,
       x1: e.tipo === 'formigueiro' ? ate : e.x,
       perturbouEm: null,
+      gracaS: 0,
+      investidas: 0,
     });
   });
   return lista;
@@ -116,8 +135,35 @@ export const ativaEmCena = (c: Criatura): boolean =>
   c.estado !== 'oculta' && c.estado !== 'fugindo' && c.estado !== 'dissipada' && c.estado !== 'fora';
 
 const sinal = (v: number, padrao: 1 | -1): 1 | -1 => (v > 0 ? 1 : v < 0 ? -1 : padrao);
+/** Degrau mais alto que isto (m) barra o tatu como se fosse parede. */
+const DEGRAU_MAX_M = 0.45;
 const sobrepoe = (a: CaixaColisao, b: CaixaColisao) =>
   a.x0 < b.x1 && b.x0 < a.x1 && a.z0 < b.z1 && b.z0 < a.z1;
+
+/**
+ * O tatu, ao ir de `xAtual` a `xNovo`, bate em obstáculo sólido (plataforma, barreira) ou em degrau íngreme?
+ * Só conta o que cruza a borda da frente neste passo e se sobrepõe à altura do corpo.
+ */
+function bateEmObstaculo(
+  ctx: ContextoCriaturas,
+  c: Criatura,
+  xAtual: number,
+  xNovo: number,
+  meia: number,
+  altura: number,
+): boolean {
+  const sentido = Math.sign(xNovo - xAtual);
+  if (sentido === 0) return false;
+  const antes = xAtual + sentido * meia;
+  const depois = xNovo + sentido * meia;
+  for (const o of ctx.obstaculos ?? []) {
+    if (c.z + altura <= o.zBase || c.z >= o.zTopo) continue;
+    if (sentido > 0 && antes <= o.x0 && depois > o.x0) return true;
+    if (sentido < 0 && antes >= o.x1 && depois < o.x1) return true;
+  }
+  const adiante = ctx.perfil.z(depois);
+  return adiante !== null && adiante - c.z > DEGRAU_MAX_M;
+}
 
 function mudar(c: Criatura, estado: EstadoCriatura): void {
   c.estado = estado;
@@ -147,6 +193,7 @@ function tatu(
   const q = p.criaturas.tatu;
   const eventos: EventoCriatura[] = [];
   const meia = q.largura / 2;
+  if (c.gracaS > 0) c.gracaS = Math.max(0, c.gracaS - dt);
   switch (c.estado) {
     case 'ativa': {
       const nx = c.x + c.dir * q.velocidadeMS * dt;
@@ -155,7 +202,8 @@ function tatu(
         ctx.perfil.z(frente) === null ||
         frente <= ctx.xMin + 0.1 ||
         frente >= ctx.xMax - 0.1 ||
-        Math.abs(nx - c.x0) > q.raioPatrulhaM;
+        Math.abs(nx - c.x0) > q.raioPatrulhaM ||
+        bateEmObstaculo(ctx, c, c.x, nx, meia, q.altura);
       if (bloqueado) c.dir = c.dir === 1 ? -1 : 1;
       else {
         c.x = nx;
@@ -176,6 +224,9 @@ function tatu(
       if (nx - meia <= ctx.xMin || nx + meia >= ctx.xMax) {
         c.dir = c.dir === 1 ? -1 : 1;
         nx = Math.min(ctx.xMax - meia, Math.max(ctx.xMin + meia, nx));
+      } else if (bateEmObstaculo(ctx, c, c.x, nx, meia, q.altura)) {
+        c.dir = c.dir === 1 ? -1 : 1;
+        nx = c.x;
       }
       const chao = ctx.perfil.z(nx);
       if (chao === null) {
@@ -266,6 +317,71 @@ function queroquero(c: Criatura, ctx: ContextoCriaturas, p: ParametrosBestiario,
       break;
   }
 }
+/** Fuga comum a quem não tem animação própria: afasta-se, sobe um pouco e sai de cena (nunca morre — SC-001). */
+function fugir(c: Criatura, ctx: ContextoCriaturas, velocidadeMS: number, dt: number, voa = false): void {
+  c.x += c.dir * velocidadeMS * dt;
+  c.z = voa ? c.z + 1.5 * dt : (ctx.perfil.z(c.x) ?? c.z + 1.5 * dt);
+  if (c.t >= TEMPO_SAIR_S) mudar(c, 'fora');
+}
+
+function boitata(c: Criatura, ctx: ContextoCriaturas, p: ParametrosBestiario, dt: number) {
+  const q = p.criaturas.boitata;
+  if (c.estado === 'fugindo') {
+    fugir(c, ctx, q.fugirMS, dt, true);
+    return;
+  }
+  const meia = q.patrulhaM / 2;
+  const nx = c.x + c.dir * q.velocidadeMS * dt;
+  if (nx < c.x0 - meia || nx > c.x0 + meia) c.dir = c.dir === 1 ? -1 : 1;
+  else c.x = nx;
+  // Serpente de fogo: trajetória ondulada acima do chão.
+  const chao = ctx.perfil.z(c.x) ?? c.z0;
+  c.z = chao + q.alturaBaseM + q.amplitudeM * Math.sin(2 * Math.PI * q.frequenciaHz * c.t);
+}
+
+function mula(c: Criatura, ctx: ContextoCriaturas, p: ParametrosBestiario, dt: number): EventoCriatura[] {
+  const q = p.criaturas.mula;
+  const eventos: EventoCriatura[] = [];
+  const r = ctx.romario;
+  switch (c.estado) {
+    case 'ativa': // espreita
+      if (Math.abs(r.x - c.x0) <= q.gatilhoM) {
+        c.investidas = q.investidas;
+        c.dir = sinal(r.x - c.x, c.dir);
+        mudar(c, 'investindo');
+      }
+      break;
+    case 'investindo': {
+      const nx = c.x + c.dir * q.velocidadeMS * dt;
+      const zc = ctx.perfil.z(nx);
+      const lim = q.arenaM / 2;
+      if (nx <= c.x0 - lim || nx >= c.x0 + lim || zc === null) {
+        c.x = Math.min(c.x0 + lim, Math.max(c.x0 - lim, c.x));
+        c.investidas -= 1;
+        if (c.investidas <= 0) {
+          c.dir = sinal(c.x - r.x, c.dir);
+          mudar(c, 'fugindo');
+          eventos.push({ tipo: 'sobreviveu', id: c.id });
+        } else {
+          c.dir = c.dir === 1 ? -1 : 1;
+          mudar(c, 'pausa');
+        }
+      } else {
+        c.x = nx;
+        c.z = zc;
+      }
+      break;
+    }
+    case 'pausa':
+      if (c.t >= q.pausaS) mudar(c, 'investindo');
+      break;
+    case 'fugindo':
+      fugir(c, ctx, q.fugirMS, dt);
+      break;
+  }
+  return eventos;
+}
+
 function nuvem(c: Criatura, ctx: ContextoCriaturas, p: ParametrosBestiario, dt: number) {
   const ehPernilongo = c.tipo === 'pernilongos';
   const q = ehPernilongo ? p.criaturas.pernilongos : p.criaturas.marimbondos;
@@ -303,6 +419,9 @@ function nuvem(c: Criatura, ctx: ContextoCriaturas, p: ParametrosBestiario, dt: 
       c.x += sinal(c.x - r.x, 1) * q.fugirMS * dt;
       c.z = Math.min(c.z + 0.5 * dt, c.z0 + 2);
       if (!ctx.repelente) mudar(c, Math.abs(r.x - c.x0) <= gatilho ? 'perseguindo' : 'voltando');
+      break;
+    case 'fugindo':
+      fugir(c, ctx, q.fugirMS, dt, true);
       break;
     case 'voltando':
       if (mover(c.x0, c.z0, q.velocidadeMS) <= 0.05) mudar(c, 'ativa');
@@ -362,6 +481,12 @@ export function atualizarCriaturas(
         break;
       case 'saci':
         eventos.push(...saci(c, ctx, p, dt));
+        break;
+      case 'boitata':
+        boitata(c, ctx, p, dt);
+        break;
+      case 'mula':
+        eventos.push(...mula(c, ctx, p, dt));
         break;
       case 'formigueiro':
         break;

@@ -257,5 +257,16 @@
   "bestiario.saci.nome": "Saci (folclore brasileiro)",
   "bestiario.saci.bioma": "Nas histórias, aparece nos redemoinhos de vento do campo.",
   "bestiario.saci.curiosidade": "Menino de uma perna só e gorro vermelho, adora pregar peças — como mexer nas miras de quem está trabalhando.",
-  "bestiario.saci.conservacao": "Personagem da cultura popular: no jogo ele não é alvo. Passe em disparada para desfazer o redemoinho."
+  "bestiario.saci.conservacao": "Personagem da cultura popular: no jogo ele não é alvo. Passe em disparada para desfazer o redemoinho.",
+  "encontro.boitata": "Boitatá! A serpente de fogo do folclore protege a mata contra queimadas — e queimadas são um risco real no trabalho de campo. Não dá para pisar: desvie do seu caminho ondulado.",
+  "encontro.mula": "Mula-sem-cabeça! Uma criatura de fogo que investe de um lado a outro. Pule por cima das investidas e sobreviva até ela seguir viagem.",
+  "mula.fugiu": "A mula-sem-cabeça cansou das investidas e foi embora. Você sobreviveu!",
+  "bestiario.boitata.nome": "Boitatá (folclore brasileiro)",
+  "bestiario.boitata.bioma": "Folclore indígena — matas e campos, sobretudo na Mata Atlântica.",
+  "bestiario.boitata.curiosidade": "Serpente de fogo luminosa que serpenteia à meia-altura entre as árvores.",
+  "bestiario.boitata.conservacao": "Na tradição, guardiã das matas contra quem provoca queimadas. Queimadas ilegais ameaçam a fauna e a flora — e quem trabalha em campo.",
+  "bestiario.mula.nome": "Mula-sem-cabeça (folclore brasileiro)",
+  "bestiario.mula.bioma": "Folclore brasileiro — estradas e trilhas do interior.",
+  "bestiario.mula.curiosidade": "No jogo, é só uma criatura de fogo que investe várias vezes pela trilha antes de desistir.",
+  "bestiario.mula.conservacao": "Personagem da cultura popular: não é um animal real e, no jogo, ninguém é ferido — ela apenas vai embora quando se cansa."
 }

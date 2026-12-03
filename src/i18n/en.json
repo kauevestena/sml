@@ -257,5 +257,16 @@
   "bestiario.saci.nome": "Saci (Brazilian folklore)",
   "bestiario.saci.bioma": "In the tales, it shows up in the dust whirlwinds of the countryside.",
   "bestiario.saci.curiosidade": "A one-legged boy with a red cap who loves pranks — like messing with the staffs of people at work.",
-  "bestiario.saci.conservacao": "A popular-culture character: in the game it is never a target. Dash through to break up the whirlwind."
+  "bestiario.saci.conservacao": "A popular-culture character: in the game it is never a target. Dash through to break up the whirlwind.",
+  "encontro.boitata": "Boitatá! The fire serpent of folklore guards the forest against wildfires — and wildfires are a real fieldwork hazard. You cannot stomp it: dodge its wavy path.",
+  "encontro.mula": "Headless Mule (Mula-sem-cabeça)! A fire creature charging back and forth. Jump over the charges and survive until it rides away.",
+  "mula.fugiu": "The headless mule tired of charging and left. You survived!",
+  "bestiario.boitata.nome": "Boitatá (Brazilian folklore)",
+  "bestiario.boitata.bioma": "Indigenous folklore — forests and fields, especially the Atlantic Forest.",
+  "bestiario.boitata.curiosidade": "A glowing serpent of fire weaving at mid-height between the trees.",
+  "bestiario.boitata.conservacao": "In tradition, a guardian of forests against those who start fires. Illegal burning threatens wildlife and plants — and people working in the field.",
+  "bestiario.mula.nome": "Headless Mule — Mula-sem-cabeça (Brazilian folklore)",
+  "bestiario.mula.bioma": "Brazilian folklore — country roads and trails.",
+  "bestiario.mula.curiosidade": "In the game, it is just a fire creature that charges along the trail several times before giving up.",
+  "bestiario.mula.conservacao": "A popular-culture character: not a real animal, and in the game nobody gets hurt — it simply leaves when it tires."
 }

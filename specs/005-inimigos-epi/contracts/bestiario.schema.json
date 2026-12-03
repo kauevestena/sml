@@ -10,7 +10,7 @@
     "nota": { "type": "string" },
     "criaturas": {
       "type": "object",
-      "required": ["tatu", "queroquero", "formigueiro", "pernilongos", "marimbondos", "saci"],
+      "required": ["tatu", "queroquero", "formigueiro", "pernilongos", "marimbondos", "saci", "boitata", "mula"],
       "additionalProperties": false,
       "properties": {
         "tatu": {
@@ -30,18 +30,26 @@
           "$ref": "#/$defs/parametros",
           "required": ["largura", "altura", "gatilhoM", "velocidadeMS", "desistirM", "fugirMS"]
         },
-        "saci": { "$ref": "#/$defs/parametros", "required": ["largura", "altura", "velocidadeMS"] }
+        "saci": { "$ref": "#/$defs/parametros", "required": ["largura", "altura", "velocidadeMS"] },
+        "boitata": {
+          "$ref": "#/$defs/parametros",
+          "required": ["largura", "altura", "velocidadeMS", "amplitudeM", "frequenciaHz", "patrulhaM", "alturaBaseM", "fugirMS"]
+        },
+        "mula": {
+          "$ref": "#/$defs/parametros",
+          "required": ["largura", "altura", "gatilhoM", "velocidadeMS", "arenaM", "investidas", "pausaS", "fugirMS"]
+        }
       }
     },
     "epi": {
       "$ref": "#/$defs/parametros",
-      "required": ["invulneravelS", "repelenteS", "alcanceCaixaM", "quiqueSemPulo"]
+      "required": ["invulneravelS", "repelenteS", "alcanceCaixaM", "quiqueSemPulo", "gracaChuteS"]
     }
   },
   "$defs": {
     "parametros": {
       "type": "object",
-      "additionalProperties": { "type": "number", "minimum": 0 }
+      "additionalProperties": { "type": "number", "exclusiveMinimum": 0 }
     }
   }
 }

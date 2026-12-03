@@ -18,20 +18,26 @@ import {
 import {
   ALTURA_SACI,
   casaMarimbondos,
+  folhaBoitata,
   folhaCaixa,
   folhaMarimbondos,
+  folhaMula,
   folhaPernilongos,
   folhaQueroQuero,
   folhaSaci,
   folhaTatu,
   formigueiro,
+  LARGURA_BOITATA,
   LARGURA_CAIXA,
+  LARGURA_MULA,
   LARGURA_NUVEM,
   LARGURA_QUERO,
   LARGURA_SACI,
   LARGURA_TATU,
   nevoaRepelente,
+  QUADROS_BOITATA,
   QUADROS_CAIXA,
+  QUADROS_MULA,
   QUADROS_QUERO,
   QUADROS_TATU,
   trilhaFormigas,
@@ -121,6 +127,8 @@ export function gerarTexturas(cena: Phaser.Scene): void {
   registrar(cena, 'marimbondos', folhaMarimbondos, { nomes: ['0', '1'], largura: LARGURA_NUVEM });
   registrar(cena, 'casa-marimbondos', casaMarimbondos);
   registrar(cena, 'saci', folhaSaci, { nomes: ['0', '1', '2'], largura: LARGURA_SACI });
+  registrar(cena, 'boitata', folhaBoitata, { nomes: QUADROS_BOITATA, largura: LARGURA_BOITATA });
+  registrar(cena, 'mula', folhaMula, { nomes: QUADROS_MULA, largura: LARGURA_MULA });
   registrar(cena, 'caixa', folhaCaixa, { nomes: QUADROS_CAIXA, largura: LARGURA_CAIXA });
   registrar(cena, 'nevoa', nevoaRepelente);
   registrar(cena, 'marco-rn', marcoRn);
@@ -173,6 +181,8 @@ export function gerarTexturas(cena: Phaser.Scene): void {
   anim('pernilongos-zumbir', 'pernilongos', ['0', '1'], 12);
   anim('marimbondos-zumbir', 'marimbondos', ['0', '1'], 12);
   anim('saci-girar', 'saci', ['0', '1', '2'], 14);
+  anim('boitata-ondular', 'boitata', ['0', '1'], 8);
+  anim('mula-galopar', 'mula', ['0', '1'], 12);
   if (!anims.exists('poeira'))
     anims.create({
       key: 'poeira',

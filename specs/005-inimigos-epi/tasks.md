@@ -49,3 +49,9 @@ description: "Tasks — 005 Bestiário, pisão, tatu-bola e EPIs"
 - [x] T017 E2E `tests/e2e/inimigos.spec.ts` (research §7) — 3 testes; `&semColapso` (só no modo e2e) desliga o colapso
 - [x] T018 Docs: README, `simplificacoes.md`, `decisoes.md`, `glossario.md`, `ASSETS.md` (checklist do Princípio III)
 - [ ] T019 Playtest (SC-002, SC-003) — **autor**
+
+## Phase 8: Aproveitamento do PR #8 (implementação alternativa)
+
+- [x] T021 Robustez do domínio: validação estrita (`> 0`) e teste Ajv do `bestiario.json`; obstáculos sólidos barram o tatu; janela de graça do chute (`epi.gracaChuteS`)
+- [x] T022 [P] Boitatá e Mula-sem-cabeça no domínio (`criaturas.ts`, `interacoes.ts`, `bestiario.json`, schemas) com testes escritos antes; fuga genérica também para nuvens
+- [x] T023 [P] Arte (`arte/criaturas.ts`), sprites (`ControleCriaturas`), entidades em `teste-005`, fichas e dicas PT-BR/EN

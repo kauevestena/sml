@@ -64,6 +64,12 @@ export class ControleCriaturas {
         case 'saci':
           this.sprites.set(c.id, this.sprite(x, c, 'saci', '0').play('saci-girar').setVisible(false));
           break;
+        case 'boitata':
+          this.sprites.set(c.id, this.sprite(x, c, 'boitata', '0').play('boitata-ondular'));
+          break;
+        case 'mula':
+          this.sprites.set(c.id, this.sprite(x, c, 'mula', '0').play('mula-galopar'));
+          break;
         case 'formigueiro': {
           cena.add
             .image(Math.round(x) - 4, Math.round(topoDe(Math.round(x) - 4) ?? 0) + 2, 'formigueiro')
@@ -138,6 +144,16 @@ export class ControleCriaturas {
             if (!s.anims.isPlaying) s.play('queroquero-voar');
             s.setFlipX(c.dir === 1);
           }
+          break;
+        case 'boitata':
+          s.setFlipX(c.dir === 1);
+          break;
+        case 'mula':
+          // Parada (espreita ou pausa) ou em fuga fica no primeiro quadro; só galopa ao investir.
+          if (c.estado === 'investindo') {
+            if (!s.anims.isPlaying) s.play('mula-galopar');
+          } else s.stop().setFrame('0');
+          s.setFlipX(c.dir === 1);
           break;
         case 'saci':
           if (c.estado === 'dissipada') s.setAlpha(Math.max(0, 1 - c.t / 1.5)).setScale(1 + c.t * 0.6, 1);

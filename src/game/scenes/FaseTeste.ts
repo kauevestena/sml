@@ -41,6 +41,7 @@ import {
   criarCriaturas,
   encontradas,
   type Criatura,
+  type Obstaculo,
 } from '../../domain/inimigos/criaturas.ts';
 import {
   avancarEPI,
@@ -177,6 +178,7 @@ export class CenaFase extends Phaser.Scene {
   // Bestiário e EPIs (spec 005): só há criaturas e caixas no Speedrun Difícil.
   private bestiario!: ParametrosBestiario;
   private criaturas: Criatura[] = [];
+  private obstaculosFase: readonly Obstaculo[] | null = null;
   private caixas: CaixaEquipamento[] = [];
   private readonly caixasAbertas = new Set<string>();
   private epi: EstadoEPI = criarEPI();
@@ -213,6 +215,7 @@ export class CenaFase extends Phaser.Scene {
     this.derrotado = false;
     this.concluida = false;
     this.criaturas = [];
+    this.obstaculosFase = null;
     this.caixas = [];
     this.caixasAbertas.clear();
     this.epi = criarEPI();
@@ -612,12 +615,15 @@ export class CenaFase extends Phaser.Scene {
         romario: { x, z, dir: j.direcao, disparada },
         repelente: this.epi.repelenteS > 0,
         xMiraEmEspera: this.controle?.xMiraEmEspera ?? null,
+        obstaculos: this.obstaculos(),
       },
       p,
       DT,
     );
-    for (const ev of eventosCriaturas)
+    for (const ev of eventosCriaturas) {
       if (ev.tipo === 'perturbou') this.perturbar(ev.x, ev.id.startsWith('saci'));
+      else if (ev.tipo === 'sobreviveu') this.hud.avisar(t('mula.fugiu'), 4000);
+    }
 
     // Lagartonho pula a bola do tatu que passa por ele.
     const lagarto = this.controle?.xLagartoM;
@@ -671,6 +677,30 @@ export class CenaFase extends Phaser.Scene {
       }
     }
     return false;
+  }
+
+  /** Plataformas sólidas e barreiras ativas, em metros, que barram o tatu (retângulos do domínio). */
+  private obstaculos(): readonly Obstaculo[] {
+    if (!this.obstaculosFase) {
+      const { mundo } = this.fase;
+      this.obstaculosFase = mundo.plataformas
+        .filter((pl) => !pl.atravessavel)
+        .map((pl) => ({
+          x0: mundo.metrosDeX(pl.x0),
+          x1: mundo.metrosDeX(pl.x1),
+          zBase: mundo.zDeY(pl.yBase),
+          zTopo: mundo.zDeY(pl.yTopo),
+        }));
+    }
+    const barreiras = this.fase.mundo.barreiras
+      .filter((b) => b.ativa)
+      .map((b) => ({
+        x0: this.fase.mundo.metrosDeX(b.x),
+        x1: this.fase.mundo.metrosDeX(b.x),
+        zBase: -Infinity,
+        zTopo: Infinity,
+      }));
+    return [...this.obstaculosFase, ...barreiras];
   }
 
   /** Bola do tatu ou Saci alcançou a mira de ré em espera (FR-004). */

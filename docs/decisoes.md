@@ -96,7 +96,9 @@ Registradas em `specs/005-inimigos-epi/research.md`:
 
 | Tema | Decisão | Por quê |
 |---|---|---|
-| Boitatá e mula-sem-cabeça | Ficam para a spec 007, junto com as fases do Mundo 2. | São criaturas do Mundo 2 (FR-001), e ainda não há fases do Mundo 2. |
+| Boitatá e mula-sem-cabeça | Implementados na 005 (comportamento, arte e fichas); só as fases do Mundo 2 ficam para a spec 007. | Reverte o adiamento inicial: o PR #8 (implementação alternativa) já trazia arte e comportamento prontos, e FR-001 os lista. Valem como criaturas da fase de teste. |
+| Tatu e obstáculos | A bola e a patrulha do tatu são barradas por plataformas sólidas, barreiras ativas e degraus acima de 0,45 m. | Antes a bola atravessava plataformas; ideia aproveitada do PR #8. O domínio recebe os obstáculos em metros (`ContextoCriaturas.obstaculos`). |
+| Janela de graça do chute | Por 0,25 s (`epi.gracaChuteS`, tipo jogo) a bola recém-enrolada ou arremessada ignora o contato de Romário. | Evita chutar sem querer logo após o pisão e parar a própria bola ao pular depois de arremessar. |
 | Qual mira pode ser perturbada | Só a que espera a próxima leitura de ré. Sobre uma RN não há erro, e a estação total não cai. | A leitura de um lance é calculada na instalação, e o marco da RN é fixo. |
 | Bestiário | Os encontros ficam numa chave global (`str.bestiario`), fora dos saves. | É conteúdo didático, não progresso, e um save não deve alterar o outro (004 SC-004). |
 | Repelente | Aparece como "proteção complementar", com a ressalva de que não é EPI da NR-6. | Correção didática (Princípio I). |
