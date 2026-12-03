@@ -15,6 +15,27 @@ import {
   TONS_COPA,
   TONS_TRONCO,
 } from './objetos.ts';
+import {
+  ALTURA_SACI,
+  casaMarimbondos,
+  folhaCaixa,
+  folhaMarimbondos,
+  folhaPernilongos,
+  folhaQueroQuero,
+  folhaSaci,
+  folhaTatu,
+  formigueiro,
+  LARGURA_CAIXA,
+  LARGURA_NUVEM,
+  LARGURA_QUERO,
+  LARGURA_SACI,
+  LARGURA_TATU,
+  nevoaRepelente,
+  QUADROS_CAIXA,
+  QUADROS_QUERO,
+  QUADROS_TATU,
+  trilhaFormigas,
+} from './criaturas.ts';
 import { criarImagem, pintar, type Imagem } from './pixel.ts';
 import { ALTURA_QUADRO, folhaRomario, LARGURA_QUADRO, NOMES_QUADROS } from './romario.ts';
 import {
@@ -81,6 +102,27 @@ const numeros = (n: number) => Array.from({ length: n }, (_, i) => String(i));
 
 export function gerarTexturas(cena: Phaser.Scene): void {
   registrar(cena, 'romario', folhaRomario, { nomes: NOMES_QUADROS, largura: LARGURA_QUADRO });
+  // Romário com EPIs complementares visíveis (spec 005): p = perneira, l = luvas.
+  for (const [sufixo, eq] of [
+    ['p', { perneira: true, luvas: false }],
+    ['l', { perneira: false, luvas: true }],
+    ['pl', { perneira: true, luvas: true }],
+  ] as const)
+    registrar(cena, `romario-${sufixo}`, () => folhaRomario(eq), {
+      nomes: NOMES_QUADROS,
+      largura: LARGURA_QUADRO,
+    });
+  // Bestiário do Mundo 1 e caixas de equipamento (spec 005).
+  registrar(cena, 'tatu', folhaTatu, { nomes: QUADROS_TATU, largura: LARGURA_TATU });
+  registrar(cena, 'queroquero', folhaQueroQuero, { nomes: QUADROS_QUERO, largura: LARGURA_QUERO });
+  registrar(cena, 'formigueiro', formigueiro);
+  registrar(cena, 'trilha-formigas', trilhaFormigas);
+  registrar(cena, 'pernilongos', folhaPernilongos, { nomes: ['0', '1'], largura: LARGURA_NUVEM });
+  registrar(cena, 'marimbondos', folhaMarimbondos, { nomes: ['0', '1'], largura: LARGURA_NUVEM });
+  registrar(cena, 'casa-marimbondos', casaMarimbondos);
+  registrar(cena, 'saci', folhaSaci, { nomes: ['0', '1', '2'], largura: LARGURA_SACI });
+  registrar(cena, 'caixa', folhaCaixa, { nomes: QUADROS_CAIXA, largura: LARGURA_CAIXA });
+  registrar(cena, 'nevoa', nevoaRepelente);
   registrar(cena, 'marco-rn', marcoRn);
   registrar(cena, 'baliza', folhaBaliza, {
     nomes: numeros(QUADROS_BANDEIRA),
@@ -122,6 +164,15 @@ export function gerarTexturas(cena: Phaser.Scene): void {
       frameRate: 12,
       repeat: -1,
     });
+  const anim = (key: string, textura: string, quadros: readonly string[], frameRate: number) => {
+    if (!anims.exists(key))
+      anims.create({ key, frames: quadros.map((frame) => ({ key: textura, frame })), frameRate, repeat: -1 });
+  };
+  anim('tatu-andar', 'tatu', ['andar1', 'andar2'], 6);
+  anim('queroquero-voar', 'queroquero', ['voo1', 'voo2'], 10);
+  anim('pernilongos-zumbir', 'pernilongos', ['0', '1'], 12);
+  anim('marimbondos-zumbir', 'marimbondos', ['0', '1'], 12);
+  anim('saci-girar', 'saci', ['0', '1', '2'], 14);
   if (!anims.exists('poeira'))
     anims.create({
       key: 'poeira',
@@ -130,4 +181,4 @@ export function gerarTexturas(cena: Phaser.Scene): void {
     });
 }
 
-export { ALTURA_BALIZA, ALTURA_QUADRO };
+export { ALTURA_BALIZA, ALTURA_QUADRO, ALTURA_SACI };

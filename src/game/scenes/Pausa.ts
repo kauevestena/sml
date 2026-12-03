@@ -4,6 +4,7 @@
 import { t } from '../../i18n/i18n.ts';
 import type { Contexto } from '../contexto.ts';
 import { Menu } from '../ui/menu.ts';
+import { conteudoBestiario } from '../ui/bestiario.ts';
 import { el } from '../ui/overlay.ts';
 import { TelaOpcoes } from './Opcoes.ts';
 
@@ -40,17 +41,22 @@ export class TelaPausa {
   private abrirCaderneta(): void {
     const conteudo = this.acoes.caderneta;
     if (!conteudo) return;
+    this.abrirPainel(() => {
+      const caixa = el('div', 'resultado');
+      caixa.append(el('h1', 'menu-titulo', t('caderneta.titulo')), conteudo());
+      return caixa;
+    });
+  }
+
+  /** Painel com rolagem (caderneta, EPIs e bestiário) e um item "Voltar". */
+  private abrirPainel(cabecalho: () => HTMLElement): void {
     this.menu?.destruir();
     const voltar = () => {
       this.menu?.destruir();
       this.abrirMenu();
     };
     this.menu = new Menu(this.ctx, this.camada, [{ rotulo: () => t('menu.voltar'), acao: voltar }], {
-      cabecalho: () => {
-        const caixa = el('div', 'resultado');
-        caixa.append(el('h1', 'menu-titulo', t('caderneta.titulo')), conteudo());
-        return caixa;
-      },
+      cabecalho,
       aoVoltar: voltar,
       classe: 'menu-resultado',
     });
@@ -79,6 +85,7 @@ export class TelaPausa {
               },
             ]
           : []),
+        { rotulo: () => t('menu.bestiario'), acao: () => this.abrirPainel(conteudoBestiario) },
         {
           rotulo: () => t('menu.opcoes'),
           acao: () => {

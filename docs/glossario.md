@@ -55,6 +55,9 @@ quando aplicável.
 | Seção | Section | Trecho do nivelamento entre duas RNs de cota conhecida, com fechamento próprio. |
 | RN intermediária / checkpoint | Intermediate benchmark / checkpoint | RN no meio da fase: fecha uma seção e vira ponto de retorno depois de uma derrota (spec 004). |
 | Piquete | Stake | Coletável (100 = 1 vida). |
+| Pisão | Stomp | Pular sobre um animal pisável: ele foge (o tatu-bola enrola); nenhum animal morre (spec 005). |
+| Caixa de equipamento | Equipment box | Caixa aberta com o botão de ação que dá um EPI complementar (spec 005). |
+| PM perturbado | Disturbed turning point | Ponto de mudança movido entre a leitura de vante e a de ré; erro no lance (spec 005). |
 | Save | Save file | Progresso independente: um para Treinamento e outro para Speedrun (spec 004). |
 | EPI | PPE | Equipamento de proteção individual (NR-6). |
 | Lagartonho | Lagartonho (nickname from *lagarto*, "lizard") | Teiú (lagarto-do-papo-amarelo) auxiliar de topografia. |

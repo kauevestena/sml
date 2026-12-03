@@ -653,7 +653,7 @@ export class ControleLevantamento {
       this.cena.time.delayedCall(TL.fechamentoS * 1000, () => this.op.aoRejeitar(f, lev));
       return true;
     }
-    if (nf.ultima) {
+    if (nf.terminaAoFechar) {
       nf.concluirSecao();
       this.estado = 'fim';
       this.atualizarHud();
@@ -683,6 +683,51 @@ export class ControleLevantamento {
     const l = this.lev;
     const xReLance = this.estado === 'medindo' ? this.xEstacaoM : (l.lances.at(-1)?.pontoRe.x ?? null);
     return pontoProtegido(this.estado, { xReAtual: l.re.x, xReLance });
+  }
+
+  /**
+   * Mira de ré que espera a próxima leitura (spec 005): alvo do Saci e perturbável pela bola do tatu. Só nos
+   * estados em que a leitura de ré ainda não foi calculada; no modo prisma, a estação com Lagartonho não cai.
+   */
+  get xMiraEmEspera(): number | null {
+    return this.estado === 'livre' || this.estado === 'lendoVante' || this.estado === 'devolvendo'
+      ? this.lev.re.x
+      : null;
+  }
+
+  /** x do Lagartonho (m). */
+  get xLagartoM(): number {
+    return this.xM(this.lagarto.x);
+  }
+
+  /** A bola do tatu passa: Lagartonho pula por cima sem largar o que está fazendo (edge case da 005). */
+  pularNoLugar(): void {
+    if (this.pulando) return;
+    this.pulando = true;
+    const y0 = this.lagarto.y;
+    this.cena.tweens.add({
+      targets: this.lagarto,
+      y: y0 - 18,
+      duration: 220,
+      yoyo: true,
+      ease: 'Quad.easeOut',
+      onComplete: () => {
+        this.lagarto.setY(y0);
+        this.pulando = false;
+      },
+    });
+  }
+
+  /** Ressalta a mira de ré perturbada (balança e volta). */
+  balancarMiraRe(): void {
+    const s = this.miras.get(this.lev.re.miraId);
+    if (s)
+      this.cena.tweens.add({
+        targets: s,
+        angle: { from: -14, to: 0 },
+        duration: 600,
+        ease: 'Elastic.easeOut',
+      });
   }
 
   /** Lagartonho nunca é derrotado: se a frente de colapso chega a ele, salta para a frente dela (edge case 004). */

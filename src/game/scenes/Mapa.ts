@@ -11,6 +11,7 @@ import { idiomaAtual, t } from '../../i18n/i18n.ts';
 import { CHAVE_CONTEXTO, type Contexto } from '../contexto.ts';
 import { FASES_DISPONIVEIS } from '../fases.ts';
 import type { Parallax } from '../render/parallax.ts';
+import { conteudoBestiario } from '../ui/bestiario.ts';
 import { Menu } from '../ui/menu.ts';
 import { estrelasTexto, formatarTempo } from '../ui/tempo.ts';
 import { cenarioDeFundo } from './Titulo.ts';
@@ -109,6 +110,7 @@ export class CenaMapa extends Phaser.Scene {
           detalhe: () => this.recordes(id),
           acao: () => this.escolherFase(id),
         })),
+        { rotulo: () => t('menu.bestiario'), acao: () => this.abrirBestiario() },
         { rotulo: () => t('mapa.voltarTitulo'), acao: () => this.scene.start('Titulo') },
       ],
       {
@@ -121,6 +123,21 @@ export class CenaMapa extends Phaser.Scene {
         aoVoltar: () => this.scene.start('Titulo'),
         classe: 'menu-mapa',
         inicial: posicao,
+      },
+    );
+  }
+
+  private abrirBestiario(): void {
+    if (!this.camada) return;
+    this.menu?.destruir();
+    this.menu = new Menu(
+      this.ctx,
+      this.camada,
+      [{ rotulo: () => t('menu.voltar'), acao: () => this.abrirLista() }],
+      {
+        cabecalho: conteudoBestiario,
+        aoVoltar: () => this.abrirLista(),
+        classe: 'menu-resultado',
       },
     );
   }

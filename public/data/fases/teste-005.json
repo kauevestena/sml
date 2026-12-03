@@ -1,0 +1,160 @@
+{
+  "versaoEsquema": 1,
+  "id": "teste-005",
+  "mundo": 0,
+  "nome": {
+    "pt-BR": "Fase de teste: bestiário",
+    "en": "Test stage: bestiary"
+  },
+  "regras": {
+    "visadaMaxM": 50
+  },
+  "perfil": {
+    "trechos": [
+      {
+        "vertices": [
+          [0, 100],
+          [40, 100],
+          [70, 100.8],
+          [100, 100.8],
+          [130, 100.2],
+          [200, 100.2]
+        ]
+      }
+    ]
+  },
+  "rns": [
+    {
+      "id": "RN-A",
+      "x": 5,
+      "cota": 100.0,
+      "tipo": "inicial"
+    },
+    {
+      "id": "RN-B",
+      "x": 185,
+      "cota": 100.2,
+      "tipo": "final"
+    }
+  ],
+  "obstaculos": [
+    {
+      "tipo": "agua",
+      "x0": 112,
+      "x1": 114
+    }
+  ],
+  "entidades": [
+    {
+      "tipo": "caixa",
+      "x": 14,
+      "props": {
+        "conteudo": "perneira"
+      }
+    },
+    {
+      "tipo": "piquete",
+      "x": 20
+    },
+    {
+      "tipo": "piquete",
+      "x": 22
+    },
+    {
+      "tipo": "piquete",
+      "x": 24
+    },
+    {
+      "tipo": "saci",
+      "x": 36
+    },
+    {
+      "tipo": "formigueiro",
+      "x": 44,
+      "props": {
+        "ate": 48
+      }
+    },
+    {
+      "tipo": "tatu",
+      "x": 60
+    },
+    {
+      "tipo": "piquete",
+      "x": 66,
+      "z": 102.6
+    },
+    {
+      "tipo": "piquete",
+      "x": 67.5,
+      "z": 102.9
+    },
+    {
+      "tipo": "piquete",
+      "x": 69,
+      "z": 103.1
+    },
+    {
+      "tipo": "queroquero",
+      "x": 82
+    },
+    {
+      "tipo": "caixa",
+      "x": 92,
+      "props": {
+        "conteudo": "luvas"
+      }
+    },
+    {
+      "tipo": "tatu",
+      "x": 104
+    },
+    {
+      "tipo": "pernilongos",
+      "x": 120
+    },
+    {
+      "tipo": "caixa",
+      "x": 135,
+      "props": {
+        "conteudo": "repelente"
+      }
+    },
+    {
+      "tipo": "piquete",
+      "x": 140
+    },
+    {
+      "tipo": "piquete",
+      "x": 142
+    },
+    {
+      "tipo": "piquete",
+      "x": 144
+    },
+    {
+      "tipo": "marimbondos",
+      "x": 152
+    },
+    {
+      "tipo": "piquete",
+      "x": 170
+    },
+    {
+      "tipo": "piquete",
+      "x": 172
+    },
+    {
+      "tipo": "piquete",
+      "x": 174
+    }
+  ],
+  "inicio": {
+    "xRomario": 8
+  },
+  "limites": {
+    "xMin": 0,
+    "xMax": 200,
+    "zQueda": 95
+  }
+}

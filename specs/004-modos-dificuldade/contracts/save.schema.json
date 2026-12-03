@@ -4,43 +4,138 @@
   "title": "Save local (spec 004, FR-009)",
   "description": "Um documento por chave de localStorage: str.save.treinamento e str.save.speedrun. Campos inválidos voltam ao padrão na leitura (normalizarSave).",
   "type": "object",
-  "required": ["versao", "tipo", "vidas", "piquetes", "ultimaDificuldade", "mostrarMotivos", "mapa", "recordes"],
+  "required": [
+    "versao",
+    "tipo",
+    "vidas",
+    "piquetes",
+    "ultimaDificuldade",
+    "mostrarMotivos",
+    "mapa",
+    "recordes"
+  ],
   "additionalProperties": false,
   "properties": {
-    "versao": { "const": 1 },
-    "tipo": { "enum": ["treinamento", "speedrun"] },
-    "vidas": { "type": "integer", "minimum": 0, "description": "Só usado no Speedrun." },
-    "piquetes": { "type": "integer", "minimum": 0 },
-    "ultimaDificuldade": { "$ref": "#/$defs/dificuldade" },
-    "mostrarMotivos": { "type": "boolean" },
+    "versao": {
+      "const": 1
+    },
+    "tipo": {
+      "enum": [
+        "treinamento",
+        "speedrun"
+      ]
+    },
+    "vidas": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Só usado no Speedrun."
+    },
+    "piquetes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "ultimaDificuldade": {
+      "$ref": "#/$defs/dificuldade"
+    },
+    "mostrarMotivos": {
+      "type": "boolean"
+    },
     "mapa": {
       "type": "object",
-      "required": ["posicao", "concluidas"],
+      "required": [
+        "posicao",
+        "concluidas",
+        "saidas",
+        "arestasVistas"
+      ],
       "additionalProperties": false,
       "properties": {
-        "posicao": { "type": ["string", "null"] },
-        "concluidas": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+        "posicao": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "concluidas": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "saidas": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^.+:(final|alternativa)$"
+          },
+          "uniqueItems": true,
+          "description": "Spec 006: saídas usadas (revelam caminhos)."
+        },
+        "arestasVistas": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "description": "Spec 006: caminhos cuja revelação já foi mostrada."
+        }
       }
     },
     "recordes": {
       "type": "object",
       "additionalProperties": {
         "type": "object",
-        "propertyNames": { "enum": ["treinamento", "facil", "medio", "dificil"] },
-        "additionalProperties": { "$ref": "#/$defs/recorde" }
+        "propertyNames": {
+          "enum": [
+            "treinamento",
+            "facil",
+            "medio",
+            "dificil"
+          ]
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/recorde"
+        }
       }
     }
   },
   "$defs": {
-    "dificuldade": { "enum": ["facil", "medio", "dificil"] },
+    "dificuldade": {
+      "enum": [
+        "facil",
+        "medio",
+        "dificil"
+      ]
+    },
     "recorde": {
       "type": "object",
-      "required": ["tempoS", "estrelas", "data"],
+      "required": [
+        "tempoS",
+        "estrelas",
+        "data"
+      ],
       "additionalProperties": false,
       "properties": {
-        "tempoS": { "type": ["number", "null"], "minimum": 0 },
-        "estrelas": { "enum": [0, 1, 2, 3] },
-        "data": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+        "tempoS": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "estrelas": {
+          "enum": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        "data": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
       }
     }
   }

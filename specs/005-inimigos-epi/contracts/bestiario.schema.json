@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kauevestena.github.io/str/schemas/bestiario.schema.json",
+  "title": "Parâmetros das criaturas e dos EPIs (spec 005)",
+  "type": "object",
+  "required": ["versaoEsquema", "criaturas", "epi"],
+  "additionalProperties": false,
+  "properties": {
+    "versaoEsquema": { "const": 1 },
+    "nota": { "type": "string" },
+    "criaturas": {
+      "type": "object",
+      "required": ["tatu", "queroquero", "formigueiro", "pernilongos", "marimbondos", "saci"],
+      "additionalProperties": false,
+      "properties": {
+        "tatu": {
+          "$ref": "#/$defs/parametros",
+          "required": ["largura", "altura", "velocidadeMS", "raioPatrulhaM", "enroladoS", "rolarMS", "rolarS", "fugirMS"]
+        },
+        "queroquero": {
+          "$ref": "#/$defs/parametros",
+          "required": ["largura", "altura", "alertaM", "rasanteS", "voltaS", "descansoS", "alturaVooM", "fugirMS"]
+        },
+        "formigueiro": { "$ref": "#/$defs/parametros", "required": ["altura"] },
+        "pernilongos": {
+          "$ref": "#/$defs/parametros",
+          "required": ["largura", "altura", "alcanceM", "velocidadeMS", "desistirM", "fugirMS"]
+        },
+        "marimbondos": {
+          "$ref": "#/$defs/parametros",
+          "required": ["largura", "altura", "gatilhoM", "velocidadeMS", "desistirM", "fugirMS"]
+        },
+        "saci": { "$ref": "#/$defs/parametros", "required": ["largura", "altura", "velocidadeMS"] }
+      }
+    },
+    "epi": {
+      "$ref": "#/$defs/parametros",
+      "required": ["invulneravelS", "repelenteS", "alcanceCaixaM", "quiqueSemPulo"]
+    }
+  },
+  "$defs": {
+    "parametros": {
+      "type": "object",
+      "additionalProperties": { "type": "number", "minimum": 0 }
+    }
+  }
+}
