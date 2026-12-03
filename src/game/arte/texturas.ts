@@ -42,6 +42,7 @@ import {
   QUADROS_TATU,
   trilhaFormigas,
 } from './criaturas.ts';
+import { iconeEpi, TODOS_EPIS } from './epis.ts';
 import { criarImagem, pintar, type Imagem } from './pixel.ts';
 import { ALTURA_QUADRO, folhaRomario, LARGURA_QUADRO, NOMES_QUADROS } from './romario.ts';
 import {
@@ -131,6 +132,7 @@ export function gerarTexturas(cena: Phaser.Scene): void {
   registrar(cena, 'mula', folhaMula, { nomes: QUADROS_MULA, largura: LARGURA_MULA });
   registrar(cena, 'caixa', folhaCaixa, { nomes: QUADROS_CAIXA, largura: LARGURA_CAIXA });
   registrar(cena, 'nevoa', nevoaRepelente);
+  for (const epi of TODOS_EPIS) registrar(cena, `epi-${epi}`, () => iconeEpi(epi));
   registrar(cena, 'marco-rn', marcoRn);
   registrar(cena, 'baliza', folhaBaliza, {
     nomes: numeros(QUADROS_BANDEIRA),

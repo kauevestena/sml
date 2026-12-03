@@ -396,6 +396,7 @@ export class CenaFase extends Phaser.Scene {
     this.controleCriaturas?.atualizar(this.criaturas, delta);
     this.camera.atualizar(this.alvoCamera());
     this.aplicarCamera();
+    this.etiquetarCaixa();
     this.fundo.atualizar(this.camera.scrollX, this.camera.scrollY, delta);
     if (this.controle) {
       const cam = this.cameras.main;
@@ -570,6 +571,7 @@ export class CenaFase extends Phaser.Scene {
       this.criaturas,
       this.caixas,
       topoDaFase(this.fase),
+      this.hud.camada,
     );
     this.nevoa = this.add
       .image(0, 0, 'nevoa')
@@ -593,7 +595,7 @@ export class CenaFase extends Phaser.Scene {
       if (caixa) {
         this.caixasAbertas.add(caixa.id);
         receberEPI(this.epi, caixa.conteudo, p);
-        this.controleCriaturas?.abrirCaixa(caixa.id);
+        this.controleCriaturas?.abrirCaixa(caixa.id, caixa.conteudo);
         this.hud.avisar(`${t(`epi.${caixa.conteudo}.nome`)}! ${t(`epi.${caixa.conteudo}.funcao`)}`, 6000);
       }
     }
@@ -655,6 +657,11 @@ export class CenaFase extends Phaser.Scene {
         quicar(j, this.p, this.ctx.entrada.ativa('pular'), p.epi.quiqueSemPulo);
         this.poeira(j.x / SUB, j.y / SUB, 0);
       } else if (ev.tipo === 'dissipou') this.hud.avisar(t('saci.risada'), 3000);
+      else if (ev.tipo === 'pegou')
+        this.hud.avisar(
+          t('tatu.carregando', { tecla: this.ctx.config.teclado.correr.map(nomeDaTecla).join('/') }),
+          4000,
+        );
       else if (ev.tipo === 'dano') {
         const r = sofrerDano(this.epi, p);
         if (r === 'perneira') this.hud.avisar(t('epi.perneiraPerdida'), 3000);
@@ -677,6 +684,28 @@ export class CenaFase extends Phaser.Scene {
       }
     }
     return false;
+  }
+
+  /** Etiqueta "[tecla]: abrir" sobre a caixa de equipamento fechada ao alcance de Romário. */
+  private etiquetarCaixa(): void {
+    const cc = this.controleCriaturas;
+    if (!cc || this.caixas.length === 0) return;
+    const { mundo } = this.fase;
+    const j = this.jogador;
+    const caixa = caixaAoAlcance(
+      this.caixas,
+      this.caixasAbertas,
+      mundo.metrosDeX(j.x),
+      mundo.zDeY(j.y),
+      this.bestiario,
+    );
+    const cam = this.cameras.main;
+    cc.etiquetarCaixa(
+      caixa,
+      t('caixa.abrir', { tecla: this.ctx.config.teclado.correr.map(nomeDaTecla).join('/') }),
+      cam.scrollX,
+      cam.scrollY,
+    );
   }
 
   /** Plataformas sólidas e barreiras ativas, em metros, que barram o tatu (retângulos do domínio). */

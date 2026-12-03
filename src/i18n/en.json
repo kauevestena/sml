@@ -198,7 +198,7 @@
   "hud.secao": "Section {i}/{n}: {de} → {ate}",
   "resultado.colSecao": "Section",
   "derrota.dano": "Romário was hit without protection!",
-  "epi.perneiraPerdida": "The leg guards absorbed the hit! Careful: no leg guards now.",
+  "epi.perneiraPerdida": "The leg guards took the hit! You are invulnerable for 2 s, but now you have no leg guards.",
   "saci.risada": "Hehehe! The dash broke up the whirlwind.",
   "perturbacao.saci": "Saci's whirlwind moved the backsight staff: disturbed turning point ({mm} mm)! A turning point must not move between the foresight and the backsight readings (Veiga et al. 2012, pp. 209–210).",
   "perturbacao.tatu": "The armadillo ball knocked the backsight staff: disturbed turning point ({mm} mm)! A turning point must not move between the foresight and the backsight readings (Veiga et al. 2012, pp. 209–210).",
@@ -224,8 +224,6 @@
   "bestiario.conservacao": "Conservation",
   "epi.capacete.nome": "Helmet with chin strap",
   "epi.capacete.funcao": "Protects the head against impacts and falling objects; the chin strap keeps it in place (NR-6).",
-  "epi.roupa.nome": "Long-sleeved shirt and trousers with reflective stripes",
-  "epi.roupa.funcao": "Protect against sun, insects and vegetation; reflective stripes keep the worker visible (NR-6).",
   "epi.botina.nome": "Safety boots",
   "epi.botina.funcao": "Protect the feet against punctures, sprains and venomous animals (NR-6).",
   "epi.perneira.nome": "Leg guards",
@@ -268,5 +266,13 @@
   "bestiario.mula.nome": "Headless Mule — Mula-sem-cabeça (Brazilian folklore)",
   "bestiario.mula.bioma": "Brazilian folklore — country roads and trails.",
   "bestiario.mula.curiosidade": "In the game, it is just a fire creature that charges along the trail several times before giving up.",
-  "bestiario.mula.conservacao": "A popular-culture character: not a real animal, and in the game nobody gets hurt — it simply leaves when it tires."
+  "bestiario.mula.conservacao": "A popular-culture character: not a real animal, and in the game nobody gets hurt — it simply leaves when it tires.",
+  "epi.camisa.nome": "Long-sleeved shirt",
+  "epi.camisa.funcao": "Protects against sun, insects and vegetation; the bright colour and reflective stripes keep the worker visible (NR-6).",
+  "epi.calca.nome": "Trousers with reflective stripes",
+  "epi.calca.funcao": "Protect the legs from vegetation and scratches; reflective stripes keep the worker visible near roads and machines (NR-6).",
+  "bestiario.descobertas": "{n} of {total} discovered",
+  "caixa.abrir": "{tecla}: open",
+  "tatu.carregando": "Carrying the armadillo! Release {tecla} to throw the ball.",
+  "resultado.notaPerturbado": "Disturbed turning point ({pontos}): the backsight staff was moved before the reading, adding vertical error to the setup. In the field, rest the staff on a firm foot plate and protect the turning point until the reading is done (Veiga et al. 2012, p. 209–210)."
 }

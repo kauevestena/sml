@@ -198,7 +198,7 @@
   "hud.secao": "Seção {i}/{n}: {de} → {ate}",
   "resultado.colSecao": "Seção",
   "derrota.dano": "Romário foi atingido sem proteção!",
-  "epi.perneiraPerdida": "A perneira absorveu o golpe! Cuidado: agora sem perneira.",
+  "epi.perneiraPerdida": "A perneira absorveu o golpe! Você fica invulnerável por 2 s, mas agora está sem perneira.",
   "saci.risada": "Hehehe! O redemoinho se desfez com a disparada.",
   "perturbacao.saci": "O redemoinho do Saci mexeu na mira de ré: PM perturbado ({mm} mm)! O ponto de mudança não pode se mover entre a leitura de vante e a de ré (Veiga et al. 2012, p. 209–210).",
   "perturbacao.tatu": "A bola do tatu derrubou a mira de ré: PM perturbado ({mm} mm)! O ponto de mudança não pode se mover entre a leitura de vante e a de ré (Veiga et al. 2012, p. 209–210).",
@@ -224,8 +224,6 @@
   "bestiario.conservacao": "Conservação",
   "epi.capacete.nome": "Capacete com jugular",
   "epi.capacete.funcao": "Protege a cabeça contra impactos e queda de objetos; a jugular o mantém no lugar (NR-6).",
-  "epi.roupa.nome": "Camisa de manga longa e calça com faixas refletivas",
-  "epi.roupa.funcao": "Protegem do sol, de insetos e da vegetação; as faixas refletivas deixam o trabalhador visível (NR-6).",
   "epi.botina.nome": "Botina",
   "epi.botina.funcao": "Protege os pés contra perfurações, torções e animais peçonhentos (NR-6).",
   "epi.perneira.nome": "Perneira",
@@ -268,5 +266,13 @@
   "bestiario.mula.nome": "Mula-sem-cabeça (folclore brasileiro)",
   "bestiario.mula.bioma": "Folclore brasileiro — estradas e trilhas do interior.",
   "bestiario.mula.curiosidade": "No jogo, é só uma criatura de fogo que investe várias vezes pela trilha antes de desistir.",
-  "bestiario.mula.conservacao": "Personagem da cultura popular: não é um animal real e, no jogo, ninguém é ferido — ela apenas vai embora quando se cansa."
+  "bestiario.mula.conservacao": "Personagem da cultura popular: não é um animal real e, no jogo, ninguém é ferido — ela apenas vai embora quando se cansa.",
+  "epi.camisa.nome": "Camisa de manga longa",
+  "epi.camisa.funcao": "Protege do sol, de insetos e da vegetação; a cor viva e as faixas refletivas deixam o trabalhador visível (NR-6).",
+  "epi.calca.nome": "Calça com faixas refletivas",
+  "epi.calca.funcao": "Protege as pernas da vegetação e de arranhões; as faixas refletivas deixam o trabalhador visível perto de vias e máquinas (NR-6).",
+  "bestiario.descobertas": "{n} de {total} descobertas",
+  "caixa.abrir": "{tecla}: abrir",
+  "tatu.carregando": "Carregando o tatu! Solte {tecla} para arremessar a bola.",
+  "resultado.notaPerturbado": "Ponto de mudança perturbado ({pontos}): a mira de ré foi deslocada antes da leitura, somando erro vertical ao lance. No campo, apoie a mira sobre uma sapata firme e proteja o PM até concluir a leitura (Veiga et al. 2012, p. 209–210)."
 }

@@ -740,3 +740,39 @@ body.com-toque .toque:not([hidden]) {
 .ficha-oculta {
   opacity: 0.6;
 }
+
+.ficha-cab {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 3);
+  margin-bottom: calc(var(--u) * 2);
+}
+
+.ficha-cab .ficha-titulo {
+  margin: 0;
+}
+
+.ficha-moldura {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--u) * 44);
+}
+
+.ficha-icone,
+.ficha-retrato {
+  max-width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+/* Criatura ainda não encontrada: só a silhueta. */
+.ficha-retrato.silhueta {
+  filter: brightness(0);
+  opacity: 0.55;
+}
+
+.etiqueta-caixa {
+  color: #ffd23a;
+}

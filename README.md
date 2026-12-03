@@ -8,7 +8,7 @@ trigonometric leveling.* [English below](#english).
 
 > **Status**: specs 001 (fundação de plataforma), 002 (nivelamento geométrico por visadas iguais), 003
 > (nivelamento trigonométrico para atravessar abismos), 004 (modos, dificuldades, vidas e checkpoints) e
-> 005 (bestiário do Mundo 1 e EPIs) implementadas.
+> 005 (bestiário, Boitatá e Mula-sem-cabeça, e EPIs) implementadas.
 > - **Fases de teste:** plataforma, nivelamento, abismo, travessia longa (com RN intermediária) e bestiário.
 > - **Nivelamento geométrico:** miras que se alternam, Lagartonho montando o nível no ponto médio, leituras
 >   simuladas com erros, fechamento na RN final com tolerância n·√k e caderneta em CSV.
@@ -19,11 +19,11 @@ trigonometric leveling.* [English below](#english).
 >   - no Speedrun, o terreno desaba atrás de Romário em Fácil, Médio ou Difícil;
 >   - vidas, piquetes, checkpoint nas RNs intermediárias e recordes locais.
 > - **Bestiário (Speedrun Difícil):**
->   - tatu-bola, quero-quero, saúvas, pernilongos, marimbondos e o Saci;
+>   - tatu-bola, quero-quero, saúvas, pernilongos, marimbondos, o Saci, o Boitatá e a Mula-sem-cabeça;
 >   - pisar afugenta, e o tatu-bola enrola e vira bola de chutar;
 >   - a bola e o Saci perturbam o PM;
 >   - perneira, luvas de raspa e repelente saem de caixas de equipamento;
->   - fichas de EPIs e de criaturas.
+>   - fichas de EPIs e de criaturas, com ícones e silhuetas das ainda não encontradas.
 > - **Arte:** pixel art de 16 bits própria (cerrado, obra e topografia).
 >
 > Próxima etapa: spec 006 (mapa-múndi).
@@ -128,10 +128,10 @@ Modos (spec 004):
 Bestiário (spec 005, só no Speedrun Difícil):
 - **Pisão:** pular sobre o tatu-bola o faz enrolar; encostar na bola a chuta.
 - **Quero-quero:** pisado no chão, ele foge voando.
-- **Sem pisão:** saúvas, pernilongos e marimbondos não podem ser pisados.
+- **Sem pisão:** saúvas, pernilongos, marimbondos, o Boitatá (serpente de fogo ondulante) e a Mula-sem-cabeça (investidas) não podem ser pisados.
 - **Saci:** passe por ele em disparada para desfazer o redemoinho antes que ele mexa na mira de ré.
-- **Caixas de equipamento:** abrem com X (botão de ação) e dão perneira, luvas de raspa ou repelente.
-- **Fichas:** em "EPIs e bestiário", na pausa ou na lista de fases.
+- **Caixas de equipamento:** mostram "X: abrir" quando Romário está perto; abrem com X (botão de ação) e dão perneira, luvas de raspa ou repelente.
+- **Fichas:** em "EPIs e bestiário", no título, na pausa ou na lista de fases.
 
 ## Como contribuir (Spec Kit)
 

@@ -55,3 +55,6 @@ description: "Tasks — 005 Bestiário, pisão, tatu-bola e EPIs"
 - [x] T021 Robustez do domínio: validação estrita (`> 0`) e teste Ajv do `bestiario.json`; obstáculos sólidos barram o tatu; janela de graça do chute (`epi.gracaChuteS`)
 - [x] T022 [P] Boitatá e Mula-sem-cabeça no domínio (`criaturas.ts`, `interacoes.ts`, `bestiario.json`, schemas) com testes escritos antes; fuga genérica também para nuvens
 - [x] T023 [P] Arte (`arte/criaturas.ts`), sprites (`ControleCriaturas`), entidades em `teste-005`, fichas e dicas PT-BR/EN
+- [x] T024 Bestiário visual: ícones dos 7 EPIs e retratos (`arte/epis.ts`), silhuetas, contador de descobertas, EPIs básicos separados em camisa e calça e entrada "EPIs e bestiário" no título
+- [x] T025 Feedback em jogo: etiqueta "X: abrir" sobre a caixa, ícone do EPI subindo ao abrir, aviso ao carregar o tatu e nota "PM perturbado" na tela de resultado
+- [x] T026 Testes: arte (SC-001 com Boitatá, Mula, ícones e retratos), e2e (etiqueta da caixa, ficha de EPIs, Bestiário pelo título)
