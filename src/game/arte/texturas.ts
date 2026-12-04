@@ -43,6 +43,15 @@ import {
   trilhaFormigas,
 } from './criaturas.ts';
 import { iconeEpi, TODOS_EPIS } from './epis.ts';
+import {
+  folhaNos,
+  folhaRomarioMapa,
+  fundoMapa,
+  LADO_NO,
+  LARGURA_ROMARIO_MAPA,
+  QUADROS_NOS,
+  QUADROS_ROMARIO_MAPA,
+} from './mapa.ts';
 import { criarImagem, pintar, type Imagem } from './pixel.ts';
 import { ALTURA_QUADRO, folhaRomario, LARGURA_QUADRO, NOMES_QUADROS } from './romario.ts';
 import {
@@ -190,6 +199,23 @@ export function gerarTexturas(cena: Phaser.Scene): void {
       key: 'poeira',
       frames: numeros(QUADROS_POEIRA).map((frame) => ({ key: 'poeira', frame })),
       frameRate: 14,
+    });
+}
+
+/** Texturas do mapa-múndi (spec 006); o fundo evita os nós, que só se conhecem depois de ler `mapa.json`. */
+export function registrarArteMapa(cena: Phaser.Scene, nos: readonly { x: number; y: number }[]): void {
+  registrar(cena, 'mapa-fundo', () => fundoMapa(nos));
+  registrar(cena, 'mapa-nos', folhaNos, { nomes: QUADROS_NOS, largura: LADO_NO });
+  registrar(cena, 'mapa-romario', folhaRomarioMapa, {
+    nomes: QUADROS_ROMARIO_MAPA,
+    largura: LARGURA_ROMARIO_MAPA,
+  });
+  if (!cena.anims.exists('mapa-romario-andar'))
+    cena.anims.create({
+      key: 'mapa-romario-andar',
+      frames: QUADROS_ROMARIO_MAPA.map((frame) => ({ key: 'mapa-romario', frame })),
+      frameRate: 6,
+      repeat: -1,
     });
 }
 

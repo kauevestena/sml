@@ -31,6 +31,7 @@ type Janela = {
     sessao(): Sessao;
     levantamento(): Diagnostico;
     jogador(): { x: number; vx: number };
+    mapa(): { no: string; andando: boolean };
   };
 };
 
@@ -46,6 +47,22 @@ const lerSave = (page: Page, chave: string) =>
     (k) => JSON.parse(localStorage.getItem(k) ?? 'null') as Record<string, unknown> | null,
     chave,
   );
+
+const mapa = (page: Page) =>
+  page.evaluate(() => (window as unknown as Janela).__STR__.mapa()) as Promise<{
+    no: string;
+    andando: boolean;
+  }>;
+
+/** Segura a seta até Romário parar no nó (spec 006). */
+async function irAoNo(page: Page, tecla: string, no: string): Promise<void> {
+  await page.keyboard.down(tecla);
+  await page.waitForFunction((n) => (window as unknown as Janela).__STR__.mapa().no === n, no, {
+    timeout: 10_000,
+  });
+  await page.keyboard.up(tecla);
+  await page.waitForFunction(() => !(window as unknown as Janela).__STR__.mapa().andando);
+}
 
 async function irPara(page: Page, alvo: number): Promise<void> {
   const direita = alvo > (await x(page));
@@ -85,10 +102,10 @@ test('título → Speedrun → dificuldade lembrada; saves independentes (US5, F
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await cena(page, 'Mapa');
-  await expect(page.locator('.menu-titulo')).toContainText('Speedrun');
-  await expect(page.locator('.menu-subtitulo')).toContainText('Vidas 5');
-  await page.keyboard.press('ArrowDown');
-  await expect(page.locator('.menu-item.ativo')).toContainText('nivelamento');
+  await expect(page.locator('.painel-mundo')).toContainText('Speedrun');
+  await expect(page.locator('.painel-recordes')).toContainText('Vidas 5');
+  // O mapa-múndi (spec 006): Romário anda da base até a 1-1 e confirma para escolher a dificuldade.
+  await irAoNo(page, 'ArrowRight', '1-1');
   await page.keyboard.press('Enter');
   // Primeira vez: Fácil pré-selecionado.
   await expect(page.locator('.menu-item.ativo')).toContainText('Fácil');
@@ -99,15 +116,14 @@ test('título → Speedrun → dificuldade lembrada; saves independentes (US5, F
   await expect(page.locator('.hud-status')).toContainText('Vidas ×5');
   await expect(page.locator('.hud-status')).toContainText('Desaba em');
 
-  // Sair pelo pause volta à lista; a dificuldade escolhida fica pré-selecionada.
+  // Sair pelo pause volta ao mapa, no mesmo nó; a dificuldade escolhida fica pré-selecionada.
   await page.keyboard.press('Escape');
   await expect(page.locator('.menu-titulo')).toHaveText('Pausado');
   await page.keyboard.press('ArrowUp'); // o último item é "Sair para o mapa"
   await expect(page.locator('.menu-item.ativo')).toHaveText('Sair para o mapa');
   await page.keyboard.press('Enter');
   await cena(page, 'Mapa');
-  // Só a conclusão muda a posição na lista: escolhe a fase pelo teclado.
-  await page.keyboard.press('ArrowDown');
+  expect(await mapa(page)).toMatchObject({ no: '1-1' });
   await page.keyboard.press('Enter');
   await expect(page.locator('.menu-item.ativo')).toContainText('Médio');
 
