@@ -32,7 +32,7 @@ export class Parallax {
   private refY = 0;
 
   constructor(cena: Phaser.Scene, defs: readonly DefCamada[], profundidade = -100) {
-    const largura = cena.scale.width;
+    const largura = cena.cameras.main.width;
     this.camadas = defs.map((def, i) => {
       const textura = cena.textures.get(def.chave).getSourceImage() as { height: number };
       const sprite = cena.add

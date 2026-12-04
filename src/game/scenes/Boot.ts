@@ -1,6 +1,6 @@
 /**
  * Gera as texturas, carrega os parâmetros dos modos (spec 004) e segue para o título — ou direto para uma fase com
- * ?fase=<id> (e2e e professor), em Treinamento ou com &modo=speedrun&dificuldade=<facil|medio|dificil>.
+ * ?fase=<id> (e2e e professor) ou ?disputa (lobby da disputa, spec 009), em Treinamento ou com &modo=speedrun&dificuldade=<facil|medio|dificil>.
  */
 import Phaser from 'phaser';
 import { carregarParametrosModos, ehDificuldade, ehModo } from '../../domain/modos/modos.ts';
@@ -34,7 +34,8 @@ export class CenaBoot extends Phaser.Scene {
     const fase = url.get('fase');
     const modo = url.get('modo');
     const dificuldade = url.get('dificuldade');
-    if (fase && /^[\w-]+$/.test(fase))
+    if (url.has('disputa')) this.scene.start('Disputa');
+    else if (fase && /^[\w-]+$/.test(fase))
       this.scene.start('Fase', {
         faseId: fase,
         modo: ehModo(modo) ? modo : 'treinamento',

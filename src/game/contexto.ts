@@ -37,6 +37,8 @@ export interface Contexto {
     obter(modo: Modo): Save;
     gravar(save: Save): void;
   };
+  /** Redimensiona a tela lógica do jogo (a disputa usa 384×432 ou 768×216 e volta a 384×216 ao sair). */
+  redimensionar(largura: number, altura: number): void;
   /** Chamado quando o gamepad desconecta (a cena ativa decide se pausa). */
   aoDesconectarGamepad: (() => void) | null;
 }

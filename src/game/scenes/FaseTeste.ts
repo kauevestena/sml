@@ -83,6 +83,7 @@ import { ControleCriaturas } from '../inimigos/ControleCriaturas.ts';
 import { ControleLevantamento, fmt } from '../nivelamento/ControleLevantamento.ts';
 import { MiniPerfil } from '../nivelamento/MiniPerfil.ts';
 import { TelaResultado } from '../nivelamento/Resultado.ts';
+import type { LinhaCaderneta } from '../../domain/nivelamento/caderneta.ts';
 import { tabelaCaderneta } from '../ui/caderneta.ts';
 import { nomeDaTecla } from './Opcoes.ts';
 import { camadasCerrado, Parallax } from '../render/parallax.ts';
@@ -92,6 +93,12 @@ import { Menu } from '../ui/menu.ts';
 import { el } from '../ui/overlay.ts';
 import { formatarTempo } from '../ui/tempo.ts';
 import { faixaDaFase } from '../audio/faixas.ts';
+import { ALTURA_PISTA, LARGURA_PISTA, type DadosPistaDisputa } from '../disputa/tipos.ts';
+import type { ControladorEntrada } from '../input/acoes.ts';
+import { regrasDaDisputa } from '../../domain/versus/regras.ts';
+import { fechamentoDaDisputa } from '../../domain/versus/fechamento.ts';
+import { pontos } from '../../domain/versus/pontuacao.ts';
+import { carregarSave } from '../../persistencia/saves.ts';
 import { Hud } from './Hud.ts';
 import { TelaPausa } from './Pausa.ts';
 
@@ -128,6 +135,8 @@ export interface DadosFase {
   readonly dificuldade?: Dificuldade;
   readonly semente?: number;
   readonly retomada?: Retomada;
+  /** Pista da disputa em tela dividida (spec 009): sem save, sem vidas, com a entrada e o HUD da sua metade. */
+  readonly disputa?: DadosPistaDisputa;
 }
 
 /** Data local AAAA-MM-DD (recordes). */
@@ -139,6 +148,10 @@ const CICLO_ANDAR = ['andar1', 'andar2', 'andar1', 'andar3'] as const;
 
 export class CenaFase extends Phaser.Scene {
   private ctx!: Contexto;
+  /** Entrada desta cena: a global no jogo solo, a da pista na disputa. */
+  private entrada!: ControladorEntrada;
+  private disputa: DadosPistaDisputa | null = null;
+  private personagem = 'romario';
   private faseId = 'teste-001';
   private fase!: FaseCarregada;
   private p!: ParametrosFixos;
@@ -194,8 +207,8 @@ export class CenaFase extends Phaser.Scene {
   /** Histórico de pausas (origem), exposto só no modo e2e para depuração. */
   private pausas: string[] = [];
 
-  constructor() {
-    super('Fase');
+  constructor(chave = 'Fase') {
+    super(chave);
   }
 
   init(dados: DadosFase): void {
@@ -206,6 +219,8 @@ export class CenaFase extends Phaser.Scene {
     this.modo = dados.modo ?? 'treinamento';
     this.dificuldade = dados.dificuldade ?? 'facil';
     this.retomada = dados.retomada ?? null;
+    this.disputa = dados.disputa ?? null;
+    this.personagem = this.disputa?.personagem ?? 'romario';
     this.nivelamento = null;
     this.frente = null;
     this.colapso = null;
@@ -224,7 +239,7 @@ export class CenaFase extends Phaser.Scene {
     this.epi = criarEPI();
     this.controleCriaturas = null;
     this.nevoa = null;
-    this.texturaRomario = 'romario';
+    this.texturaRomario = this.personagem;
     this.controle = null;
     this.miniPerfil = null;
     this.resultado = null;
@@ -251,6 +266,9 @@ export class CenaFase extends Phaser.Scene {
 
   create(): void {
     this.ctx = this.registry.get(CHAVE_CONTEXTO) as Contexto;
+    this.entrada = this.disputa?.entrada ?? this.ctx.entrada;
+    const disp = this.disputa;
+    if (disp) this.cameras.main.setViewport(disp.origem.x, disp.origem.y, LARGURA_PISTA, ALTURA_PISTA);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.encerrar());
     let regras: Regras;
     try {
@@ -264,8 +282,11 @@ export class CenaFase extends Phaser.Scene {
     }
 
     const { mundo, def } = this.fase;
-    this.partida = regrasDaPartida(this.modo, this.dificuldade, this.ctx.modos!);
-    this.save = this.ctx.saves.obter(this.modo);
+    // Na disputa a pista não lê nem grava os saves (spec 009, FR-014, SC-001): o save é só um espaço em memória.
+    this.partida = disp
+      ? regrasDaDisputa(disp.modoDisputa, this.dificuldade, this.ctx.modos!)
+      : regrasDaPartida(this.modo, this.dificuldade, this.ctx.modos!);
+    this.save = disp ? carregarSave(null, 'treinamento', this.ctx.modos!) : this.ctx.saves.obter(this.modo);
     const larguraPx = mundo.xMax / SUB;
     const alturaPx = mundo.yDeZ(def.limites.zQueda) / SUB + 48;
     const objetos = desenharCenario(this, this.fase, larguraPx, alturaPx);
@@ -284,6 +305,7 @@ export class CenaFase extends Phaser.Scene {
         semente: this.semente,
         vCorrerPxQ: this.p.correrVelMax / SUB,
         retomada: this.retomada?.nivelamento,
+        erroPorLance: disp !== null,
       });
     const checkpoint = this.nivelamento?.checkpoint ?? null;
     if (checkpoint) for (const b of mundo.barreiras) if (mundo.metrosDeX(b.x) < checkpoint.x) b.ativa = false;
@@ -291,12 +313,12 @@ export class CenaFase extends Phaser.Scene {
     this.jogador = criarEstado(mundo, this.xInicio());
     this.anterior = { x: this.jogador.x, y: this.jogador.y };
     this.sprite = this.add
-      .sprite(this.jogador.x / SUB, this.jogador.y / SUB, 'romario', 'parado')
+      .sprite(this.jogador.x / SUB, this.jogador.y / SUB, this.personagem, 'parado')
       .setOrigin(0.5, ORIGEM_Y_PE)
       .setDepth(PROFUNDIDADE.jogador);
     this.camera = new CameraClassica({
-      larguraTela: this.scale.width,
-      alturaTela: this.scale.height,
+      larguraTela: this.cameras.main.width,
+      alturaTela: this.cameras.main.height,
       larguraMundo: larguraPx,
       alturaMundo: alturaPx,
     });
@@ -306,10 +328,10 @@ export class CenaFase extends Phaser.Scene {
     this.fundo.referencia(this.camera.scrollY);
     this.fundo.atualizar(this.camera.scrollX, this.camera.scrollY, 0);
 
-    this.hud = new Hud(this.ctx);
+    this.hud = new Hud(this.ctx, disp?.raizHtml ?? null);
     // Levantamento (specs 002 e 003) em toda fase com nivelamento; fases só de plataforma declaram "nivelamento": false.
     if (this.nivelamento) this.iniciarLevantamento(regras, this.nivelamento);
-    this.criarPiquetes();
+    if (!disp) this.criarPiquetes();
     this.criarCriaturas();
     // Frente de colapso (Speedrun): parte do xMin da fase ou atrás do checkpoint (FR-003). No modo e2e,
     // `&semColapso` a desliga para testar outras mecânicas do Speedrun sem pressa.
@@ -321,35 +343,42 @@ export class CenaFase extends Phaser.Scene {
       this.colapso = new RenderColapso(this, objetos, topoDaFase(this.fase));
       for (const sp of this.spritesPiquete.values()) this.colapso.adicionar(sp);
       this.hud.avisar(
-        t('colapso.aviso', { dificuldade: t(`dificuldade.${this.dificuldade}`), s: c.gracaS }),
+        disp
+          ? t('disputa.colapso.aviso', { s: c.gracaS })
+          : t('colapso.aviso', { dificuldade: t(`dificuldade.${this.dificuldade}`), s: c.gracaS }),
         Math.min(6000, c.gracaS * 1000),
       );
     }
     if (checkpoint) this.hud.avisar(t('derrota.recomeco', { rn: checkpoint.id }), 3000);
     this.atualizarStatus();
-    this.ctx.toque.mostrar(true);
-    this.ctx.entrada.descartarApertos();
-    this.ctx.audio.tocarFaixa(faixaDaFase(def.mundo));
+    this.entrada.descartarApertos();
+    if (!disp) {
+      this.ctx.toque.mostrar(true);
+      this.ctx.audio.tocarFaixa(faixaDaFase(def.mundo));
+    }
 
     // Pausa: tecla/botão, perda de foco, aba oculta, gamepad desconectado (FR-013).
-    const aoPerderFoco = () => this.pausar('', 'foco');
-    const aoMudarVisibilidade = () => document.hidden && this.pausar('', 'visibilidade');
-    window.addEventListener('blur', aoPerderFoco);
-    document.addEventListener('visibilitychange', aoMudarVisibilidade);
-    this.ctx.aoDesconectarGamepad = () => this.pausar(t('pausa.gamepadDesconectado'), 'gamepad');
-    const sairApertos = this.ctx.entrada.aoApertar((acao) => {
+    // Na disputa, quem pausa (foco, aba, controle desconectado, Esc/Start) é a cena da disputa, para as duas pistas.
+    if (!disp) {
+      const aoPerderFoco = () => this.pausar('', 'foco');
+      const aoMudarVisibilidade = () => document.hidden && this.pausar('', 'visibilidade');
+      window.addEventListener('blur', aoPerderFoco);
+      document.addEventListener('visibilitychange', aoMudarVisibilidade);
+      this.ctx.aoDesconectarGamepad = () => this.pausar(t('pausa.gamepadDesconectado'), 'gamepad');
+      this.limpar.push(
+        () => window.removeEventListener('blur', aoPerderFoco),
+        () => document.removeEventListener('visibilitychange', aoMudarVisibilidade),
+        () => (this.ctx.aoDesconectarGamepad = null),
+      );
+    }
+    const sairApertos = this.entrada.aoApertar((acao) => {
       if (acao === 'pausa' && !this.pausa && performance.now() - this.retomadoEm > 200)
         this.pausar('', 'acao');
     });
-    this.limpar.push(
-      () => window.removeEventListener('blur', aoPerderFoco),
-      () => document.removeEventListener('visibilitychange', aoMudarVisibilidade),
-      sairApertos,
-      () => (this.ctx.aoDesconectarGamepad = null),
-    );
+    this.limpar.push(sairApertos);
 
     if (this.ctx.e2e) {
-      (window as unknown as Record<string, unknown>).__STR__ = {
+      const hook = {
         cena: () => 'Fase',
         levantamento: () => this.controle?.diagnostico() ?? null,
         sessao: () => ({
@@ -386,11 +415,23 @@ export class CenaFase extends Phaser.Scene {
           vx: this.jogador.vx / SUB,
         }),
       };
+      const janela = window as unknown as Record<string, unknown>;
+      if (disp) {
+        const pistas = (janela.__STR_PISTAS__ ??= []) as unknown[];
+        pistas[disp.indice] = hook;
+      } else janela.__STR__ = hook;
     }
   }
 
   override update(_tempo: number, delta: number): void {
     if (!this.jogador || this.pausa || this.encerrada || this.derrotado) return;
+    // Disputa: as pistas esperam a contagem de largada e param quando a sessão termina.
+    const estadoDisputa = this.disputa?.sessao.estado;
+    if (estadoDisputa === 'contagem' || estadoDisputa === 'resultado') {
+      this.entrada.descartarApertos();
+      this.atualizarStatus();
+      return;
+    }
     const alfa = this.laco.avancar(delta, () => this.passoFixo());
     const x = this.anterior.x + (this.jogador.x - this.anterior.x) * alfa;
     const y = this.anterior.y + (this.jogador.y - this.anterior.y) * alfa;
@@ -428,8 +469,11 @@ export class CenaFase extends Phaser.Scene {
     const f = this.frente;
     const protegido = this.controle?.xProtegido ?? null;
     const xR = this.fase.mundo.metrosDeX(this.jogador.x);
+    const disp = this.disputa;
     this.hud.atualizarStatus({
-      tempoS: this.tempoS,
+      tempoS: disp ? disp.sessao.tempoFinalS(disp.indice) : this.tempoS,
+      semPiquetes: disp !== null,
+      extras: disp ? this.extrasDisputa(disp) : undefined,
       vidas: this.partida.vidas ? this.save.vidas : null,
       piquetes: this.save.piquetes,
       epi: this.criaturas.length || this.caixas.length ? this.linhaEPI() : null,
@@ -439,6 +483,32 @@ export class CenaFase extends Phaser.Scene {
           ? { gracaS: restanteGracaS(f) }
           : { distanciaM: this.terminou ? null : (protegido ?? xR) - f.x },
     });
+  }
+
+  /** Linhas extras do HUD na disputa: penalidades, janela final e a estimativa de pontos (FR-006, FR-007, FR-008). */
+  private extrasDisputa(disp: DadosPistaDisputa): readonly (readonly [string, string])[] {
+    const sessao = disp.sessao;
+    const linhas: [string, string][] = [];
+    const n = sessao.penalidades(disp.indice);
+    if (n > 0) linhas.push(['hud-penalidade', t('hud.penalidades', { n, s: n * disp.params.penalidadeS })]);
+    if (disp.modoDisputa === 'pontos' && !sessao.jaConcluiu(disp.indice))
+      linhas.push([
+        'hud-pontos',
+        t('hud.pontosAte', {
+          pts: Math.round(
+            pontos(disp.params, {
+              ecMm: 0,
+              toleranciaMm: 1,
+              tempoS: sessao.tempoFinalS(disp.indice),
+              tRefS: disp.tRefS,
+            }),
+          ),
+        }),
+      ]);
+    if (sessao.janelaRestanteS !== null && !sessao.jaConcluiu(disp.indice))
+      linhas.push(['hud-colapso alerta', t('hud.janelaFinal', { s: Math.ceil(sessao.janelaRestanteS) })]);
+    if (sessao.jaConcluiu(disp.indice)) linhas.push(['hud-concluido', t('hud.concluido')]);
+    return linhas;
   }
 
   /** Fase encerrada (fechamento final ou chegada na RN final sem nivelamento): sem colapso nem derrota. */
@@ -457,7 +527,7 @@ export class CenaFase extends Phaser.Scene {
   }
 
   private passoFixo(): void {
-    const { entrada } = this.ctx;
+    const entrada = this.entrada;
     this.anterior = { x: this.jogador.x, y: this.jogador.y };
     const apertos = entrada.consumirApertos();
     const c = this.controle;
@@ -502,6 +572,7 @@ export class CenaFase extends Phaser.Scene {
       if (this.partida.quedaDerrota && !this.terminou) return this.derrota('queda');
       this.reaparecerEm = QUADROS_ATE_REAPARECER;
       this.hud.avisar(t('fase.caiu'));
+      if (this.disputa && !this.terminou) this.penalizar('queda');
     }
     if (this.reaparecerEm > 0 && --this.reaparecerEm === 0) {
       // Com levantamento, reaparece sobre o último PM (a medição continua válida); senão, no início.
@@ -532,7 +603,7 @@ export class CenaFase extends Phaser.Scene {
 
   private gravar(save: Save): void {
     this.save = save;
-    this.ctx.saves.gravar(save);
+    if (!this.disputa) this.ctx.saves.gravar(save);
   }
 
   private gravarConclusao(estrelas: Estrelas): { novoTempo: boolean; novasEstrelas: boolean } {
@@ -659,7 +730,7 @@ export class CenaFase extends Phaser.Scene {
         dir: j.direcao,
       },
       this.epi,
-      this.ctx.entrada.ativa('correr'),
+      this.entrada.ativa('correr'),
       perfil,
       p,
     );
@@ -667,15 +738,12 @@ export class CenaFase extends Phaser.Scene {
     for (const ev of eventos) {
       if (ev.tipo === 'pisou' && !quicou) {
         quicou = true;
-        this.ctx.audio.efeito('pisao');
-        quicar(j, this.p, this.ctx.entrada.ativa('pular'), p.epi.quiqueSemPulo);
+        this.som('pisao');
+        quicar(j, this.p, this.entrada.ativa('pular'), p.epi.quiqueSemPulo);
         this.poeira(j.x / SUB, j.y / SUB, 0);
       } else if (ev.tipo === 'dissipou') this.hud.avisar(t('saci.risada'), 3000);
       else if (ev.tipo === 'pegou')
-        this.hud.avisar(
-          t('tatu.carregando', { tecla: this.ctx.config.teclado.correr.map(nomeDaTecla).join('/') }),
-          4000,
-        );
+        this.hud.avisar(t('tatu.carregando', { tecla: this.nomeTecla('correr') }), 4000);
       else if (ev.tipo === 'dano') {
         this.quadrosDeDano = 24;
         const r = sofrerDano(this.epi, p);
@@ -691,8 +759,11 @@ export class CenaFase extends Phaser.Scene {
     if (this.quadros % 15 === 0) {
       const vistos = encontradas(this.criaturas, { x, z }, 12);
       if (vistos.length) {
-        const r = registrarEncontros(lerBestiario(lerGlobal(CHAVE_BESTIARIO)), vistos);
-        if (r.novos.length) {
+        // Na disputa nada é gravado (FR-014): o bestiário global só avança no jogo solo.
+        const r = this.disputa
+          ? { novos: [] as string[], registro: null }
+          : registrarEncontros(lerBestiario(lerGlobal(CHAVE_BESTIARIO)), vistos);
+        if (r.registro && r.novos.length) {
           gravarGlobal(CHAVE_BESTIARIO, JSON.stringify(r.registro));
           this.hud.avisar(t(`encontro.${r.novos[0]!}`), 6000);
         }
@@ -715,12 +786,7 @@ export class CenaFase extends Phaser.Scene {
       this.bestiario,
     );
     const cam = this.cameras.main;
-    cc.etiquetarCaixa(
-      caixa,
-      t('caixa.abrir', { tecla: this.ctx.config.teclado.correr.map(nomeDaTecla).join('/') }),
-      cam.scrollX,
-      cam.scrollY,
-    );
+    cc.etiquetarCaixa(caixa, t('caixa.abrir', { tecla: this.nomeTecla('correr') }), cam.scrollX, cam.scrollY);
   }
 
   /** Plataformas sólidas e barreiras ativas, em metros, que barram o tatu (retângulos do domínio). */
@@ -764,8 +830,8 @@ export class CenaFase extends Phaser.Scene {
   /** Sprite de Romário com os EPIs complementares, piscando enquanto invulnerável; névoa do repelente. */
   private desenharEPI(): void {
     const e = this.epi;
-    const textura =
-      e.perneira && e.luvas ? 'romario-pl' : e.perneira ? 'romario-p' : e.luvas ? 'romario-l' : 'romario';
+    const sufixo = e.perneira && e.luvas ? '-pl' : e.perneira ? '-p' : e.luvas ? '-l' : '';
+    const textura = `${this.personagem}${sufixo}`;
     if (textura !== this.texturaRomario) {
       this.texturaRomario = textura;
       this.sprite.setTexture(textura, this.quadroDoSprite());
@@ -798,7 +864,7 @@ export class CenaFase extends Phaser.Scene {
       mundo.zDeY(this.jogador.y),
     );
     if (novos.length === 0) return;
-    this.ctx.audio.efeito('piquete');
+    this.som('piquete');
     for (const id of novos) {
       this.coletados.add(id);
       const sp = this.spritesPiquete.get(id);
@@ -833,6 +899,7 @@ export class CenaFase extends Phaser.Scene {
       dificuldade: this.dificuldade,
       semente: this.semente,
       retomada: this.retomadaAtual(),
+      disputa: this.disputa ?? undefined,
     } satisfies DadosFase);
   }
 
@@ -840,9 +907,15 @@ export class CenaFase extends Phaser.Scene {
   private derrota(motivo: MotivoDerrota, texto?: string): void {
     if (this.derrotado) return;
     this.derrotado = true;
-    this.ctx.audio.tocarFaixa('derrota');
-    const r = perderVida(this.save, this.ctx.modos!);
-    this.gravar(r.save);
+    // Disputa (FR-007): sem vidas; penalidade de tempo e volta ao último ponto seguro.
+    const r = this.disputa
+      ? { save: this.save, fimDeGame: false, fimDeJogo: false }
+      : perderVida(this.save, this.ctx.modos!);
+    if (this.disputa) this.penalizar(motivo);
+    else {
+      this.ctx.audio.tocarFaixa('derrota');
+      this.gravar(r.save);
+    }
     this.sprite.setFrame('cair');
     this.tweens.add({
       targets: this.sprite,
@@ -853,8 +926,9 @@ export class CenaFase extends Phaser.Scene {
       onComplete: () =>
         this.tweens.add({ targets: this.sprite, y: this.sprite.y + 260, duration: 900, ease: 'Quad.easeIn' }),
     });
-    const msg = texto ?? t(`derrota.${motivo}`);
-    this.hud.avisar(r.fimDeJogo ? msg : `${msg} ${t('derrota.vida', { vidas: r.save.vidas })}`, 4000);
+    const msg = texto ?? t(this.disputa ? `disputa.derrota.${motivo}` : `derrota.${motivo}`);
+    if (this.disputa) this.hud.avisar(`${msg} ${this.textoPenalidade()}`, 4000);
+    else this.hud.avisar(r.fimDeJogo ? msg : `${msg} ${t('derrota.vida', { vidas: r.save.vidas })}`, 4000);
     this.atualizarStatus();
     this.time.delayedCall(1800, () => (r.fimDeJogo ? this.fimDeJogo() : this.reiniciarNoCheckpoint()));
   }
@@ -886,24 +960,27 @@ export class CenaFase extends Phaser.Scene {
       return;
     }
     this.derrotado = true;
-    this.ctx.audio.tocarFaixa('derrota');
-    this.hud.avisar(t('nivel.rejeitadoTreino', { ec, lim: fmt(lim, 2), rn: lev.cfg.rnInicial.id }), 5000);
+    if (this.disputa) this.penalizar('rejeitado');
+    else this.ctx.audio.tocarFaixa('derrota');
+    const aviso = t('nivel.rejeitadoTreino', { ec, lim: fmt(lim, 2), rn: lev.cfg.rnInicial.id });
+    this.hud.avisar(this.disputa ? `${aviso} ${this.textoPenalidade()}` : aviso, 5000);
     this.time.delayedCall(2500, () => this.reiniciarNoCheckpoint());
   }
 
   private iniciarLevantamento(regras: Regras, nivelamento: NivelamentoFase): void {
-    const teclas = this.ctx.config.teclado.instalar;
     this.controle = new ControleLevantamento(this, this.fase, {
       regras,
       nivelamento,
       topoDe: topoDaFase(this.fase),
       hud: this.hud,
       camadaEtiquetas: this.hud.camada,
-      nomeTeclaInstalar: () => teclas.map((c) => nomeDaTecla(c)).join('/'),
+      nomeTeclaInstalar: () => this.nomeTecla('instalar'),
       mostrarMotivos: () => this.save.mostrarMotivos,
-      som: (nome) => this.ctx.audio.efeito(nome),
+      som: (nome) => this.som(nome),
+      auxiliar: this.disputa?.auxiliar,
       aoRejeitar: (r, lev) => this.aoRejeitar(r, lev),
       aoFechar: (nf) => {
+        if (this.disputa) return this.concluirNaDisputa(nf);
         this.encerrada = true;
         this.concluida = true;
         this.ctx.audio.efeito('conclusao');
@@ -932,6 +1009,46 @@ export class CenaFase extends Phaser.Scene {
       },
     });
     this.miniPerfil = new MiniPerfil(this.hud.camada, this.fase);
+  }
+
+  // ——— disputa em tela dividida (spec 009) ———
+
+  /** Efeito sonoro com o pan da pista na disputa (FR-015). */
+  private som(nome: string): void {
+    this.ctx.audio.efeito(nome, this.disputa?.pan ?? 0);
+  }
+
+  /** Tecla (ou botão) de uma ação nas dicas: a do jogador na disputa, a do mapa de teclas no jogo solo. */
+  private nomeTecla(acao: 'correr' | 'instalar'): string {
+    return this.disputa
+      ? this.disputa.nomeTecla(acao)
+      : this.ctx.config.teclado[acao].map(nomeDaTecla).join('/');
+  }
+
+  private penalizar(motivo: string): void {
+    if (!this.disputa) return;
+    this.disputa.sessao.penalizar(this.disputa.indice);
+    this.disputa.aoPenalizar(motivo);
+  }
+
+  private textoPenalidade(): string {
+    return t('disputa.penalidade', { s: this.disputa?.params.penalidadeS ?? 0 });
+  }
+
+  /** Última seção fechada na disputa: a pista congela comemorando e a sessão decide o fim (FR-008). */
+  private concluirNaDisputa(nf: NivelamentoFase): void {
+    const disp = this.disputa!;
+    this.encerrada = true;
+    this.concluida = true;
+    this.fimAvisado = true;
+    this.som('conclusao');
+    this.sprite.setFrame('comemorar');
+    this.hud.avisar(t('disputa.concluiu'), 6000);
+    disp.sessao.concluir(
+      disp.indice,
+      fechamentoDaDisputa(nf.fechadas.map((f) => ({ ecMm: f.resultado.ecMm, tMm: f.resultado.tMm }))),
+    );
+    disp.aoConcluir(nf);
   }
 
   private quadroDoSprite(): string {
@@ -1014,6 +1131,7 @@ export class CenaFase extends Phaser.Scene {
 
   private pausar(motivo = '', origem = 'acao'): void {
     if (this.pausa || !this.jogador) return;
+    if (this.disputa) return this.disputa.pedirPausa(motivo, origem);
     this.pausas.push(origem);
     this.scene.pause();
     this.ctx.toque.mostrar(false);
@@ -1044,6 +1162,18 @@ export class CenaFase extends Phaser.Scene {
   private fecharPausa(): void {
     this.pausa?.fechar();
     this.pausa = null;
+  }
+
+  /** Disputa: a cena da disputa retoma a pista depois da pausa; zera o acúmulo de tempo e os apertos. */
+  retomarDisputa(): void {
+    this.retomadoEm = performance.now();
+    this.entrada.descartarApertos();
+    this.laco.reiniciar();
+  }
+
+  /** Caderneta da pista (resultado da disputa): lances fechados e o da seção aberta. */
+  linhasCaderneta(): LinhaCaderneta[] {
+    return this.nivelamento?.linhasCaderneta() ?? [];
   }
 
   private retomar(): void {

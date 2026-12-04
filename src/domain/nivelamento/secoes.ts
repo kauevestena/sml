@@ -44,6 +44,8 @@ export interface ConfigNivelamentoFase {
   readonly semente: number;
   readonly vCorrerPxQ: number;
   readonly retomada?: RetomadaNivelamento;
+  /** Erro de cada lance derivado de (semente, seção, tentativa, nº do lance): justiça da disputa (spec 009, FR-009). */
+  readonly erroPorLance?: boolean;
 }
 
 const rnSecao = (r: RNDef): RNSecao => ({ id: r.id, x: r.x, cota: r.cota });
@@ -103,6 +105,7 @@ export class NivelamentoFase {
       miraInicial,
       secao: indice,
       rnAlternativa: secao.rnAlternativa,
+      erroPorLance: this.cfg.erroPorLance,
     });
   }
 

@@ -193,3 +193,17 @@ Fora de escopo: desafiante CPU/fantasma, online, mais de 2 jogadores, melhor de 
 | “Pular” sobe a mira | Na disputa, a tecla de pular também liga “cima” (mira, como no jogo solo). | Evita uma oitava ação e conflito com a tecla W/↑. |
 | Fontes | `FonteTecladoDisputa` (uma escuta, um `ControladorEntrada` por jogador, só ativa na disputa) e `FonteGamepadIndice` (controle fixo, sem adoção automática). O remapeamento reaproveita a captura do `FonteTeclado`. | Mantém os menus sem duplo tratamento da tecla capturada; não mexe no jogo solo. |
 | Preferências | `str.disputa` (versão 1), validada campo a campo; teclas inválidas voltam ao padrão. Nunca toca `str.config` nem os saves. | FR-014, SC-001. |
+
+### Spec 009 — etapa C2 (duas pistas jogáveis), 2026-12-04
+
+| Tema | Decisão | Por quê |
+|---|---|---|
+| Orquestração | `CenaDisputa` (lobby, sessão, contagem, pausa, resultado, revanche, placar) e duas `CenaFase` (`Pista1`, `Pista2`) lançadas com `DadosPistaDisputa`; cada pista usa a câmera na sua metade (viewport 384×216), o seu `ControladorEntrada` e o seu HUD em HTML. | Reaproveita a fase inteira (física, levantamento, colapso, criaturas) sem duplicar código; cada pista segue a escala do jogo solo (FR-003). |
+| Tela | O canvas vira 384×432 (empilhado, padrão) ou 768×216 (lado a lado) só durante a partida e volta a 384×216 ao sair; o lobby fica no tamanho normal. | Nenhuma pista ganha zoom; o resto do jogo não muda. |
+| Relógio | A sessão avança em passo fixo na cena da disputa, não numa pista: continua correndo enquanto uma pista se recompõe de uma queda e pausa as duas juntas. | A penalidade é só tempo (FR-007); o relógio não pode depender de uma das pistas. |
+| Sem vidas nem save | Na disputa a pista não lê nem grava saves e o bestiário global não avança; queda, dano, colapso e seção rejeitada viram +10 s e volta ao último PM. | FR-007, FR-014, SC-001. |
+| Atribuição no lobby | Botão do controle sem dono ocupa o primeiro lugar vazio; no teclado só a tecla de **correr** de cada jogador o põe no lugar (as setas continuam navegando o menu). O aperto que atribui um controle não age como confirmar/voltar no menu (`consumirAperto`). | Evita sair do lobby ao apertar B para "entrar". |
+| Precisão | Sem colapso e sem inimigos; limite de segurança de 900 s. Velocidade e Pontos seguem o colapso e os inimigos da dificuldade. | FR-005. |
+| Textos | Mensagens de derrota e de aviso da pista usam textos neutros (`disputa.derrota.*`) e o nome do personagem/auxiliar vem de `personagem.*`, para a pista de Luizão e Teiúzito não falar de Romário e Lagartonho. | Princípio VII (clareza) e FR-001. |
+| Identificação | P1 = moldura contínua amarela + selo “J1”; P2 = moldura tracejada ciano + selo “J2”; o vencedor leva ★ no cabeçalho além da cor. | A identificação nunca depende só de cor. |
+| Aparelhos só de toque | A entrada “Disputa (2 jogadores)” some no título (ponteiro grosso e sem hover). | FR-017: a disputa precisa de teclado ou controle. |

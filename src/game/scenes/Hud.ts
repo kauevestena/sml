@@ -16,6 +16,10 @@ export interface StatusHud {
   readonly epi?: string | null;
   /** Colapso: contagem da graça, ou distância da frente ao ponto protegido (m); null sem colapso. */
   readonly colapso: { readonly gracaS: number } | { readonly distanciaM: number | null } | null;
+  /** Linhas extras com classe CSS (disputa, spec 009: penalidades, pontos, janela final). */
+  readonly extras?: readonly (readonly [string, string])[];
+  /** Sem a linha de piquetes (a disputa não os conta). */
+  readonly semPiquetes?: boolean;
 }
 
 /** Abaixo desta distância (m) o colapso aparece em alerta. */
@@ -32,8 +36,12 @@ export class Hud {
   private timerAviso: number | undefined;
   private readonly sairIdioma: () => void;
 
-  constructor(ctx: Contexto) {
-    this.raiz = ctx.overlay.camada('hud');
+  /** `pai`: contêiner de uma pista da disputa (spec 009); sem ele, o HUD cobre a tela inteira. */
+  constructor(ctx: Contexto, pai: HTMLElement | null = null) {
+    if (pai) {
+      this.raiz = el('div', 'camada hud');
+      pai.appendChild(this.raiz);
+    } else this.raiz = ctx.overlay.camada('hud');
     this.caixaLevantamento = el('div', 'hud-levantamento');
     this.status = el('div', 'hud-status');
     this.aviso = el('div', 'hud-aviso');
@@ -86,8 +94,11 @@ export class Hud {
   private desenharStatus(): void {
     const s = this.estado;
     const linhas: [string, string][] = [['', `${t('hud.tempo')} ${formatarTempo(s.tempoS)}`]];
-    linhas.push(['', s.vidas === null ? t('hud.semVidas') : `${t('hud.vidas')} ×${s.vidas}`]);
-    linhas.push(['', `${t('hud.piquetes')} ×${s.piquetes}`]);
+    if (!s.semPiquetes) {
+      linhas.push(['', s.vidas === null ? t('hud.semVidas') : `${t('hud.vidas')} ×${s.vidas}`]);
+      linhas.push(['', `${t('hud.piquetes')} ×${s.piquetes}`]);
+    }
+    for (const extra of s.extras ?? []) linhas.push([extra[0], extra[1]]);
     if (s.epi) linhas.push(['hud-epi', s.epi]);
     const c = s.colapso;
     if (c && 'gracaS' in c) linhas.push(['hud-colapso', t('hud.colapsoEm', { s: Math.ceil(c.gracaS) })]);

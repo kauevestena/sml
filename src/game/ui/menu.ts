@@ -22,6 +22,8 @@ export interface OpcoesMenu {
   readonly classe?: string;
   /** Item selecionado ao abrir (ex.: a última dificuldade escolhida — spec 004 FR-001). */
   readonly inicial?: number;
+  /** Chamado a cada aperto de botão do controle; devolve true quando ele já foi usado por outra coisa (ex.: atribuir um controle ao jogador). */
+  readonly consumirAperto?: () => boolean;
 }
 
 export class Menu {
@@ -42,6 +44,7 @@ export class Menu {
     pai.appendChild(this.raiz);
     this.desinscrever.push(
       ctx.entrada.aoApertar((acao, origem) => {
+        if (origem === 'gamepad' && this.opcoes.consumirAperto?.()) return;
         if (acao === 'cima') this.mover(-1);
         else if (acao === 'baixo') this.mover(1);
         else if (acao === 'pular') this.confirmar();

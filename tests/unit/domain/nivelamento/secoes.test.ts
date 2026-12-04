@@ -167,6 +167,38 @@ describe('nivelamento por seções e checkpoint (US4.1)', () => {
   });
 });
 
+describe('erro por lance nas seções (spec 009, FR-009)', () => {
+  const comErroPorLance = () =>
+    new NivelamentoFase({
+      terreno,
+      regras,
+      rns,
+      abismos: [],
+      semente: 7,
+      vCorrerPxQ: 2.25,
+      erroPorLance: true,
+    });
+
+  it('dois jogadores com a mesma semente recebem os mesmos erros por lance, e outra semente muda', () => {
+    const a = comErroPorLance();
+    const b = comErroPorLance();
+    percorrer(a.atual);
+    percorrer(b.atual);
+    expect(a.atual.lances).toEqual(b.atual.lances);
+    const outra = new NivelamentoFase({
+      terreno,
+      regras,
+      rns,
+      abismos: [],
+      semente: 8,
+      vCorrerPxQ: 2.25,
+      erroPorLance: true,
+    });
+    percorrer(outra.atual);
+    expect(outra.atual.lances).not.toEqual(a.atual.lances);
+  });
+});
+
 describe('RN alternativa — saída secreta (spec 006, FR-003)', () => {
   const comAlt: RNDef[] = [
     ...rns.filter((r) => r.tipo !== 'alternativa'),

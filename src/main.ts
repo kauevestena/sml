@@ -20,6 +20,7 @@ import { FonteTecladoDisputa } from './game/input/tecladoDisputa.ts';
 import { carregarPrefsDisputa, salvarPrefsDisputa } from './persistencia/prefsDisputa.ts';
 import { FonteToque } from './game/input/toque.ts';
 import { CenaBoot } from './game/scenes/Boot.ts';
+import { CenaDisputa } from './game/scenes/Disputa.ts';
 import { CenaFase } from './game/scenes/FaseTeste.ts';
 import { CenaMapa } from './game/scenes/Mapa.ts';
 import { CenaTitulo } from './game/scenes/Titulo.ts';
@@ -75,6 +76,10 @@ const contexto: Contexto = {
       gravarSave(armazenamento, save);
     },
   },
+  redimensionar(largura, altura) {
+    jogo.scale.resize(largura, altura);
+    ajustarEscala();
+  },
   aoDesconectarGamepad: null,
 };
 contexto.toque.mostrar(false);
@@ -97,13 +102,22 @@ const jogo = new Phaser.Game({
   callbacks: {
     preBoot: (game) => game.registry.set(CHAVE_CONTEXTO, contexto),
   },
-  scene: [CenaBoot, CenaTitulo, CenaMapa, CenaFase],
+  scene: [
+    CenaBoot,
+    CenaTitulo,
+    CenaMapa,
+    CenaFase,
+    // Disputa em tela dividida (spec 009): a cena da disputa e uma cena de fase por pista.
+    CenaDisputa,
+    new CenaFase('Pista1'),
+    new CenaFase('Pista2'),
+  ],
 });
 
 jogo.events.on(Phaser.Core.Events.PRE_STEP, () => contexto.gamepad.atualizar());
 
 function ajustarEscala(): void {
-  const razao = Math.min(window.innerWidth / LARGURA, window.innerHeight / ALTURA);
+  const razao = Math.min(window.innerWidth / jogo.scale.width, window.innerHeight / jogo.scale.height);
   // Escala inteira quando cabe ao menos 2×; abaixo disso, ajuste fracionário para não desperdiçar tela.
   const zoom = razao >= 2 ? Math.floor(razao) : Math.max(razao, 0.5);
   jogo.scale.setZoom(zoom);
