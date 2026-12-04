@@ -3,13 +3,16 @@ import arquivo from '../../../../public/data/modos.json' with { type: 'json' };
 import { carregarParametrosModos } from '../../../../src/domain/modos/modos.ts';
 import {
   coletarPiquetes,
+  ehSaveNovo,
   escolherDificuldade,
   lerSave,
+  moverNoMapa,
   normalizarSave,
   perderVida,
   registrarConclusao,
   resumoSave,
   saveNovo,
+  temProgresso,
   type Save,
 } from '../../../../src/domain/progresso/save.ts';
 
@@ -179,5 +182,48 @@ describe('recordes e conclusão (FR-009, FR-010, US5.2, US5.3)', () => {
     s = registrarConclusao(s, 'b', 'medio', { tempoS: 1, estrelas: 1 }, '2026-12-02').save;
     expect(resumoSave(s)).toEqual({ concluidas: 2, estrelas: 4, vidas: 5, novo: false });
     expect(resumoSave(saveNovo('treinamento', p)).novo).toBe(true);
+  });
+});
+
+describe('progresso para a tela de abertura (spec 008 US7, FR-022)', () => {
+  it('save novo não tem progresso e é novo', () => {
+    for (const modo of ['treinamento', 'speedrun'] as const) {
+      expect(temProgresso(saveNovo(modo, p), p)).toBe(false);
+      expect(ehSaveNovo(saveNovo(modo, p), p)).toBe(true);
+    }
+  });
+
+  it('concluir fase, coletar piquete ou perder vida é progresso', () => {
+    const tr = saveNovo('treinamento', p);
+    const sr = saveNovo('speedrun', p);
+    const concluido = registrarConclusao(
+      tr,
+      'a',
+      'treinamento',
+      { tempoS: 9, estrelas: 1 },
+      '2026-12-04',
+    ).save;
+    expect(temProgresso(concluido, p)).toBe(true);
+    expect(temProgresso(coletarPiquetes(sr, 1, p).save, p)).toBe(true);
+    expect(temProgresso(perderVida(sr, p).save, p)).toBe(true);
+  });
+
+  it('andar no mapa ou mudar preferências não é progresso, mas o save deixa de ser novo', () => {
+    const andou = moverNoMapa(saveNovo('treinamento', p), '1-1');
+    expect(temProgresso(andou, p)).toBe(false);
+    expect(ehSaveNovo(andou, p)).toBe(false);
+    const dificuldade = escolherDificuldade(saveNovo('speedrun', p), 'dificil');
+    expect(temProgresso(dificuldade, p)).toBe(false);
+    expect(ehSaveNovo(dificuldade, p)).toBe(false);
+  });
+
+  it('ehSaveNovo não depende da ordem das chaves (save lido do armazenamento)', () => {
+    const lido = lerSave(JSON.stringify(saveNovo('speedrun', p)), 'speedrun', p);
+    expect(ehSaveNovo(lido, p)).toBe(true);
+    const embaralhado = JSON.parse(
+      '{"recordes":{},"mapa":{"arestasVistas":[],"saidas":[],"concluidas":[],"posicao":null},"mostrarMotivos":false,' +
+        '"ultimaDificuldade":"facil","piquetes":0,"vidas":5,"tipo":"speedrun","versao":1}',
+    ) as Save;
+    expect(ehSaveNovo(embaralhado, p)).toBe(true);
   });
 });

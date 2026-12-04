@@ -3,6 +3,7 @@
  * colapso com perda de vida persistida, e checkpoint na RN intermediária com a caderneta preservada.
  */
 import { expect, test, type Page } from '@playwright/test';
+import { abrirTitulo } from './apoio.ts';
 
 interface Sessao {
   modo: string;
@@ -96,7 +97,7 @@ test('título → Speedrun → dificuldade lembrada; saves independentes (US5, F
 }) => {
   const erros: string[] = [];
   page.on('pageerror', (e) => erros.push(e.message));
-  await page.goto('./?e2e=1');
+  await abrirTitulo(page);
   await expect(page.locator('.menu-item').nth(1)).toContainText('novo');
   // Só teclado: o ponteiro do mouse parado sobre um item novo o selecionaria.
   await page.keyboard.press('ArrowDown');
@@ -158,7 +159,7 @@ test('colapso alcança a mira de ré: −1 vida, persistida ao recarregar (US2.2
   });
   expect((await sessao(page)).vidas).toBe(4);
 
-  await page.goto('./?e2e=1');
+  await abrirTitulo(page);
   await expect(page.locator('.menu-item').nth(1)).toContainText('4 vidas');
 });
 

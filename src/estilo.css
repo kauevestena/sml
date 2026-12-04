@@ -1032,3 +1032,130 @@ body.com-toque .toque:not([hidden]) {
 .disputa-vencedor.vence-semVencedor {
   color: var(--creme);
 }
+
+/* Tela de abertura (spec 008 US7): fundo azul chapado com curvas de nível, ilustração à esquerda e logotipo com o
+   menu à direita, no espírito das artes promocionais de 16 bits. As curvas são concêntricas (não se cruzam), com
+   uma "mestra" mais marcada a cada cinco, como numa carta topográfica. */
+.tela-abertura {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  justify-items: center;
+  padding: 0 calc(var(--u) * 4) 0 calc(var(--u) * 2);
+  box-sizing: border-box;
+  overflow: hidden;
+  background:
+    repeating-radial-gradient(
+      ellipse 150% 110% at 30% 108%,
+      transparent 0 calc(var(--u) * 79),
+      rgba(160, 196, 255, 0.3) calc(var(--u) * 79) calc(var(--u) * 80)
+    ),
+    repeating-radial-gradient(
+      ellipse 150% 110% at 30% 108%,
+      transparent 0 calc(var(--u) * 15.5),
+      rgba(160, 196, 255, 0.13) calc(var(--u) * 15.5) calc(var(--u) * 16)
+    ),
+    radial-gradient(ellipse 70% 60% at 30% 70%, rgba(110, 160, 255, 0.35), transparent 70%), #2f5fd0;
+}
+
+.abertura-arte {
+  align-self: end;
+  height: calc(var(--u) * 206);
+  width: auto;
+  image-rendering: auto;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Presa ao alto, para o logotipo não pular quando o menu sai (modal aberto). */
+.abertura-lado {
+  align-self: start;
+  margin-top: calc(var(--u) * 26);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.menu-abertura {
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+}
+
+.logo-abertura {
+  flex-direction: column;
+  gap: calc(var(--u) * 2);
+}
+
+.logo-abertura .logo-emblema {
+  width: calc(var(--u) * 40);
+  height: calc(var(--u) * 37);
+  image-rendering: auto;
+}
+
+.abertura-titulo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  line-height: 1;
+  font-weight: 700;
+}
+
+.abertura-titulo .logo-sigla {
+  font-size: calc(var(--u) * 40);
+}
+
+.abertura-titulo .logo-nome {
+  font-size: calc(var(--u) * 11);
+}
+
+.menu-abertura .menu-subtitulo {
+  margin: calc(var(--u) * 3) 0 0;
+  font-size: calc(var(--u) * 6);
+  color: var(--creme);
+}
+
+.menu-abertura .menu-itens {
+  display: inline-block;
+  margin: calc(var(--u) * 5) auto 0;
+  padding: calc(var(--u) * 3) calc(var(--u) * 8) calc(var(--u) * 3) calc(var(--u) * 5);
+  text-align: left;
+  background: linear-gradient(180deg, rgba(52, 44, 102, 0.95), rgba(30, 24, 60, 0.95));
+  border-radius: calc(var(--u) * 2);
+  box-shadow:
+    0 0 0 var(--u) var(--tinta),
+    inset 0 0 0 var(--u) #7d70cc,
+    0 calc(var(--u) * 3) 0 var(--u) rgba(12, 8, 28, 0.45);
+}
+
+.menu-abertura .menu-item {
+  text-align: left;
+}
+
+.menu-abertura .menu-dica {
+  margin-top: calc(var(--u) * 4);
+  font-size: calc(var(--u) * 5);
+  color: var(--creme);
+}
+
+/* Modal "Tem certeza?" (FR-023): o fundo escurecido bloqueia a tela de baixo. */
+.tela-modal {
+  pointer-events: auto;
+  background: rgba(12, 8, 28, 0.6);
+}
+
+.menu-confirmar {
+  max-width: calc(var(--u) * 250);
+}
+
+.menu-confirmar .menu-titulo {
+  font-size: calc(var(--u) * 11);
+}
+
+.menu-confirmar .menu-subtitulo {
+  font-size: calc(var(--u) * 6.5);
+}

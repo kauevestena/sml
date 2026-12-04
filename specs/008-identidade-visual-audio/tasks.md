@@ -29,3 +29,12 @@ description: "Tasks — 008 Identidade visual, personagens e áudio"
 - [x] T015 `ASSETS.md` + checklist do Princípio III no PR; `docs/decisoes.md`
 - [ ] T016 Teste às cegas do mapa (SC-006) — **autor**
 
+## Phase 4: Tela de abertura (US7, FR-021–FR-024)
+
+- [x] T017 Domínio: `temProgresso` e `ehSaveNovo` em `src/domain/progresso/save.ts`, com testes antes (FR-022)
+- [x] T018 Ilustração vetorial de Romário e Lagartonho costas com costas e emblema vetorial em
+      `src/game/arte/ilustracao.ts`; testes em `tests/unit/game/ilustracao.test.ts` (FR-021)
+- [x] T019 Cena `Abertura` (Boot → Abertura → Título), modal de confirmação reutilizável, CSS, i18n, e2e
+      (`tests/e2e/abertura.spec.ts` e ajustes dos que partem do título), `ASSETS.md` e `docs/decisoes.md`
+      (FR-022–FR-024)
+- [ ] T020 Teste às cegas da abertura (SC-007) — **autor**

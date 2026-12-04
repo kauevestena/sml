@@ -90,7 +90,7 @@ export function nivelTripe(): Imagem {
   return contornar(deMatriz(NIVEL, PALETA_NIVEL), CONTORNO);
 }
 
-const PALETA_TEIU: Paleta = {
+export const PALETA_TEIU: Paleta = {
   ...PALETA_ROMARIO,
   K: 0x3e3a48, // pele escura
   k: 0x2a2632, // sombra

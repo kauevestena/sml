@@ -88,7 +88,8 @@ npm ci
 npm run dev
 ```
 
-Abra <http://localhost:5173/str/>. No título, escolha o save (Treinamento ou Speedrun) e depois a fase.
+Abra <http://localhost:5173/str/>. A tela de abertura oferece **Continuar** (quando há progresso) ou **Novo jogo**
+(zera os dois saves, com confirmação). No título, escolha o save (Treinamento ou Speedrun) e depois a fase.
 
 Para ir direto a uma fase, use `?fase=<id>`:
 
