@@ -16,6 +16,8 @@ Todo asset usado no jogo MUST constar aqui (constituição, Princípio III; spec
 | Romário com perneira e com luvas de raspa (variações da folha) | `src/game/arte/romario.ts` | Projeto STR | MIT (código) | Troca de cores das partes do corpo | 2026-12-03 |
 | Mapa-múndi: fundo de 768×216 (Mundo 1 com capim, árvores e cupinzeiros; Mundo 2 com mata escura, serra e rio com ponte), marcos dos nós (aberto, concluído com bandeira, bloqueado em forma de pedra, em construção com cone, barraca da base, ponte) e Romário visto de cima (2 quadros) | `src/game/arte/mapa.ts` | Projeto STR | MIT (código) | Pintura procedural com semente e matrizes de cores com contorno automático | 2026-12-04 |
 | Desmoronamento do Speedrun (recorte do terreno, abismo escuro com borda pontilhada, blocos de grama e solo caindo) | `src/game/render/colapso.ts` | Projeto STR | MIT (código) | Efeito procedural com as cores do terreno | 2026-12-02 |
+| Trilha sonora: 6 faixas originais sintetizadas — título (cururu), mapa (toada), fase do Mundo 1 (baião, Ré maior), fase do Mundo 2 (choro, Mi menor), vitória e derrota — com viola caipira (cordas duplas, afinação tipo cebolão, ponteado e rasqueado, terças paralelas), pulso, triângulo e ruído de 8 bits | `public/data/musica/{titulo,mapa,fase-mundo1,fase-mundo2,vitoria,derrota}.json` (partituras); `src/domain/audio/` (sequenciador); `src/game/audio/` (sintetizador Web Audio) | Projeto STR | MIT, composição do projeto (código e dados) | Compostas e programadas neste repositório; nenhuma gravação, sample ou melodia de terceiros | 2026-12-04 |
+| Efeitos sonoros sintetizados: instalar mira, instalação recusada, pisão, piquete, fita zebrada, fechamento da seção, conclusão | `public/data/musica/efeitos.json`; `src/game/audio/sintetizador.ts` | Projeto STR | MIT, composição do projeto | Receitas de varredura de frequência (pulso, triângulo, ruído) sintetizadas em tempo real | 2026-12-04 |
 | Fonte Pixelify Sans (400 e 700, subconjuntos latin e latin-ext) | `@fontsource/pixelify-sans` 5.3.0 (importada em `src/main.ts`) | Stefie Justprince | SIL Open Font License 1.1 | Google Fonts, empacotada pelo Fontsource (npm) | 2026-12-02 |
 
 Checklist do Princípio III para esta arte (2026-12-02):
@@ -40,3 +42,14 @@ Checklist do Princípio III para esta arte (2026-12-02):
   - o Saci aparece só como redemoinho com o gorro vermelho e nunca é alvo de pisão;
   - a caixa de equipamento é uma maleta metálica com pictograma de capacete, e não um bloco de "?" golpeado por
     baixo (FR-007).
+
+Checklist do Princípio III para o áudio (2026-12-04, spec 008 US4):
+
+- [x] Nenhuma gravação, sample ou arquivo de áudio: tudo é sintetizado em código (Web Audio) a partir de partituras
+      em JSON (`tipo jogo`).
+- [x] Nenhuma melodia, motivo, progressão característica ou timbre de jogo existente. O "astral de plataforma
+      clássica" aparece só como estilo (andamento vivo, modo maior, baixo em contratempo, timbres de 8 bits); as
+      melodias são frases novas em ritmos brasileiros (cururu, toada, baião, choro) com viola caipira.
+- [x] Registro de autor e licença de todas as faixas e efeitos (acima).
+- [ ] Teste "às cegas" da trilha (SC-004): < 20 % associam a uma música específica de jogo existente e ≥ 80 % de quem
+      conhece o instrumento reconhece a viola — **autor** (pendente).

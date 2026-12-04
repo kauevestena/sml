@@ -74,6 +74,8 @@ export interface OpcoesControle {
   /** Etiquetas de motivo perto dos trechos inválidos (002 US3; opção do save na spec 004). */
   readonly mostrarMotivos: () => boolean;
   readonly nomeTeclaInstalar: () => string;
+  /** Efeito sonoro (spec 008, FR-016): instalar, recusada, fita, secao. */
+  readonly som?: (nome: string) => void;
 }
 
 const LUNETA_PX = 24;
@@ -220,6 +222,7 @@ export class ControleLevantamento {
 
   /** Mensagem quando o bastão não crava na zona-alvo (FR-004, US2). */
   private recusarZona(regra: RegraZona | 'parede'): void {
+    this.op.som?.('recusada');
     this.op.hud.avisar(
       t(`nivel.zona.${regra}`, {
         rn: this.lev.cfg.rnFinal.id,
@@ -230,6 +233,7 @@ export class ControleLevantamento {
   }
 
   private recusar(regra: MotivoRecusa): void {
+    this.op.som?.('recusada');
     const { regras } = this.op;
     const fontes: Partial<Record<RegraFaixa, string>> = {
       visadaMax: regras.fontes.visadaMaxM,
@@ -537,6 +541,7 @@ export class ControleLevantamento {
   // ——— animação do lance ———
   private executarLance(lance: LanceGeometrico, fechamento: ResultadoFechamento | null): void {
     const cena = this.cena;
+    this.op.som?.('instalar');
     const miraRe = lance.pontoRe.miraId;
     this.plantarMira(lance.pontoVante.miraId, lance.pontoVante.x, lance.pontoVante.inclinacaoGraus);
     if (lance.pontoVante.inclinacaoGraus > 0) this.op.hud.avisar(t('nivel.dica.cantoneira'), 6000);
@@ -674,6 +679,7 @@ export class ControleLevantamento {
       }),
       6000,
     );
+    this.op.som?.('secao');
     this.op.aoCheckpoint?.(rn);
     return false;
   }
@@ -913,6 +919,7 @@ export class ControleLevantamento {
       const xb = this.fase.mundo.metrosDeX(b.x);
       if (b.ativa && xM < xb && xb - xM < 0.6) {
         this.avisouFitaEm = this.relogio;
+        this.op.som?.('fita');
         this.op.hud.avisar(t('nivel.fita', { tecla: this.op.nomeTeclaInstalar() }), 6000);
       }
     }

@@ -132,6 +132,7 @@ export class CenaMapa extends Phaser.Scene {
     this.ctx = this.registry.get(CHAVE_CONTEXTO) as Contexto;
     this.ctx.toque.mostrar(false);
     this.ctx.entrada.descartarApertos();
+    this.ctx.audio.tocarFaixa('mapa');
     this.mapa = carregarMapa(this.cache.json.get('mapa'));
     registrarArteMapa(this, this.mapa.nos);
 

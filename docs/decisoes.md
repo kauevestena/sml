@@ -160,3 +160,15 @@ Fora de escopo: desafiante CPU/fantasma, online, mais de 2 jogadores, melhor de 
 | Bônus | Têm caixa e piquetes, mas nenhuma criatura. | Desafio de precisão (1-B) e de velocidade (2-B); os inimigos descaracterizariam. |
 | Fases de teste | Continuam na base de campo; saves antigos que citam `teste-00x` não são migrados. | O mapa agora usa os ids reais; os saves de teste eram provisórios. |
 | Avisos do validador | Tédio (> 15 s de caminhada sem decisão) e tempo mínimo fora de 25–180 s avisam sem reprovar; a paridade aparece como informação ("mínimo ímpar"). | O mínimo ímpar não é erro: o jogador completa com um lance a mais. |
+
+### Spec 008 (áudio implementado) — 2026-12-04
+
+| Tema | Decisão | Por quê |
+|---|---|---|
+| Escopo desta etapa | Só a trilha e os efeitos (US4, FR-011–FR-017); arte e personagens da 008 ficam em tarefas próprias. | A arte de Romário/Lagartonho já existe; o que era novo e independente era o áudio. |
+| Serviço próprio de áudio | O Phaser segue com `noAudio`; `ServicoAudio` usa Web Audio direto. | Controle total de síntese, laço sem emenda e pan, sem arquivos de áudio. |
+| Faixas por cena | Título, mapa, fase do Mundo 1/2, vitória e derrota; a mesma faixa não reinicia ao recomeçar a cena; vitória/derrota não são cortadas por faixas de fundo. | Recomeços frequentes (checkpoint) não podem picotar a música. |
+| Ritmos | Título = cururu, mapa = toada, Mundo 1 = baião (Ré maior), Mundo 2 = choro (Mi menor). | Sotaque brasileiro pedido pelo autor, com viola caipira de cordas duplas. |
+| Volumes | Passos de 10 % nas Opções, curva quadrática, 100 % → 0 % (mudo). | Controle simples por teclado/toque, sem slider. |
+| Acessibilidade | Todo efeito tem aviso visual (HUD, poeira, piquete que some); nenhum aviso depende só de som. | Princípio VII e FR-016. |
+| Originalidade | Melodias novas; o "astral de plataforma clássica" só como estilo. Teste às cegas fica para o autor (SC-004). | Princípio III. |

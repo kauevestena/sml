@@ -1,0 +1,23 @@
+---
+description: "Tasks — 008 Identidade visual, personagens e áudio"
+---
+
+# Tasks: Identidade visual, personagens e áudio
+
+## Phase 1: Trilha e efeitos (US4, FR-011–FR-017)
+
+- [x] T001 Testes e implementação de `escala.ts`, `viola.ts`, `partitura.ts`, `efeitos.ts` e `sequenciador.ts` (FR-012, FR-014)
+- [x] T002 Esquemas `musica.schema.json` e `efeitos.schema.json`; validação no `validar-fases` (FR-011)
+- [x] T003 Seis partituras originais (título, mapa, Mundo 1, Mundo 2, vitória, derrota) e `efeitos.json` (FR-013, FR-016)
+- [x] T004 Sintetizador Web Audio e serviço de áudio: gesto, aba oculta, volumes, pan (FR-015, FR-016)
+- [x] T005 Ligação nas cenas (título, mapa, fase, derrota/vitória) e nos eventos de jogo; volumes nas Opções
+- [x] T006 Testes: serviço com contexto falso, e2e `audio.spec.ts`; render offline para conferir nível sem clipping
+- [x] T007 `ASSETS.md` com faixas e efeitos + checklist do Princípio III (FR-004, FR-005, SC-005)
+- [ ] T008 Teste "às cegas" da trilha e da viola (SC-004) — **autor**
+
+## Phase 2: Identidade visual (US1–US3, US5) — próximas etapas
+
+- [ ] T009 Auditar as animações mínimas de Romário e Lagartonho (FR-002, FR-003) e completar as que faltarem
+- [ ] T010 Contraste do HUD ≥ 4,5:1 (SC-003) e paleta por mundo (US3)
+- [ ] T011 Teste às cegas de Romário e Lagartonho (SC-002) — **autor**
+- [ ] T012 Luizão e Teiúzito (US5) — junto da spec 009

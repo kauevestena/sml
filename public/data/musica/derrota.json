@@ -1,0 +1,47 @@
+{
+  "versaoEsquema": 1,
+  "id": "derrota",
+  "tipo": "jogo",
+  "titulo": { "pt-BR": "Medição recusada", "en": "Measurement rejected" },
+  "uso": "derrota",
+  "ritmo": "toada",
+  "andamento": 84,
+  "compasso": 4,
+  "compassos": 2,
+  "laco": false,
+  "tonica": 62,
+  "escala": "menor",
+  "vozes": [
+    {
+      "instrumento": "viola",
+      "ganho": 0.45,
+      "harmonia": "terca",
+      "notas": [
+        [0.0, 1.0, 81],
+        [1.0, 1.0, 77],
+        [2.0, 1.0, 74],
+        [3.0, 1.0, 69],
+        [4.0, 1.0, 70],
+        [5.0, 1.0, 69],
+        [6.0, 2.0, 62]
+      ]
+    },
+    {
+      "instrumento": "viola",
+      "ganho": 0.3,
+      "notas": [],
+      "rasqueados": [
+        [0, 4, 0, "m", "baixo"],
+        [4, 4, 5, "m", "baixo"]
+      ]
+    },
+    {
+      "instrumento": "triangulo",
+      "ganho": 0.45,
+      "notas": [
+        [0, 4, 50],
+        [4, 4, 55]
+      ]
+    }
+  ]
+}

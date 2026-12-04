@@ -1,0 +1,40 @@
+{
+  "versaoEsquema": 1,
+  "tipo": "jogo",
+  "efeitos": {
+    "instalar": [
+      { "onda": "triangulo", "f0": 330, "f1": 660, "dur": 0.08, "ganho": 0.5 },
+      { "onda": "pulso", "duty": 0.5, "f0": 880, "f1": 880, "dur": 0.05, "ganho": 0.25, "atraso": 0.07 }
+    ],
+    "recusada": [
+      { "onda": "pulso", "duty": 0.25, "f0": 220, "f1": 140, "dur": 0.12, "ganho": 0.3 },
+      { "onda": "pulso", "duty": 0.25, "f0": 180, "f1": 110, "dur": 0.14, "ganho": 0.3, "atraso": 0.1 }
+    ],
+    "pisao": [
+      { "onda": "pulso", "duty": 0.5, "f0": 300, "f1": 120, "dur": 0.09, "ganho": 0.4 },
+      { "onda": "ruido", "f0": 800, "f1": 400, "dur": 0.04, "ganho": 0.25 }
+    ],
+    "piquete": [
+      { "onda": "triangulo", "f0": 660, "f1": 660, "dur": 0.06, "ganho": 0.45 },
+      { "onda": "triangulo", "f0": 990, "f1": 990, "dur": 0.08, "ganho": 0.45, "atraso": 0.06 }
+    ],
+    "fita": [
+      { "onda": "pulso", "duty": 0.25, "f0": 523, "f1": 523, "dur": 0.07, "ganho": 0.3 },
+      { "onda": "pulso", "duty": 0.25, "f0": 392, "f1": 392, "dur": 0.07, "ganho": 0.3, "atraso": 0.09 },
+      { "onda": "ruido", "f0": 1200, "f1": 600, "dur": 0.1, "ganho": 0.15 }
+    ],
+    "secao": [
+      { "onda": "triangulo", "f0": 523, "f1": 523, "dur": 0.1, "ganho": 0.5 },
+      { "onda": "triangulo", "f0": 659, "f1": 659, "dur": 0.1, "ganho": 0.5, "atraso": 0.1 },
+      { "onda": "triangulo", "f0": 784, "f1": 784, "dur": 0.1, "ganho": 0.5, "atraso": 0.2 },
+      { "onda": "pulso", "duty": 0.25, "f0": 1047, "f1": 1047, "dur": 0.25, "ganho": 0.25, "atraso": 0.3 }
+    ],
+    "conclusao": [
+      { "onda": "triangulo", "f0": 392, "f1": 392, "dur": 0.12, "ganho": 0.5 },
+      { "onda": "triangulo", "f0": 494, "f1": 494, "dur": 0.12, "ganho": 0.5, "atraso": 0.12 },
+      { "onda": "triangulo", "f0": 587, "f1": 587, "dur": 0.12, "ganho": 0.5, "atraso": 0.24 },
+      { "onda": "triangulo", "f0": 784, "f1": 784, "dur": 0.12, "ganho": 0.5, "atraso": 0.36 },
+      { "onda": "pulso", "duty": 0.25, "f0": 1175, "f1": 1175, "dur": 0.4, "ganho": 0.25, "atraso": 0.48 }
+    ]
+  }
+}

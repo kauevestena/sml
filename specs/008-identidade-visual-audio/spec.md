@@ -180,5 +180,5 @@ com Romário e Lagartonho para conferir que são distinguíveis sem depender de 
 - Emblema "S" no capacete mantido (pedido do autor), com forma própria.
 - Luizão e Teiúzito são introduzidos para a disputa (spec 009); no jogo solo (specs 001–007) o protagonista segue
   sendo Romário com Lagartonho.
-- **Pendência (áudio):** a 008 ainda não tem plano nem tarefas; a trilha entra no `/speckit-plan` da 008 (partituras,
-  sintetizador, sequenciador, efeitos).
+- **Status (2026-12-04):** o áudio (US4, FR-011–FR-017) está implementado — ver `plan.md` e `tasks.md`; os itens
+  visuais (animações mínimas, contraste, Luizão e Teiúzito) e os testes às cegas continuam pendentes.
