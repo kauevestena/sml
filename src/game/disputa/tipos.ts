@@ -4,7 +4,7 @@
  */
 import type { Disputa, IndicePista } from '../../domain/versus/sessao.ts';
 import type { ModoDisputa } from '../../domain/versus/decisao.ts';
-import type { ParametrosVersus } from '../../domain/versus/parametros.ts';
+import type { ParametrosVersus, TipoItem } from '../../domain/versus/parametros.ts';
 import type { NivelamentoFase } from '../../domain/nivelamento/secoes.ts';
 import type { ControladorEntrada } from '../input/acoes.ts';
 
@@ -31,13 +31,15 @@ export interface DadosPistaDisputa {
   /** Pan do efeito sonoro, de -1 a 1 (FR-015). */
   readonly pan: number;
   /** Nome da tecla (ou botão) de uma ação para as dicas do HUD. */
-  readonly nomeTecla: (acao: 'correr' | 'instalar') => string;
+  readonly nomeTecla: (acao: 'correr' | 'instalar' | 'item') => string;
   /** Pausa as duas pistas (qualquer jogador pausa: edge case da spec). */
   readonly pedirPausa: (motivo: string, origem: string) => void;
   /** A pista fechou a última seção; a sessão decide o fim. */
   readonly aoConcluir: (nivelamento: NivelamentoFase) => void;
   /** A pista foi penalizada (queda, dano, colapso ou seção rejeitada). */
   readonly aoPenalizar: (motivo: string) => void;
-  /** Texto para um item em mãos etc. (spec 009 etapa C3). */
+  /** Opção "sem atrapalhar" (FR-010): sem caixas de disputa nem itens. */
   readonly semAtrapalhar: boolean;
+  /** Lança um item na pista do rival; false se ele não pode recebê-lo agora (o item continua na mão). */
+  readonly lancarNoRival: (item: TipoItem) => boolean;
 }

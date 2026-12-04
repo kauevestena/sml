@@ -9,6 +9,8 @@ import { SUB } from '../../domain/fisica/parametros.ts';
 import type { Criatura } from '../../domain/inimigos/criaturas.ts';
 import type { CaixaEquipamento } from '../../domain/inimigos/epi.ts';
 import type { ConteudoCaixa } from '../../domain/inimigos/parametros.ts';
+import type { CaixaDisputa } from '../../domain/versus/caixas.ts';
+import type { TipoItem } from '../../domain/versus/parametros.ts';
 import type { TopoDe } from '../arte/terreno.ts';
 import { PROFUNDIDADE } from '../render/terrenoRenderer.ts';
 import { el } from '../ui/overlay.ts';
@@ -23,6 +25,7 @@ export class ControleCriaturas {
   private readonly spritesCaixa = new Map<string, Phaser.GameObjects.Sprite>();
   private relogio = 0;
   private readonly camada: HTMLElement;
+  private readonly topoDe: TopoDe;
   private etiquetaCaixa: HTMLElement | null = null;
 
   constructor(
@@ -36,6 +39,7 @@ export class ControleCriaturas {
     this.cena = cena;
     this.camada = camada;
     this.fase = fase;
+    this.topoDe = topoDe;
     for (const c of criaturas) {
       const x = this.xPx(c.x);
       switch (c.tipo) {
@@ -121,24 +125,53 @@ export class ControleCriaturas {
       .setDepth(PROFUNDIDADE.jogador - 1);
   }
 
+  /** Item lançado pelo rival (spec 009): a tatu-bola ou o redemoinho do Saci passam a existir nesta pista. */
+  adicionar(c: Criatura): void {
+    const x = this.xPx(c.x);
+    if (c.tipo === 'tatu') this.sprites.set(c.id, this.sprite(x, c, 'tatu', 'andar1').play('tatu-andar'));
+    else if (c.tipo === 'saci')
+      this.sprites.set(c.id, this.sprite(x, c, 'saci', '0').play('saci-girar').setVisible(false));
+  }
+
+  /** Caixa de disputa (spec 009, US4): mesma maleta, faixa ciano com anel. */
+  adicionarCaixaDisputa(cx: CaixaDisputa): void {
+    const x = Math.round(this.xPx(cx.x));
+    this.spritesCaixa.set(
+      cx.id,
+      this.cena.add
+        .sprite(x, Math.round(this.topoDe(x) ?? 0) + 1, 'caixa-disputa', 'fechada')
+        .setOrigin(0.5, 1)
+        .setDepth(PROFUNDIDADE.marco),
+    );
+  }
+
+  /** Abre a caixa de disputa: o ícone do item (a bola ou o redemoinho) sobe e some. */
+  abrirCaixaDisputa(id: string, item: TipoItem): void {
+    this.abrirQuadro(id, item === 'tatu-bola' ? ['tatu', 'bola'] : ['saci', '0']);
+  }
+
   abrirCaixa(id: string, conteudo: ConteudoCaixa): void {
+    this.abrirQuadro(id, [`epi-${conteudo}`]);
+  }
+
+  private abrirQuadro(id: string, icone: readonly [string, string?]): void {
     const s = this.spritesCaixa.get(id);
     if (!s) return;
     s.setFrame('aberta');
     this.cena.tweens.add({ targets: s, y: s.y - 3, duration: 90, yoyo: true });
-    // O ícone do EPI sobe da caixa e some.
-    const icone = this.cena.add.image(s.x, s.y - 12, `epi-${conteudo}`).setDepth(PROFUNDIDADE.jogador + 2);
+    // O ícone sobe da caixa e some.
+    const img = this.cena.add.image(s.x, s.y - 12, icone[0], icone[1]).setDepth(PROFUNDIDADE.jogador + 2);
     this.cena.tweens.add({
-      targets: icone,
-      y: icone.y - 18,
+      targets: img,
+      y: img.y - 18,
       alpha: 0,
       duration: 900,
-      onComplete: () => icone.destroy(),
+      onComplete: () => img.destroy(),
     });
   }
 
   /** Etiqueta de ação sobre a caixa fechada ao alcance (`caixa` null a esconde); camX/camY em px do jogo. */
-  etiquetarCaixa(caixa: CaixaEquipamento | null, texto: string, camX: number, camY: number): void {
+  etiquetarCaixa(caixa: { readonly id: string } | null, texto: string, camX: number, camY: number): void {
     const s = caixa ? this.spritesCaixa.get(caixa.id) : undefined;
     if (!caixa || !s) {
       if (this.etiquetaCaixa) this.etiquetaCaixa.style.display = 'none';

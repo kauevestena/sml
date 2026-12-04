@@ -3,7 +3,7 @@
   "$id": "versus.schema.json",
   "title": "Parâmetros da disputa em tela dividida (spec 009, FR-016)",
   "type": "object",
-  "required": ["versaoEsquema", "tipo", "pesoTempo", "pesoPrecisao", "fatorLimite", "penalidadeS", "janelaFinalS", "limiteSegurancaS", "contagemS", "recargaItemS", "itens"],
+  "required": ["versaoEsquema", "tipo", "pesoTempo", "pesoPrecisao", "fatorLimite", "penalidadeS", "janelaFinalS", "limiteSegurancaS", "contagemS", "recargaItemS", "caixasEspacamentoM", "lancamentoAFrenteM", "itens"],
   "additionalProperties": false,
   "properties": {
     "versaoEsquema": { "const": 1 },
@@ -17,6 +17,8 @@
     "limiteSegurancaS": { "type": "number", "exclusiveMinimum": 0 },
     "contagemS": { "type": "number", "exclusiveMinimum": 0 },
     "recargaItemS": { "type": "number", "minimum": 0 },
+    "caixasEspacamentoM": { "type": "number", "exclusiveMinimum": 0 },
+    "lancamentoAFrenteM": { "type": "number", "minimum": 2 },
     "itens": { "type": "array", "minItems": 1, "items": { "enum": ["tatu-bola", "redemoinho"] } }
   }
 }

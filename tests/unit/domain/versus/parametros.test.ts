@@ -13,6 +13,8 @@ describe('versus.json (spec 009, FR-016)', () => {
       fatorLimite: 2,
       penalidadeS: 10,
       janelaFinalS: 60,
+      caixasEspacamentoM: 45,
+      lancamentoAFrenteM: 10,
     });
     expect(p.itens).toEqual(['tatu-bola', 'redemoinho']);
   });
@@ -24,6 +26,16 @@ describe('versus.json (spec 009, FR-016)', () => {
     ['penalidade negativa', (b: Record<string, unknown>) => (b.penalidadeS = -1), /penalidadeS/],
     ['itens vazios', (b: Record<string, unknown>) => (b.itens = []), /itens/],
     ['item desconhecido', (b: Record<string, unknown>) => (b.itens = ['dragao']), /item/],
+    [
+      'espaçamento de caixas zero',
+      (b: Record<string, unknown>) => (b.caixasEspacamentoM = 0),
+      /caixasEspacamentoM/,
+    ],
+    [
+      'lançamento colado no rival',
+      (b: Record<string, unknown>) => (b.lancamentoAFrenteM = 1),
+      /lancamentoAFrenteM/,
+    ],
     ['contagem zero', (b: Record<string, unknown>) => (b.contagemS = 0), /contagemS/],
   ])('rejeita: %s', (_n, quebrar, erro) => {
     const b = bruto();

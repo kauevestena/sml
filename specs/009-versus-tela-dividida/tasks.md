@@ -25,10 +25,10 @@ description: "Tasks — 009 Disputa em tela dividida"
 ## Etapa C — Duas pistas na tela (FR-001–FR-003, FR-012, FR-013, FR-015)
 
 - [x] T011 Cena de pista parametrizada (contexto de pista, sem vidas, sem save) e tela dividida (empilhada e lado a lado)
-- [x] T012 Lobby (fase, modo de disputa, dificuldade, layout, dispositivos) e entrada no título — a opção “sem atrapalhar” entra junto com os itens (T014)
+- [x] T012 Lobby (fase, modo de disputa, dificuldade, layout, dispositivos) e entrada no título — a opção “Atrapalhar o rival: sim/não” entrou com os itens (T014)
 - [x] T013 HUD por pista com rótulo e borda de P1/P2; contagem de largada; pausa conjunta
-- [ ] T014 Itens: caixas de disputa, tatu-bola e redemoinho na pista do rival
+- [x] T014 Itens: caixas de disputa, tatu-bola e redemoinho na pista do rival; opção “Atrapalhar o rival” no lobby (`caixas.ts`, `lancamento.ts`, `ControleCriaturas`, `CenaFase.receberItemDoRival`)
 - [x] T015 Resultado lado a lado, vencedor e motivo, revanche, placar, caderneta por jogador
 - [x] T016 Luizão e Teiúzito em cena (arte pronta, spec 008 T012), efeitos com pan por pista (FR-015)
-- [ ] T017 E2E da disputa (`tests/e2e/disputa.spec.ts`: pronto) e `npm run perf` com duas pistas (SC-005: pendente)
+- [x] T017 E2E da disputa (`tests/e2e/disputa.spec.ts`, inclui os itens) e `npm run perf` com duas pistas (`tests/perf/disputa.perf.test.ts`, SC-005)
 - [ ] T018 Playtests SC-004, SC-006 e teste às cegas SC-007 — **autor**
