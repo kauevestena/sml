@@ -9,6 +9,8 @@
 **Input**: Draft do autor + decisões: Romário com **uniforme laranja** de alta visibilidade (em vez de amarelo,
 para não lembrar o Wario), capacete de segurança com "S", bigode, tom de pele levemente mais escuro; parceiro
 **Lagartonho**, um lagarto teiú (lagarto-do-papo-amarelo); tatu-bola como "casco"; tudo original.
+Acréscimo (2026-12-04): trilha com viola caipira sintetizada, no astral de uma plataforma clássica (só estilo,
+nunca melodia).
 Acréscimo (2026-12-03, spec 009): personagens do modo de disputa em tela dividida — **Luizão** (cor de marca-texto,
 amarelo quase verde) e **Teiúzito** (trocadilho com "teodolito"), com a mesma função de Romário e Lagartonho.
 
@@ -56,14 +58,27 @@ amarelo quase verde) e **Teiúzito** (trocadilho com "teodolito"), com a mesma f
 
 ---
 
-### User Story 4 - Áudio original (Priority: P3)
+### User Story 4 - Trilha sonora original com viola caipira (Priority: P3)
 
-**Independent Test**: escuta de revisão; todas as faixas com origem/licença em `ASSETS.md`.
+A trilha tem o astral de uma plataforma clássica (alegre, saltitante, fácil de assobiar) com sotaque brasileiro: uma
+**viola caipira sintetizada** sobre pulsos de 8 bits. A semelhança com jogos existentes vale só como **estilo**
+(andamento vivo, modo maior, baixo em contratempo, timbres de chiptune), nunca como melodia, motivo, progressão
+reconhecível ou timbre copiado (Princípio III).
+
+**Why this priority**: dá identidade ao jogo, mas não bloqueia nenhuma mecânica; por isso P3.
+
+**Independent Test**: escuta de revisão; teste "às cegas" da música (SC-004); todas as faixas com origem/licença em
+`ASSETS.md`.
 
 **Acceptance Scenarios**:
 
-1. **Given** as músicas, **Then** são composições originais (ou CC0/CC-BY registradas) com sonoridade chiptune
-   inspirada em ritmos brasileiros (baião, choro, samba), sem melodias de jogos existentes.
+1. **Given** as músicas, **Then** são composições originais do projeto, sintetizadas em código, com sonoridade
+   chiptune inspirada em ritmos brasileiros (moda de viola/toada, baião, choro, cururu), sem melodias de jogos
+   existentes.
+2. **Given** a faixa do mapa e a de uma fase, **Then** a viola soa como viola caipira: cordas duplas (pares em
+   uníssono ou oitava, levemente dessintonizados), ponteado e rasqueado, e terças ou sextas paralelas de dupla caipira.
+3. **Given** o usuário ainda não interagiu com a página, **Then** nenhum som toca; ele começa no primeiro toque ou tecla.
+4. **Given** os volumes de música e de efeitos nas Opções, **Then** cada um altera só o seu som e o valor persiste.
 
 ---
 
@@ -120,12 +135,33 @@ com Romário e Lagartonho para conferir que são distinguíveis sem depender de 
   descartado em favor de Lagartonho.
 - **FR-010**: A identificação dos jogadores na tela dividida (spec 009 FR-003) MUST usar emblema, silhueta e
   rótulo "P1"/"P2", nunca só a cor.
+- **FR-011**: A trilha MUST ser **sintetizada em código** (Web Audio), sem arquivos de áudio gravados nem *samples*;
+  as **partituras** são dados em `public/data/musica/*.json` (esquema próprio, validado no `validar-fases`), todos
+  `tipo jogo`.
+- **FR-012**: A **viola caipira** MUST ser um instrumento sintetizado com cordas duplas dessintonizadas e ataque
+  de corda dedilhada (ponteado) ou raspada (rasqueado), em afinação do tipo cebolão; os demais timbres são pulsos,
+  triângulo e ruído de 8 bits.
+- **FR-013**: Faixas MUST existir ao menos para título, mapa, fase do Mundo 1, fase do Mundo 2 e vitória/derrota
+  (e para o chefe, se a campanha tiver um). Cada faixa MUST ter laço sem emenda audível, quando for de fundo.
+- **FR-014**: O **sequenciador** (compasso, andamento, laço, transposição, variação por semente) MUST ficar em
+  `src/domain/audio/` (TypeScript puro, determinístico, sem `phaser` nem Web Audio) e ser testado antes da
+  implementação (Princípio IV); só o sintetizador toca o resultado.
+- **FR-015**: Os volumes `musica` e `efeitos` (já persistidos em `config`) MUST valer. O áudio MUST começar só após
+  o primeiro gesto do usuário e pausar quando a aba ficar oculta.
+- **FR-016**: Efeitos curtos sintetizados MUST cobrir ao menos: instalar mira, instalação recusada, pisão, piquete,
+  fita zebrada, fechamento da seção e conclusão. Efeitos MUST aceitar **pan** (a spec 009 FR-015 reutiliza para
+  as duas pistas). Avisos importantes que dependem de som MUST ter também indicação visual.
+- **FR-017**: O custo do áudio MUST manter ≥ 60 fps; partituras são texto e não contam no orçamento de 3 MB além
+  de poucos KB.
+- **Fora de escopo (áudio)**: gravações, *sampling*, melodias de domínio público que soem como tema de outro jogo,
+  música adaptativa complexa e áudio espacial além do pan.
 
 ### Key Entities
 
 - **Folha de sprites**: personagem, animações, quadros, licença.
 - **Paleta**: cores por mundo, UI e acessibilidade.
-- **Faixa de áudio**: título, uso (mapa/fase/chefe), autor, licença.
+- **Faixa de áudio**: título, uso (título/mapa/fase/vitória/chefe), autor, licença, partitura (JSON), andamento,
+  ritmo e instrumentos.
 
 ## Success Criteria *(mandatory)*
 
@@ -134,6 +170,9 @@ com Romário e Lagartonho para conferir que são distinguíveis sem depender de 
 - **SC-001**: 100 % dos assets com licença registrada.
 - **SC-002**: Teste às cegas: < 20 % de associação a personagem existente específico (Romário, Lagartonho, Luizão e Teiúzito).
 - **SC-003**: Contraste de textos do HUD ≥ 4,5:1.
+- **SC-004**: Teste às cegas da trilha: < 20 % de associação a uma música específica de jogo existente, e a viola
+  caipira reconhecida como tal por ≥ 80 % de quem conhece o instrumento.
+- **SC-005**: 100 % das faixas e efeitos com autor, licença ("MIT, composição do projeto") e origem em `ASSETS.md`.
 
 ## Assumptions
 
@@ -141,3 +180,5 @@ com Romário e Lagartonho para conferir que são distinguíveis sem depender de 
 - Emblema "S" no capacete mantido (pedido do autor), com forma própria.
 - Luizão e Teiúzito são introduzidos para a disputa (spec 009); no jogo solo (specs 001–007) o protagonista segue
   sendo Romário com Lagartonho.
+- **Pendência (áudio):** a 008 ainda não tem plano nem tarefas; a trilha entra no `/speckit-plan` da 008 (partituras,
+  sintetizador, sequenciador, efeitos).

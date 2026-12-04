@@ -18,6 +18,8 @@ Guia para agentes trabalhando neste repositório.
   e dos EPIs só nos catálogos de i18n. Nenhum animal morre no jogo (SC-001 da 005).
 - Terminologia: **fase** (stage) ≠ **nível** (instrumento). Ver `docs/glossario.md`.
 - Nunca use assets, nomes ou músicas de jogos existentes; registre todo asset em `ASSETS.md`.
+- Música e efeitos (spec 008) são sintetizados em código; partituras em `public/data/musica/`. Estilo de plataforma
+  clássica só como estilo: nenhuma melodia, motivo ou timbre de jogo existente.
 - Atalhos de teclado nunca usam Ctrl/Cmd/Alt.
 - Comandos: `npm test` (Vitest + cobertura), `npm run perf` (desempenho, sem cobertura), `npm run e2e`
   (Playwright, `--trace off`), `npm run lint`,

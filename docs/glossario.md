@@ -63,6 +63,11 @@ quando aplicável.
 | Aresta (caminho) | Edge (path) | Caminho entre dois nós do mapa-múndi; só pode ser percorrido depois de revelado (spec 006). |
 | Base de campo | Field base | Nó inicial do mapa: opções, EPIs e bestiário, glossário, tutorial, exportar e importar o save (spec 006). |
 | Saída alternativa | Alternative exit | RN secreta de uma fase (ex.: a da 1-4): concluir por ela revela um caminho diferente da saída final (spec 006). |
+| Viola caipira | Caipira guitar (*viola caipira*) | Viola de dez cordas em cinco pares, típica da música caipira; no jogo, instrumento sintetizado da trilha (spec 008). |
+| Cebolão | *Cebolão* tuning | Afinação aberta de acorde maior comum na viola caipira (spec 008). |
+| Moda de viola / toada | *Moda de viola* / *toada* | Estilos de música caipira, em geral com duas vozes em terças paralelas (spec 008). |
+| Cururu | *Cururu* | Dança e canto caipira do interior paulista, com viola; um dos ritmos da trilha (spec 008). |
+| Chiptune | Chiptune | Música com timbres de chips de 8 bits (pulso, triângulo, ruído); base da trilha, junto da viola (spec 008). |
 | PM perturbado | Disturbed turning point | Ponto de mudança movido entre a leitura de vante e a de ré; erro no lance (spec 005). |
 | Save | Save file | Progresso independente: um para Treinamento e outro para Speedrun (spec 004). |
 | EPI | PPE | Equipamento de proteção individual (NR-6). |
