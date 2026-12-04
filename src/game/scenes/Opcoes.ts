@@ -7,6 +7,7 @@ import type { Contexto } from '../contexto.ts';
 import { ACOES, MAPA_PADRAO, remapear, type Acao, type MapaTeclado } from '../input/mapeamento.ts';
 import { CONFIG_PADRAO } from '../../persistencia/config.ts';
 import { Menu, type ItemMenu } from '../ui/menu.ts';
+import { TelaTeclasDisputa } from '../ui/teclasDisputa.ts';
 
 const NOMES_TECLAS: Readonly<Record<string, string>> = {
   ArrowLeft: '←',
@@ -19,6 +20,13 @@ const NOMES_TECLAS: Readonly<Record<string, string>> = {
   Enter: 'Enter',
   Backspace: '⌫',
   Tab: 'Tab',
+  Period: '.',
+  Comma: ',',
+  Slash: '/',
+  Semicolon: ';',
+  Quote: "'",
+  Minus: '-',
+  Equal: '=',
 };
 
 export function nomeDaTecla(codigo: string): string {
@@ -57,6 +65,7 @@ export class TelaOpcoes {
         rotulo: () => `${t(`acao.${acao}`)}: ${ctx.config.teclado[acao].map(nomeDaTecla).join(' / ')}`,
         acao: () => this.capturar(acao),
       })),
+      { rotulo: () => t('opcoes.teclasDisputa'), acao: () => this.abrirTeclasDisputa() },
       {
         rotulo: () => t('opcoes.volumeMusica', { pct: porCento(ctx.config.volumes.musica) }),
         acao: () => this.ajustarVolume('musica'),
@@ -86,6 +95,14 @@ export class TelaOpcoes {
     this.menu.destruir();
     this.camada.remove();
     this.aoFechar();
+  }
+
+  /** Troca esta tela pela das teclas da disputa e volta para cá ao sair dela (spec 009, FR-011). */
+  private abrirTeclasDisputa(): void {
+    this.ctx.teclado.cancelarCaptura();
+    this.menu.destruir();
+    this.camada.remove();
+    new TelaTeclasDisputa(this.ctx, () => new TelaOpcoes(this.ctx, this.aoFechar));
   }
 
   private aplicar(mapa: MapaTeclado): void {

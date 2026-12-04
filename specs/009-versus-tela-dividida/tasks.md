@@ -17,10 +17,10 @@ description: "Tasks — 009 Disputa em tela dividida"
 
 ## Etapa B — Entrada de dois jogadores (FR-011, US3)
 
-- [ ] T007 Atribuição de dispositivos por "aperte um botão", trocável antes da largada (domínio)
-- [ ] T008 Conjuntos de teclas P1/P2, remapeamento por jogador sem conflito entre os conjuntos
-- [ ] T009 Gamepads por índice (um `ControladorEntrada` por jogador); desconexão pausa e pede reatribuição
-- [ ] T010 Preferências da disputa em chave própria de `localStorage` (FR-014); teste de que os saves não mudam (SC-001)
+- [x] T007 Atribuição de dispositivos por "aperte um botão", trocável antes da largada (domínio)
+- [x] T008 Conjuntos de teclas P1/P2, remapeamento por jogador sem conflito entre os conjuntos (tela “Teclas da disputa” nas Opções)
+- [x] T009 Gamepads por índice (um `ControladorEntrada` por jogador); desconexão pausa e pede reatribuição
+- [x] T010 Preferências da disputa em chave própria de `localStorage` (FR-014); teste de que os saves não mudam (SC-001)
 
 ## Etapa C — Duas pistas na tela (FR-001–FR-003, FR-012, FR-013, FR-015)
 

@@ -121,6 +121,27 @@ body {
   text-align: left;
 }
 
+/* Teclas da disputa: P1 na primeira coluna, P2 na segunda, restaurar/voltar abaixo (spec 009). */
+.menu-teclas-disputa .menu-itens {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-auto-flow: row dense;
+  column-gap: calc(var(--u) * 8);
+  justify-content: center;
+}
+
+.menu-teclas-disputa .menu-itens li:nth-child(-n + 7) {
+  grid-column: 1;
+}
+
+.menu-teclas-disputa .menu-itens li:nth-child(n + 8):nth-child(-n + 14) {
+  grid-column: 2;
+}
+
+.menu-teclas-disputa .menu-itens li:nth-child(n + 15) {
+  grid-column: 1 / -1;
+}
+
 .menu-item {
   font: inherit;
   color: #fff;

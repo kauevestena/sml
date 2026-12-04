@@ -16,6 +16,8 @@ import { CHAVE_CONTEXTO, type Contexto } from './game/contexto.ts';
 import { ControladorEntrada } from './game/input/acoes.ts';
 import { FonteGamepad } from './game/input/gamepad.ts';
 import { FonteTeclado } from './game/input/teclado.ts';
+import { FonteTecladoDisputa } from './game/input/tecladoDisputa.ts';
+import { carregarPrefsDisputa, salvarPrefsDisputa } from './persistencia/prefsDisputa.ts';
 import { FonteToque } from './game/input/toque.ts';
 import { CenaBoot } from './game/scenes/Boot.ts';
 import { CenaFase } from './game/scenes/FaseTeste.ts';
@@ -39,6 +41,8 @@ const configInicial = carregarConfig(armazenamento);
 definirIdioma(configInicial.idioma ?? detectarIdioma(navigator.languages ?? [navigator.language]));
 
 const entrada = new ControladorEntrada();
+const entradasDisputa = [new ControladorEntrada(), new ControladorEntrada()] as const;
+const prefsDisputaInicial = carregarPrefsDisputa(armazenamento);
 const overlay = new Overlay(document.getElementById('ui')!);
 const contexto: Contexto = {
   entrada,
@@ -47,6 +51,14 @@ const contexto: Contexto = {
   teclado: new FonteTeclado(entrada, configInicial.teclado),
   gamepad: new FonteGamepad(entrada, () => contexto.aoDesconectarGamepad?.()),
   toque: new FonteToque(entrada, overlay.raiz, configInicial.toque.opacidade),
+  entradasDisputa,
+  tecladoDisputa: new FonteTecladoDisputa(entradasDisputa, prefsDisputaInicial.teclas),
+  prefsDisputa: prefsDisputaInicial,
+  salvarPrefsDisputa(prefs) {
+    this.prefsDisputa = prefs;
+    this.tecladoDisputa.definirTeclas(prefs.teclas);
+    salvarPrefsDisputa(armazenamento, prefs);
+  },
   e2e: new URLSearchParams(window.location.search).has('e2e'),
   config: configInicial,
   salvarConfig(config) {

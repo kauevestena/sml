@@ -356,5 +356,14 @@
   "tutorial.passo5.texto": "At the final BM, the game compares the height difference obtained with the known one (Ec) and the tolerance t = n·√k. The field book, in the pause menu, shows each setup.",
   "tutorial.passo6.nome": "6. Speedrun",
   "tutorial.passo6.texto": "In Speedrun the ground collapses behind you. Collect stakes (100 = 1 life) and use the PPE from the equipment boxes on Hard.",
-  "mapa.botaoBase": "Field base"
+  "mapa.botaoBase": "Field base",
+  "acao.item": "Use item",
+  "opcoes.teclasDisputa": "Versus keys (2 players) ›",
+  "disputa.jogador": "Player {n}",
+  "disputa.teclas.titulo": "Versus keys",
+  "disputa.teclas.subtitulo": "Each player has their own set (click an action to change its key)",
+  "disputa.teclas.erroConflito": "That key is already used by “{acao}” of {jogador}.",
+  "disputa.teclas.erroReservada": "Esc and Enter are reserved for pause.",
+  "disputa.teclas.restaurar": "Restore versus keys",
+  "disputa.teclas.restaurado": "Versus keys restored."
 }
