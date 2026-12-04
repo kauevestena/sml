@@ -15,6 +15,7 @@ Todo asset usado no jogo MUST constar aqui (constituição, Princípio III; spec
 | Ícones dos 7 EPIs (capacete, camisa, calça, botina, perneira, luvas de raspa, repelente) e retratos das criaturas para as fichas do Bestiário | `src/game/arte/epis.ts` | Projeto STR | MIT (código) | Matrizes de cores com contorno automático; retratos recortados das folhas de criaturas | 2026-12-03 |
 | Romário: poses instalar mira, arremessar bastão e dano; Lagartonho: montar nível, montar estação total, saltar e comemorar | `src/game/arte/romario.ts`, `src/game/arte/topografia.ts` | Projeto STR | MIT (código) | Matrizes de cores com contorno automático, reaproveitando as partes dos personagens | 2026-12-04 |
 | Romário com perneira e com luvas de raspa (variações da folha) | `src/game/arte/romario.ts` | Projeto STR | MIT (código) | Troca de cores das partes do corpo | 2026-12-03 |
+| Luizão (24×32, mesmas poses e EPIs de Romário, com crista no capacete) e Teiúzito (mesmos quadros de Lagartonho, com teodolito em miniatura nas costas): personagens do segundo jogador da disputa | `src/game/arte/romario.ts` (`ESTILO_LUIZAO`), `src/game/arte/topografia.ts` (`ESTILO_TEIUZITO`) | Projeto STR | MIT (código) | Variantes de paleta e de cabeça das mesmas matrizes de partes do corpo, com contorno automático | 2026-12-04 |
 | Mapa-múndi: fundo de 768×216 (Mundo 1 com capim, árvores e cupinzeiros; Mundo 2 com mata escura, serra e rio com ponte), marcos dos nós (aberto, concluído com bandeira, bloqueado em forma de pedra, em construção com cone, barraca da base, ponte) e Romário visto de cima (2 quadros) | `src/game/arte/mapa.ts` | Projeto STR | MIT (código) | Pintura procedural com semente e matrizes de cores com contorno automático | 2026-12-04 |
 | Desmoronamento do Speedrun (recorte do terreno, abismo escuro com borda pontilhada, blocos de grama e solo caindo) | `src/game/render/colapso.ts` | Projeto STR | MIT (código) | Efeito procedural com as cores do terreno | 2026-12-02 |
 | Trilha sonora: 6 faixas originais sintetizadas — título (cururu), mapa (toada), fase do Mundo 1 (baião, Ré maior), fase do Mundo 2 (choro, Mi menor), vitória e derrota — com viola caipira (cordas duplas, afinação tipo cebolão, ponteado e rasqueado, terças paralelas), pulso, triângulo e ruído de 8 bits | `public/data/musica/{titulo,mapa,fase-mundo1,fase-mundo2,vitoria,derrota}.json` (partituras); `src/domain/audio/` (sequenciador); `src/game/audio/` (sintetizador Web Audio) | Projeto STR | MIT, composição do projeto (código e dados) | Compostas e programadas neste repositório; nenhuma gravação, sample ou melodia de terceiros | 2026-12-04 |
@@ -43,6 +44,21 @@ Checklist do Princípio III para esta arte (2026-12-02):
   - o Saci aparece só como redemoinho com o gorro vermelho e nunca é alvo de pisão;
   - a caixa de equipamento é uma maleta metálica com pictograma de capacete, e não um bloco de "?" golpeado por
     baixo (FR-007).
+
+Checklist do Princípio III para Luizão e Teiúzito (2026-12-04, spec 008 US5):
+
+- [x] Tudo desenhado por código neste repositório, a partir das matrizes de Romário e Lagartonho; nenhum asset de
+      terceiros.
+- [x] Luizão: capacete de segurança branco com jugular e emblema próprio (um nível de bolha dentro de um círculo,
+      sem letra), camisa de manga longa no amarelo-limão fluorescente, calça cinza-chumbo com faixa refletiva,
+      botina preta, barba curta (sem o bigode de Romário), pele em outro tom e silhueta uma linha mais alta. Sem
+      boné, sem macacão e sem a letra "L".
+- [x] Teiúzito: teiú de corpo claro com faixas pretas, papo e colete amarelo-limão, capacete pequeno e teodolito em
+      miniatura nas costas; mesma função, animações e dimensões de Lagartonho; não é montável, não tem sela e não
+      come inimigos.
+- [x] Distinção por silhueta, emblema e acessório, não só por cor (testes em
+      `tests/unit/game/artePersonagensDisputa.test.ts`; Princípio VII).
+- [ ] Teste "às cegas" (SC-002 da 008, SC-007 da 009): < 20 % associam a personagem existente — **autor**.
 
 Checklist do Princípio III para o áudio (2026-12-04, spec 008 US4):
 

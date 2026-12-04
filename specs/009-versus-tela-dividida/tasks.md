@@ -29,6 +29,6 @@ description: "Tasks — 009 Disputa em tela dividida"
 - [ ] T013 HUD por pista com rótulo e borda de P1/P2; contagem de largada; pausa conjunta
 - [ ] T014 Itens: caixas de disputa, tatu-bola e redemoinho na pista do rival
 - [ ] T015 Resultado lado a lado, vencedor e motivo, revanche, placar, caderneta por jogador
-- [ ] T016 Luizão e Teiúzito (spec 008 US5), efeitos com pan por pista (FR-015)
+- [ ] T016 Luizão e Teiúzito em cena (arte pronta, spec 008 T012), efeitos com pan por pista (FR-015)
 - [ ] T017 E2E da disputa e `npm run perf` com duas pistas (SC-005)
 - [ ] T018 Playtests SC-004, SC-006 e teste às cegas SC-007 — **autor**

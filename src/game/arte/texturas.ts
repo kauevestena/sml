@@ -53,11 +53,12 @@ import {
   QUADROS_ROMARIO_MAPA,
 } from './mapa.ts';
 import { criarImagem, pintar, type Imagem } from './pixel.ts';
-import { ALTURA_QUADRO, folhaRomario, LARGURA_QUADRO, NOMES_QUADROS } from './romario.ts';
+import { ALTURA_QUADRO, ESTILO_LUIZAO, folhaRomario, LARGURA_QUADRO, NOMES_QUADROS } from './romario.ts';
 import {
   bastao,
   estacaoTotal,
   fitaZebrada,
+  ESTILO_TEIUZITO,
   folhaLagartonho,
   LARGURA_LAGARTONHO,
   mira,
@@ -117,7 +118,7 @@ function folhaPoeira(): Imagem {
 const numeros = (n: number) => Array.from({ length: n }, (_, i) => String(i));
 
 export function gerarTexturas(cena: Phaser.Scene): void {
-  registrar(cena, 'romario', folhaRomario, { nomes: NOMES_QUADROS, largura: LARGURA_QUADRO });
+  registrar(cena, 'romario', () => folhaRomario(), { nomes: NOMES_QUADROS, largura: LARGURA_QUADRO });
   // Romário com EPIs complementares visíveis (spec 005): p = perneira, l = luvas.
   for (const [sufixo, eq] of [
     ['p', { perneira: true, luvas: false }],
@@ -125,6 +126,17 @@ export function gerarTexturas(cena: Phaser.Scene): void {
     ['pl', { perneira: true, luvas: true }],
   ] as const)
     registrar(cena, `romario-${sufixo}`, () => folhaRomario(eq), {
+      nomes: NOMES_QUADROS,
+      largura: LARGURA_QUADRO,
+    });
+  // Luizão (spec 008 US5), o segundo jogador da disputa: mesmas poses e EPIs complementares de Romário.
+  for (const [sufixo, eq] of [
+    ['', { perneira: false, luvas: false }],
+    ['-p', { perneira: true, luvas: false }],
+    ['-l', { perneira: false, luvas: true }],
+    ['-pl', { perneira: true, luvas: true }],
+  ] as const)
+    registrar(cena, `luizao${sufixo}`, () => folhaRomario(eq, ESTILO_LUIZAO), {
       nomes: NOMES_QUADROS,
       largura: LARGURA_QUADRO,
     });
@@ -158,7 +170,14 @@ export function gerarTexturas(cena: Phaser.Scene): void {
   registrar(cena, 'estacao', estacaoTotal);
   registrar(cena, 'fita', fitaZebrada);
   registrar(cena, 'piquete', piquete);
-  registrar(cena, 'lagartonho', folhaLagartonho, { nomes: QUADROS_LAGARTONHO, largura: LARGURA_LAGARTONHO });
+  registrar(cena, 'lagartonho', () => folhaLagartonho(), {
+    nomes: QUADROS_LAGARTONHO,
+    largura: LARGURA_LAGARTONHO,
+  });
+  registrar(cena, 'teiuzito', () => folhaLagartonho(ESTILO_TEIUZITO), {
+    nomes: QUADROS_LAGARTONHO,
+    largura: LARGURA_LAGARTONHO,
+  });
   registrar(cena, 'ceu', () => ceu(216));
   registrar(cena, 'nuvens', () => nuvens());
   registrar(cena, 'chapadas', () => chapadas(260));
@@ -179,6 +198,16 @@ export function gerarTexturas(cena: Phaser.Scene): void {
       frames: [
         { key: 'lagartonho', frame: 'correr1' },
         { key: 'lagartonho', frame: 'correr2' },
+      ],
+      frameRate: 12,
+      repeat: -1,
+    });
+  if (!anims.exists('teiuzito-correr'))
+    anims.create({
+      key: 'teiuzito-correr',
+      frames: [
+        { key: 'teiuzito', frame: 'correr1' },
+        { key: 'teiuzito', frame: 'correr2' },
       ],
       frameRate: 12,
       repeat: -1,

@@ -105,6 +105,35 @@ const PALETA_TEIU: Paleta = {
   h: 0xc3cad9,
 };
 
+/** Estilo do auxiliar: Lagartonho (escuro, colete laranja) ou Teiúzito (faixas pretas e brancas, limão, teodolito). */
+export interface EstiloTeiu {
+  readonly id: string;
+  readonly paleta: Paleta;
+  readonly teodolito: boolean;
+}
+
+export const ESTILO_LAGARTONHO: EstiloTeiu = { id: 'lagartonho', paleta: PALETA_TEIU, teodolito: false };
+
+/** Teiúzito (spec 008 US5): corpo claro com faixas pretas, papo e colete amarelo-limão fluorescente. */
+const PALETA_TEIUZITO: Paleta = {
+  ...PALETA_TEIU,
+  K: 0xd2d6df, // corpo claro
+  k: 0x9aa0ad, // sombra
+  L: 0xeef1f6, // brilho
+  W: 0x1d1b25, // faixas pretas
+  Y: 0xcbf400, // papo amarelo-limão
+  y: 0x8fb300,
+  P: 0xe6ff63, // colete (luz)
+  O: 0xcdf51f, // colete amarelo-limão
+  o: 0x8fb300, // colete (sombra)
+};
+
+export const ESTILO_TEIUZITO: EstiloTeiu = { id: 'teiuzito', paleta: PALETA_TEIUZITO, teodolito: true };
+
+/** Teodolito em miniatura (o trocadilho do nome: teiú + teodolito) preso às costas. */
+const TEODOLITO = ['.gg.', 'gBBg', 'BZZB', 'BZZB', '.bb.'];
+const PALETA_TEODOLITO: Paleta = { g: 0x9aa4b4, B: 0x3a3f4c, b: 0x1d2028, Z: 0xcbf400 };
+
 const CABECA = ['..LLKKKK...', '.LKKKKeEK..', 'KKKKKKKKKKK', 'KKKKKKKKKKT', 'YYYYYYYYk.T', '.yyYYYk....'];
 const CAPACETE = ['..HHHH.', '.HHHHHH', 'hhhhhhh'];
 const CORPO = [
@@ -156,31 +185,31 @@ export const QUADROS_LAGARTONHO = [
 export const LARGURA_LAGARTONHO = 40;
 export const ALTURA_LAGARTONHO = 24;
 
-const parte = (linhas: readonly string[]) => contornar(deMatriz(linhas, PALETA_TEIU), CONTORNO);
+const parte = (e: EstiloTeiu, linhas: readonly string[]) => contornar(deMatriz(linhas, e.paleta), CONTORNO);
 
-function quadroCorrida(fase: 0 | 1): Imagem {
+function quadroCorrida(e: EstiloTeiu, fase: 0 | 1): Imagem {
   const q = criarImagem(LARGURA_LAGARTONHO, ALTURA_LAGARTONHO);
   const base = ALTURA_LAGARTONHO - 1; // linha do contorno inferior das patas
   const patasTras = fase === 0 ? 'frente' : 'tras';
   const patasFrente = fase === 0 ? 'tras' : 'frente';
   const dy = fase === 0 ? 0 : -1;
-  colar(q, parte(PATAS[patasTras]!), 11, base - 5);
-  colar(q, parte(PATAS[patasFrente]!), 23, base - 5);
-  colar(q, parte(CAUDA), 0, base - 9 + dy);
-  colar(q, parte(CORPO), 12, base - 11 + dy);
-  colar(q, parte(PATAS[patasFrente === 'tras' ? 'frente' : 'tras']!), 21, base - 5);
-  colar(q, parte(PATAS[patasTras === 'tras' ? 'frente' : 'tras']!), 14, base - 5);
-  colar(q, parte(CABECA), 25, base - 14 + dy);
-  colar(q, parte(CAPACETE), 26, base - 17 + dy);
+  colar(q, parte(e, PATAS[patasTras]!), 11, base - 5);
+  colar(q, parte(e, PATAS[patasFrente]!), 23, base - 5);
+  colar(q, parte(e, CAUDA), 0, base - 9 + dy);
+  colar(q, parte(e, CORPO), 12, base - 11 + dy);
+  colar(q, parte(e, PATAS[patasFrente === 'tras' ? 'frente' : 'tras']!), 21, base - 5);
+  colar(q, parte(e, PATAS[patasTras === 'tras' ? 'frente' : 'tras']!), 14, base - 5);
+  colar(q, parte(e, CABECA), 25, base - 14 + dy);
+  colar(q, parte(e, CAPACETE), 26, base - 17 + dy);
   return q;
 }
 
-function quadroLendo(): Imagem {
+function quadroLendo(e: EstiloTeiu): Imagem {
   const q = criarImagem(LARGURA_LAGARTONHO, ALTURA_LAGARTONHO);
-  colar(q, parte(CAUDA), 0, ALTURA_LAGARTONHO - 6);
-  const corpo = parte(EM_PE);
+  colar(q, parte(e, CAUDA), 0, ALTURA_LAGARTONHO - 6);
+  const corpo = parte(e, EM_PE);
   colar(q, corpo, 14, ALTURA_LAGARTONHO - corpo.altura);
-  colar(q, parte(CAPACETE), 17, ALTURA_LAGARTONHO - corpo.altura - 2);
+  colar(q, parte(e, CAPACETE), 17, ALTURA_LAGARTONHO - corpo.altura - 2);
   return q;
 }
 
@@ -190,44 +219,44 @@ const TRIPE_MINI = ['..M.M..', '..M.M..', '.M..M..', '.M...M.', 'M....M.', 'M...
 const ESTACAO_MINI = ['.gg.', 'BBBB', 'BLlB', 'bbbb', '.gg.'];
 
 /** Agachado, olhando para baixo, com o tripé à frente (montando o nível). */
-function quadroMontar(): Imagem {
+function quadroMontar(e: EstiloTeiu): Imagem {
   const q = criarImagem(LARGURA_LAGARTONHO, ALTURA_LAGARTONHO);
   const base = ALTURA_LAGARTONHO - 1;
-  colar(q, parte(PATAS.reta!), 13, base - 5);
-  colar(q, parte(PATAS.reta!), 22, base - 5);
-  colar(q, parte(CAUDA), 0, base - 8);
-  colar(q, parte(CORPO), 12, base - 10);
-  colar(q, parte(CABECA), 25, base - 10);
-  colar(q, parte(CAPACETE), 26, base - 13);
-  colar(q, parte(TRIPE_MINI), 33, base - 6);
+  colar(q, parte(e, PATAS.reta!), 13, base - 5);
+  colar(q, parte(e, PATAS.reta!), 22, base - 5);
+  colar(q, parte(e, CAUDA), 0, base - 8);
+  colar(q, parte(e, CORPO), 12, base - 10);
+  colar(q, parte(e, CABECA), 25, base - 10);
+  colar(q, parte(e, CAPACETE), 26, base - 13);
+  colar(q, parte(e, TRIPE_MINI), 33, base - 6);
   return q;
 }
 
 /** Em pé, segurando a estação total diante do corpo. */
-function quadroEstacao(): Imagem {
-  const q = quadroLendo();
+function quadroEstacao(e: EstiloTeiu): Imagem {
+  const q = quadroLendo(e);
   colar(q, contornar(deMatriz(ESTACAO_MINI, PALETA_NIVEL), CONTORNO), 26, ALTURA_LAGARTONHO - 14);
   return q;
 }
 
 /** Salto: corpo esticado e erguido, patas abertas para a frente e para trás. */
-function quadroSaltar(): Imagem {
+function quadroSaltar(e: EstiloTeiu): Imagem {
   const q = criarImagem(LARGURA_LAGARTONHO, ALTURA_LAGARTONHO);
   const base = ALTURA_LAGARTONHO - 1;
-  colar(q, parte(PATAS.tras!), 9, base - 6);
-  colar(q, parte(PATAS.tras!), 15, base - 6);
-  colar(q, parte(CAUDA), 0, base - 12);
-  colar(q, parte(CORPO), 12, base - 14);
-  colar(q, parte(PATAS.frente!), 21, base - 8);
-  colar(q, parte(PATAS.frente!), 27, base - 8);
-  colar(q, parte(CABECA), 25, base - 18);
-  colar(q, parte(CAPACETE), 26, base - 21);
+  colar(q, parte(e, PATAS.tras!), 9, base - 6);
+  colar(q, parte(e, PATAS.tras!), 15, base - 6);
+  colar(q, parte(e, CAUDA), 0, base - 12);
+  colar(q, parte(e, CORPO), 12, base - 14);
+  colar(q, parte(e, PATAS.frente!), 21, base - 8);
+  colar(q, parte(e, PATAS.frente!), 27, base - 8);
+  colar(q, parte(e, CABECA), 25, base - 18);
+  colar(q, parte(e, CAPACETE), 26, base - 21);
   return q;
 }
 
 /** Comemoração: em pé, nas patas de trás, com a cauda erguida e faíscas amarelas ao redor. */
-function quadroComemorar(): Imagem {
-  const q = quadroLendo();
+function quadroComemorar(e: EstiloTeiu): Imagem {
+  const q = quadroLendo(e);
   for (const [x, y] of [
     [10, 3],
     [31, 2],
@@ -241,17 +270,36 @@ function quadroComemorar(): Imagem {
   return q;
 }
 
-export function folhaLagartonho(): Imagem {
+/** Posição (canto do contorno) do teodolito de Teiúzito nas costas, por quadro (spec 008 US5, FR-009). */
+const POSICAO_TEODOLITO: Readonly<Record<(typeof QUADROS_LAGARTONHO)[number], readonly [number, number]>> = {
+  correr1: [14, 8],
+  correr2: [14, 7],
+  lendo: [11, 9],
+  montar: [14, 9],
+  estacao: [11, 9],
+  saltar: [14, 5],
+  comemorar: [11, 9],
+};
+
+export function folhaLagartonho(e: EstiloTeiu = ESTILO_LAGARTONHO): Imagem {
   const folha = criarImagem(LARGURA_LAGARTONHO * QUADROS_LAGARTONHO.length, ALTURA_LAGARTONHO);
-  [
-    quadroCorrida(0),
-    quadroCorrida(1),
-    quadroLendo(),
-    quadroMontar(),
-    quadroEstacao(),
-    quadroSaltar(),
-    quadroComemorar(),
-  ].forEach((q, i) => colar(folha, q, i * LARGURA_LAGARTONHO, 0));
+  const quadros = {
+    correr1: quadroCorrida(e, 0),
+    correr2: quadroCorrida(e, 1),
+    lendo: quadroLendo(e),
+    montar: quadroMontar(e),
+    estacao: quadroEstacao(e),
+    saltar: quadroSaltar(e),
+    comemorar: quadroComemorar(e),
+  } as const;
+  QUADROS_LAGARTONHO.forEach((nome, i) => {
+    const q = quadros[nome];
+    if (e.teodolito) {
+      const [x, y] = POSICAO_TEODOLITO[nome];
+      colar(q, contornar(deMatriz(TEODOLITO, PALETA_TEODOLITO), CONTORNO), x, y);
+    }
+    colar(folha, q, i * LARGURA_LAGARTONHO, 0);
+  });
   return folha;
 }
 
