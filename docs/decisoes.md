@@ -121,6 +121,17 @@ Registradas em `specs/006-mapa-mundi/research.md` e na implementação:
 | Exportar e importar | O arquivo traz `app`, `versao`, data e o save. Importar valida e recusa arquivo inválido, de outro jogo ou do outro save, pede confirmação e só substitui o save aberto. Reiniciar exige confirmação, com "Cancelar" selecionado. | SC-002 e 004 SC-004: um save nunca altera o outro. |
 | Base de campo enxuta | Glossário com 13 termos e tutorial com 6 passos, em PT-BR e EN. | Basta para a 006; a ajuda completa fica para a 007/008. |
 
+### Spec 008 (trilha sonora) — 2026-12-04
+
+Pedido do autor: trilha que lembre "vagamente" a música clássica de plataforma, com tons brasileiros e viola caipira.
+
+| Tema | Decisão | Por quê |
+|---|---|---|
+| Estilo, não melodia | O astral clássico (alegre, modo maior, baixo em contratempo, andamento vivo, timbres de 8 bits) é permitido; melodia, motivo, progressão reconhecível e timbre copiado não. Teste às cegas também para a música (SC-004). | Princípio III é inegociável: nada de música de jogos existentes. |
+| Viola caipira | Instrumento sintetizado: cordas duplas dessintonizadas, ponteado e rasqueado, terças e sextas paralelas, afinação tipo cebolão. Ritmos: moda de viola/toada, baião, choro, cururu. | Dá o sotaque brasileiro pedido sem depender de gravações. |
+| Produção | Síntese em código (Web Audio) com partituras em JSON (`public/data/musica/`); sequenciador em `src/domain/audio/`, puro e testado. | Originalidade e licença garantidas, orçamento de 3 MB intacto, coerente com a arte procedural. |
+| Escopo agora | Só a spec 008 foi atualizada (US4, FR-011–FR-017, SC-004/005). Plano, tarefas e código vêm depois. | Autor pediu que a 007 siga como próxima tarefa de código. |
+
 ### Spec 009 (disputa em tela dividida) — 2026-12-03
 
 Pedido do autor ("no fim da fila"): modo de tela dividida com desafiante e três modos de disputa; personagens
