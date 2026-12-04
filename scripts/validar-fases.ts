@@ -28,6 +28,17 @@ const DIR = 'public/data/fases';
 const ajv = new Ajv2020({ allErrors: true, strict: false });
 const validar = ajv.compile(esquema);
 let falhas = 0;
+let avisos = 0;
+/** FR-008 / edge cases (spec 007): avisos não reprovam a fase, mas ficam visíveis no CI. */
+const avisar = (caminho: string, msg: string) => {
+  avisos++;
+  console.warn(`⚠ ${caminho}: ${msg}`);
+};
+/** Caminhada sem decisão acima da qual há risco de tédio (spec 007 FR-008). */
+const TEDIO_S = 15;
+/** Faixa do tempo mínimo (jogador de referência, só correndo e medindo): o médio leva ~2–3× (SC-002: 3–8 min). */
+const TEMPO_MIN_S = 25;
+const TEMPO_MAX_S = 180;
 
 const validarRegras = ajv.compile(esquemaRegras);
 if (!validarRegras(arquivoRegras)) {
@@ -76,7 +87,8 @@ const V_CORRER_MS = (arquivoFisica.correrVelMax * 60) / 16;
  * SC-002 (spec 004): margem da corrida de referência sobre a frente de colapso em cada dificuldade; o Difícil
  * precisa de pelo menos `margemReferencia`.
  */
-function conferirSpeedrun(fase: FaseCarregada, regras: Regras): string {
+function conferirSpeedrun(fase: FaseCarregada, regras: Regras, aviso: (m: string) => void): string {
+  let tempoMinS = 0;
   const partes = DIFICULDADES.map((d) => {
     const { gracaS, velocidadeMS } = modos.dificuldades[d];
     const r = margemMaxima({ fase, regras, colapso: { gracaS, velocidadeMS }, vCorrerMS: V_CORRER_MS });
@@ -84,9 +96,14 @@ function conferirSpeedrun(fase: FaseCarregada, regras: Regras): string {
       throw new Error(
         `SC-002: margem no Difícil = ${(r.margem * 100).toFixed(0)} % < ${modos.margemReferencia * 100} %`,
       );
+    if (d === 'facil') tempoMinS = r.tempoS;
     return `${d} ${(r.margem * 100).toFixed(0)} %`;
   });
-  return `margem de referência: ${partes.join(', ')}`;
+  if (tempoMinS < TEMPO_MIN_S || tempoMinS > TEMPO_MAX_S)
+    aviso(
+      `tempo mínimo estimado ${tempoMinS.toFixed(0)} s fora de ${TEMPO_MIN_S}–${TEMPO_MAX_S} s (jogador médio leva mais; FR-008)`,
+    );
+  return `tempo mínimo ≈ ${tempoMinS.toFixed(0)} s; margem de referência: ${partes.join(', ')}`;
 }
 
 /**
@@ -94,10 +111,11 @@ function conferirSpeedrun(fase: FaseCarregada, regras: Regras): string {
  * sempre no fim da faixa válida (ou na RN da seção) e atravessando abismos pelo trigonométrico (spec 003) até o fim
  * da zona-alvo, chega-se à RN final sem ficar sem saída.
  */
-function conferirConclusao(fase: FaseCarregada, regras: Regras): string {
+function conferirConclusao(fase: FaseCarregada, regras: Regras, aviso: (m: string) => void): string {
   const { def } = fase;
   let lances = 0;
   let trig = 0;
+  let impares = 0;
   const secoes = secoesDaFase(def.rns);
   for (const secao of secoes) {
     const lev = new Levantamento({
@@ -135,9 +153,18 @@ function conferirConclusao(fase: FaseCarregada, regras: Regras): string {
       if (!r.ok) throw new Error(`instalação recusada em x = ${ultimo.x1} m: ${r.regra}`);
     }
     lances += lev.lances.length;
+    if (!lev.paridadeOk) impares++;
+    for (const l of lev.lances) {
+      if (l.tipo !== 'geometrico') continue;
+      const caminhada = (l.re.distanciaM + l.vante.distanciaM) / V_CORRER_MS;
+      if (caminhada > TEDIO_S)
+        aviso(`lance de ${caminhada.toFixed(0)} s de caminhada sem decisão (risco de tédio, FR-008)`);
+    }
   }
   const porSecao = secoes.length > 1 ? ` em ${secoes.length} seções` : '';
-  return `nivelável em ${lances} lance(s)${trig ? ` (${trig} trigonométrico(s))` : ''}${porSecao} pelo caminho guloso`;
+  // Paridade (spec 002): o caminho guloso é o mínimo; se for ímpar, o jogador completa com um lance a mais.
+  const paridade = impares ? ` (mínimo ímpar em ${impares} seção(ões): precisa de 1 lance extra)` : '';
+  return `nivelável em ${lances} lance(s)${paridade}${trig ? ` (${trig} trigonométrico(s))` : ''}${porSecao} pelo caminho guloso`;
 }
 
 for (const arquivo of readdirSync(DIR).filter((a) => a.endsWith('.json'))) {
@@ -154,7 +181,7 @@ for (const arquivo of readdirSync(DIR).filter((a) => a.endsWith('.json'))) {
     const regras = resolverRegras(regrasBase, def.regras);
     const nivelamento =
       def.nivelamento !== false
-        ? ` — ${conferirConclusao(carregada, regras)}; ${conferirSpeedrun(carregada, regras)}`
+        ? ` — ${conferirConclusao(carregada, regras, (m) => avisar(caminho, m))}; ${conferirSpeedrun(carregada, regras, (m) => avisar(caminho, m))}`
         : '';
     console.log(
       `✔ ${caminho} — ${perfil.trechos.length} trecho(s), ${perfil.lacunas().length} lacuna(s)${nivelamento}`,
@@ -165,4 +192,5 @@ for (const arquivo of readdirSync(DIR).filter((a) => a.endsWith('.json'))) {
   }
 }
 
+if (avisos > 0) console.warn(`${avisos} aviso(s) — não reprovam a fase.`);
 if (falhas > 0) process.exit(1);

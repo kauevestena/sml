@@ -78,4 +78,70 @@ describe('conversor Tiled → fase', () => {
     ruim.layers[2]!.objects![1]!.x = 31 * 16;
     expect(() => converterTiled(ruim)).toThrow(/fora do terreno/);
   });
+
+  it('lê obstáculos, obstruções de visada, entidades e regras da fase (spec 007, FR-001)', () => {
+    const rico = structuredClone(mapa);
+    rico.properties!.push({ name: 'visadaMaxM', value: 40 });
+    rico.layers.push(
+      {
+        name: 'obstaculos',
+        type: 'objectgroup',
+        objects: [
+          { x: 160, y: 150, width: 32, height: 10, properties: [{ name: 'tipo', value: 'agua' }] },
+          { x: 700, y: 150, width: 16, height: 10, properties: [{ name: 'tipo', value: 'lama' }] },
+        ],
+      },
+      {
+        name: 'obstrucoes',
+        type: 'objectgroup',
+        objects: [{ x: 480, y: 96, width: 64, height: 64, properties: [{ name: 'tipo', value: 'rocha' }] }],
+      },
+      {
+        name: 'entidades',
+        type: 'objectgroup',
+        objects: [
+          { name: 'piquete', x: 96, y: 160, point: true },
+          {
+            name: 'caixa',
+            x: 128,
+            y: 160,
+            point: true,
+            properties: [{ name: 'conteudo', value: 'luvas' }],
+          },
+          {
+            name: 'formigueiro',
+            x: 400,
+            y: 150,
+            point: true,
+            properties: [{ name: 'ate', value: 28 }],
+          },
+          { name: 'tatu', x: 320, y: 160, point: true },
+        ],
+      },
+    );
+    const fase = converterTiled(rico);
+    expect(fase.regras).toEqual({ visadaMaxM: 40 });
+    expect(fase.obstaculos).toEqual([
+      { tipo: 'agua', x0: 10, x1: 12 },
+      { tipo: 'lama', x0: 43.75, x1: 44.75 },
+    ]);
+    expect(fase.obstrucoesVisada).toEqual([{ tipo: 'rocha', x0: 30, x1: 34, zTopo: 104 }]);
+    expect(fase.entidades).toEqual([
+      { tipo: 'piquete', x: 6 },
+      { tipo: 'caixa', x: 8, props: { conteudo: 'luvas' } },
+      { tipo: 'formigueiro', x: 25, props: { ate: 28 } },
+      { tipo: 'tatu', x: 20 },
+    ]);
+    expect(() => carregarFase(fase)).not.toThrow();
+  });
+
+  it('rejeita obstáculo com tipo desconhecido', () => {
+    const ruim = structuredClone(mapa);
+    ruim.layers.push({
+      name: 'obstaculos',
+      type: 'objectgroup',
+      objects: [{ x: 0, y: 0, width: 16, height: 16, properties: [{ name: 'tipo', value: 'lava' }] }],
+    });
+    expect(() => converterTiled(ruim)).toThrow(/lava/);
+  });
 });

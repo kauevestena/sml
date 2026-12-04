@@ -36,14 +36,6 @@ interface SaveBruto {
   recordes: Record<string, unknown>;
 }
 
-const FASE: Record<string, string> = {
-  '1-1': 'teste-001',
-  '1-2': 'teste-002',
-  '1-3': 'teste-003',
-  '1-4': 'teste-004',
-  '1-5': 'teste-005',
-};
-
 test.use({ locale: 'pt-BR', acceptDownloads: true });
 
 /** Save com as saídas dadas ("1-2:final"), caminhos já vistos e a posição de Romário. */
@@ -53,7 +45,7 @@ function montarSave(
   saidas: string[],
   vistas: string[],
 ): SaveBruto {
-  const fases = saidas.map((s) => FASE[s.split(':')[0]!]!);
+  const fases = saidas.map((s) => s.split(':')[0]!);
   return {
     versao: 1,
     tipo,
@@ -64,7 +56,7 @@ function montarSave(
     mapa: {
       posicao,
       concluidas: [...new Set(fases)],
-      saidas: saidas.map((s) => `${FASE[s.split(':')[0]!]}:${s.split(':')[1]}`),
+      saidas,
       arestasVistas: vistas,
     },
     recordes: {},
@@ -246,25 +238,25 @@ test('bifurcação: a direção escolhe o ramo; a saída alternativa da 1-4 abre
   await irNaDiagonal(page, ['ArrowUp', 'ArrowRight'], '1-3');
   await irAoNo(page, 'ArrowLeft', '1-2');
   await irNaDiagonal(page, ['ArrowDown', 'ArrowRight'], '1-4');
-  // Da 1-4 desce para o bônus, que é a fase de teste-006.
+  // Da 1-4 desce para o bônus, que é uma fase da campanha.
   await irAoNo(page, 'ArrowDown', '1-B');
   await expect(page.locator('.painel-titulo')).toContainText('1-B');
   await page.keyboard.press('Enter');
   await cena(page, 'Fase');
 });
 
-test('a ponte não para; o Mundo 2 está em construção (US1, FR-001)', async ({ page }) => {
+test('a ponte não para e leva à primeira fase do Mundo 2 (US1, FR-001)', async ({ page }) => {
   const saidas = ['1-1:final', '1-2:final', '1-3:final', '1-5:final'];
   const vistas = ['base>1-1', '1-1>1-2', '1-2>1-3', '1-2>1-4', '1-3>1-5', '1-5>ponte', 'ponte>2-1'];
   await prepararSaves(page, [montarSave('treinamento', '1-5', saidas, vistas)]);
   await abrirSave(page, 0);
-  expect((await mapa(page)).nos['2-1']!.quadro).toBe('construcao');
+  expect((await mapa(page)).nos['2-1']!.quadro).toBe('aberto');
   // Da 1-5, a ponte é passagem: Romário atravessa e só para na 2-1.
   await irAoNo(page, 'ArrowRight', '2-1');
   expect((await lerSave(page, 'treinamento'))!.mapa.posicao).toBe('2-1');
+  await expect(page.locator('.painel-titulo')).toContainText('2-1');
   await page.keyboard.press('Enter');
-  await expect(page.locator('.painel-aviso')).toContainText('Em construção');
-  expect(await page.evaluate(() => (window as unknown as Janela).__STR__.cena())).toBe('Mapa');
+  await cena(page, 'Fase');
 });
 
 test('base de campo: glossário e tutorial (US3, FR-005)', async ({ page }) => {

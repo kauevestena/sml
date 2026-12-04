@@ -3,10 +3,17 @@
  *
  * Convenções no Tiled (1 m = 16 px; y para baixo):
  * - Propriedades do mapa: id, mundo, nomePt, nomeEn, zReferencia (cota em y = 0; padrão 120), zQueda.
+ * - Propriedades opcionais do mapa: visadaMaxM (≤ 80, vira regras.visadaMaxM) e nivelamento (false = só plataforma).
  * - Camada de objetos "perfil": polilinhas (cada uma vira um trecho; lacunas entre elas viram abismos).
  * - Camada "plataformas": retângulos com propriedade "tipo" = solida | atravessavel.
  * - Camada "marcadores": pontos "inicio" (posição de Romário) e RNs (nome = id; propriedade "tipo" =
  *   inicial | final | intermediaria | alternativa). A cota da RN é lida do perfil.
+ * - Camada "obstaculos" (spec 007): retângulos com propriedade "tipo" = agua | rocha | lama (onde não se monta
+ *   nível nem se finca mira); só o intervalo em x importa.
+ * - Camada "obstrucoes": retângulos com "tipo" = rocha | construcao; o topo do retângulo é a cota que bloqueia a visada.
+ * - Camada "entidades": pontos cujo nome é o tipo (piquete, caixa, tatu, queroquero, formigueiro, pernilongos,
+ *   marimbondos, saci, boitata, mula). Propriedades: "conteudo" (caixa), "ate" (formigueiro, x final em metros) e
+ *   "z" (cota, opcional).
  *
  * Uso: npm run tiled-para-fase -- entrada.tmj saida.json
  */
@@ -80,6 +87,40 @@ export function converterTiled(mapa: MapaTiled) {
       };
     });
 
+  const tipoDe = (o: ObjetoTiled, validos: readonly string[], camadaNome: string): string => {
+    const tipo = String(prop(o.properties, 'tipo') ?? '');
+    if (!validos.includes(tipo))
+      throw new Error(`Camada "${camadaNome}": tipo "${tipo}" inválido (use ${validos.join(', ')}).`);
+    return tipo;
+  };
+  const obstaculos = camada('obstaculos').map((o) => ({
+    tipo: tipoDe(o, ['agua', 'rocha', 'lama'], 'obstaculos'),
+    x0: xM(o.x),
+    x1: xM(o.x + (o.width ?? 0)),
+  }));
+  const obstrucoesVisada = camada('obstrucoes').map((o) => ({
+    tipo: tipoDe(o, ['rocha', 'construcao'], 'obstrucoes'),
+    x0: xM(o.x),
+    x1: xM(o.x + (o.width ?? 0)),
+    zTopo: zM(o.y),
+  }));
+  const entidades = camada('entidades').map((o) => {
+    const props: Record<string, unknown> = {};
+    for (const nome of ['conteudo', 'ate']) {
+      const v = prop(o.properties, nome);
+      if (v !== undefined) props[nome] = v;
+    }
+    const z = prop(o.properties, 'z');
+    return {
+      tipo: String(o.name ?? ''),
+      x: xM(o.x),
+      ...(typeof z === 'number' ? { z } : {}),
+      ...(Object.keys(props).length ? { props } : {}),
+    };
+  });
+  const visadaMax = prop(mapa.properties, 'visadaMaxM');
+  const nivelamento = prop(mapa.properties, 'nivelamento');
+
   const lacunas = perfil.lacunas();
   const zMin = Math.min(...trechos.flatMap((t) => t.vertices.map(([, z]) => z)));
   return {
@@ -90,10 +131,15 @@ export function converterTiled(mapa: MapaTiled) {
       'pt-BR': String(prop(mapa.properties, 'nomePt') ?? 'Fase'),
       en: String(prop(mapa.properties, 'nomeEn') ?? 'Stage'),
     },
+    ...(nivelamento === false ? { nivelamento: false } : {}),
+    ...(typeof visadaMax === 'number' ? { regras: { visadaMaxM: visadaMax } } : {}),
     perfil: { trechos },
     plataformas,
     rns,
+    ...(obstaculos.length ? { obstaculos } : {}),
+    ...(obstrucoesVisada.length ? { obstrucoesVisada } : {}),
     abismos: lacunas.map((l, i) => ({ id: `abismo-${i + 1}`, x0: l.x0, x1: l.x1 })),
+    ...(entidades.length ? { entidades } : {}),
     inicio: { xRomario: inicio ? xM(inicio.x) : arred(perfil.xMin + 2) },
     limites: {
       xMin: perfil.xMin,

@@ -36,7 +36,7 @@ import { aoMudarIdioma, idiomaAtual, t } from '../../i18n/i18n.ts';
 import { ALTURA_MAPA, LARGURA_MAPA, type QuadroNo } from '../arte/mapa.ts';
 import { registrarArteMapa } from '../arte/texturas.ts';
 import { CHAVE_CONTEXTO, type Contexto } from '../contexto.ts';
-import { FASES_DISPONIVEIS } from '../fases.ts';
+import { FASES_CONHECIDAS } from '../fases.ts';
 import { BaseCampo } from '../ui/baseCampo.ts';
 import { Menu } from '../ui/menu.ts';
 import { el } from '../ui/overlay.ts';
@@ -125,7 +125,7 @@ export class CenaMapa extends Phaser.Scene {
   preload(): void {
     const base = import.meta.env.BASE_URL;
     this.load.json('mapa', `${base}data/mapa.json`);
-    for (const id of FASES_DISPONIVEIS) this.load.json(`fase:${id}`, `${base}data/fases/${id}.json`);
+    for (const id of FASES_CONHECIDAS) this.load.json(`fase:${id}`, `${base}data/fases/${id}.json`);
   }
 
   create(): void {
