@@ -11,6 +11,7 @@ import {
   caminho,
   carregarMapa,
   idAresta,
+  marcoDoNo,
   nosAlcancaveis,
   vizinhoNaDirecao,
   type Mapa,
@@ -24,6 +25,7 @@ import {
   comprimento,
   pontoNoCaminho,
   seguirAdiante,
+  trechoAte,
 } from '../../domain/mapa/movimento.ts';
 import { DIFICULDADES, type Dificuldade, type Modo } from '../../domain/modos/modos.ts';
 import {
@@ -33,8 +35,16 @@ import {
   type Save,
 } from '../../domain/progresso/save.ts';
 import { aoMudarIdioma, idiomaAtual, t } from '../../i18n/i18n.ts';
-import { ALTURA_MAPA, LARGURA_MAPA, type QuadroNo } from '../arte/mapa.ts';
-import { registrarArteMapa } from '../arte/texturas.ts';
+import {
+  ALTURA_MAPA,
+  FOGUEIRA,
+  LARGURA_MAPA,
+  pintarEstradas,
+  QUADROS_AGUA,
+  type QuadroNo,
+} from '../arte/mapa.ts';
+import { criarImagem, type Imagem } from '../arte/pixel.ts';
+import { registrarArteMapa, texturaDaAgua, texturaDosNos } from '../arte/texturas.ts';
 import { CHAVE_CONTEXTO, type Contexto } from '../contexto.ts';
 import { FASES_CONHECIDAS } from '../fases.ts';
 import { BaseCampo } from '../ui/baseCampo.ts';
@@ -55,9 +65,20 @@ const ESPERA_REVELACAO_MS = 500;
 const TRAVA_MENU_MS = 150;
 const DURACAO_AVISO_MS = 5000;
 
-const PROFUNDIDADE = { fundo: 0, trilha: 1, piquete: 2, no: 3, romario: 4 } as const;
-const COR_TRILHA = 0xf0e2b0;
-const COR_TRILHA_SOMBRA = 0x6a5530;
+const PROFUNDIDADE = {
+  fundo: 0,
+  agua: 0.5,
+  trilha: 1,
+  piquete: 2,
+  fumaca: 2.5,
+  no: 3,
+  sombra: 3.5,
+  romario: 4,
+} as const;
+/** Troca de quadro da água (ms), intervalo entre baforadas da fogueira e repintura da estrada sendo revelada (px). */
+const QUADRO_AGUA_MS = 220;
+const BAFORADA_MS = 700;
+const PASSO_ESTRADA_PX = 2;
 
 interface Trajeto {
   readonly de: string;
@@ -87,8 +108,12 @@ export class CenaMapa extends Phaser.Scene {
   private desinscrever: (() => void)[] = [];
   private nosSprites = new Map<string, Phaser.GameObjects.Image>();
   private romario!: Phaser.GameObjects.Sprite;
-  private trilhas!: Phaser.GameObjects.Graphics;
-  private trilhaRevelando!: Phaser.GameObjects.Graphics;
+  private sombra!: Phaser.GameObjects.Image;
+  /** Estradas reveladas (spec 008 US6): pintadas em memória e publicadas numa textura de canvas. */
+  private estradas: Imagem = criarImagem(LARGURA_MAPA, ALTURA_MAPA);
+  private texEstradas!: Phaser.Textures.CanvasTexture;
+  private estradaPintadaAte = 0;
+  private baforadas = 0;
 
   /** Nó onde Romário está parado (ou o último de onde partiu, enquanto anda). */
   private no = 'base';
@@ -134,7 +159,7 @@ export class CenaMapa extends Phaser.Scene {
     this.ctx.entrada.descartarApertos();
     this.ctx.audio.tocarFaixa('mapa');
     this.mapa = carregarMapa(this.cache.json.get('mapa'));
-    registrarArteMapa(this, this.mapa.nos);
+    registrarArteMapa(this, this.mapa);
 
     this.camada = this.ctx.overlay.camada('tela tela-mapa');
     this.painel = this.ctx.overlay.camada('painel-mapa');
@@ -190,6 +215,7 @@ export class CenaMapa extends Phaser.Scene {
     this.avancarRevelacao(dt);
     if (this.trajeto) this.avancarTrajeto(dt);
     else if (!this.menuAberto && !this.revelacao && this.fila.length === 0) this.lerDirecao();
+    this.sombra.setPosition(this.romario.x, this.romario.y + 4);
   }
 
   // ---------------------------------------------------------------- estado
@@ -244,20 +270,37 @@ export class CenaMapa extends Phaser.Scene {
 
   private desenharMundo(): void {
     this.add.image(0, 0, 'mapa-fundo').setOrigin(0, 0).setDepth(PROFUNDIDADE.fundo);
-    this.trilhas = this.add.graphics().setDepth(PROFUNDIDADE.trilha);
-    this.trilhaRevelando = this.add.graphics().setDepth(PROFUNDIDADE.trilha);
+    const agua = this.add.image(0, 0, texturaDaAgua(0)).setOrigin(0, 0).setDepth(PROFUNDIDADE.agua);
+    let quadroAgua = 0;
+    this.time.addEvent({
+      delay: QUADRO_AGUA_MS,
+      loop: true,
+      callback: () => {
+        quadroAgua = (quadroAgua + 1) % QUADROS_AGUA;
+        agua.setTexture(texturaDaAgua(quadroAgua));
+      },
+    });
+    this.time.addEvent({ delay: BAFORADA_MS, loop: true, callback: () => this.baforada() });
+    this.texEstradas = this.textures.exists('mapa-estradas')
+      ? (this.textures.get('mapa-estradas') as Phaser.Textures.CanvasTexture)
+      : this.textures.createCanvas('mapa-estradas', LARGURA_MAPA, ALTURA_MAPA)!;
+    this.add.image(0, 0, 'mapa-estradas').setOrigin(0, 0).setDepth(PROFUNDIDADE.trilha);
     for (const n of this.mapa.nos)
       this.nosSprites.set(
         n.id,
-        this.add.image(n.x, n.y, 'mapa-nos', this.quadroDoNo(n)).setDepth(PROFUNDIDADE.no),
+        this.add
+          .image(n.x, n.y, texturaDosNos(marcoDoNo(this.mapa, n.id)), this.quadroDoNo(n))
+          .setDepth(PROFUNDIDADE.no),
       );
     this.atualizarNos();
 
     const inicio = this.noPorId(this.no);
+    this.sombra = this.add.image(inicio.x, inicio.y + 4, 'mapa-sombra').setDepth(PROFUNDIDADE.sombra);
     this.romario = this.add
-      .sprite(inicio.x, inicio.y, 'mapa-romario', '0')
+      .sprite(inicio.x, inicio.y, 'mapa-romario', 'baixo0')
       .setOrigin(0.5, 0.75)
       .setDepth(PROFUNDIDADE.romario);
+    this.romario.anims.play('mapa-romario-parado');
     const camera = this.cameras.main;
     camera.setBounds(0, 0, LARGURA_MAPA, ALTURA_MAPA);
     camera.centerOn(inicio.x, inicio.y);
@@ -273,19 +316,35 @@ export class CenaMapa extends Phaser.Scene {
     this.desenharTrilhas();
   }
 
-  private tracarTrilha(g: Phaser.GameObjects.Graphics, pontos: readonly Ponto[], ate: number): void {
-    const limite = Math.min(ate, comprimento(pontos));
-    for (let d = 0; d <= limite; d += 3) {
-      const p = pontoNoCaminho(pontos, d);
-      g.fillStyle(COR_TRILHA_SOMBRA, 1).fillRect(Math.round(p.x) - 1, Math.round(p.y), 2, 2);
-      g.fillStyle(COR_TRILHA, 1).fillRect(Math.round(p.x) - 1, Math.round(p.y) - 1, 2, 2);
-    }
+  /** Fumaça da fogueira da base de campo: sobe, cresce e se desfaz. */
+  private baforada(): void {
+    const n = this.baforadas++;
+    const fumaca = this.add
+      .image(FOGUEIRA.x + [-1, 0, 1, 0][n % 4]!, FOGUEIRA.y - 6, 'mapa-fumaca')
+      .setDepth(PROFUNDIDADE.fumaca)
+      .setScale(0.6)
+      .setAlpha(0.9);
+    this.tweens.add({
+      targets: fumaca,
+      x: fumaca.x + 3,
+      y: fumaca.y - 16,
+      scale: 1.3,
+      alpha: 0,
+      duration: 1800,
+      onComplete: () => fumaca.destroy(),
+    });
   }
 
+  private publicarEstradas(): void {
+    const ctx = this.texEstradas.getContext();
+    ctx.putImageData(new ImageData(this.estradas.dados, LARGURA_MAPA, ALTURA_MAPA), 0, 0);
+    this.texEstradas.refresh();
+  }
+
+  /** Repinta do zero as estradas dos caminhos que já valem para o movimento. */
   private desenharTrilhas(): void {
-    this.trilhas.clear();
-    for (const id of this.reveladas)
-      this.tracarTrilha(this.trilhas, caminhoDaAresta(this.mapa, id), Infinity);
+    this.estradas = pintarEstradas(this.reveladas.map((id) => caminhoDaAresta(this.mapa, id)));
+    this.publicarEstradas();
   }
 
   // ---------------------------------------------------------------- revelação (US2)
@@ -301,6 +360,7 @@ export class CenaMapa extends Phaser.Scene {
       this.ctx.saves.gravar(marcarArestasVistas(this.save, [id, ...this.fila]));
     const pontos = caminhoDaAresta(this.mapa, id);
     this.revelacao = { id, pontos, total: comprimento(pontos), d: 0, proximoPiquete: PASSO_PIQUETE };
+    this.estradaPintadaAte = 0;
     this.aviso = t('mapa.novoCaminho');
     this.atualizarPainel();
   }
@@ -324,10 +384,13 @@ export class CenaMapa extends Phaser.Scene {
       });
       r.proximoPiquete += PASSO_PIQUETE;
     }
-    this.trilhaRevelando.clear();
-    for (const id of this.lote)
-      this.tracarTrilha(this.trilhaRevelando, caminhoDaAresta(this.mapa, id), Infinity);
-    this.tracarTrilha(this.trilhaRevelando, r.pontos, r.d);
+    // A estrada cresce atrás dos piquetes (só cresce: pintar por cima basta até o fim da revelação).
+    const ate = Math.min(r.d, r.total);
+    if (ate - this.estradaPintadaAte >= PASSO_ESTRADA_PX || ate >= r.total) {
+      pintarEstradas([trechoAte(r.pontos, ate)], this.estradas);
+      this.publicarEstradas();
+      this.estradaPintadaAte = ate;
+    }
     if (r.d >= r.total) {
       this.lote.push(r.id);
       this.revelacao = null;
@@ -337,7 +400,6 @@ export class CenaMapa extends Phaser.Scene {
 
   /** Fim da animação: os caminhos novos passam a valer (movimento, nós abertos). */
   private terminarRevelacoes(): void {
-    this.trilhaRevelando.clear();
     this.reveladas = [...this.todasReveladas];
     this.alcancaveis = nosAlcancaveis(this.mapa, this.reveladas);
     this.lote = [];
@@ -372,7 +434,6 @@ export class CenaMapa extends Phaser.Scene {
     this.trajeto = { de, para, pontos, total: comprimento(pontos), d: 0 };
     this.no = de;
     if (!this.revelacao) this.aviso = '';
-    this.romario.anims.play('mapa-romario-andar', true);
     this.atualizarPainel();
   }
 
@@ -381,7 +442,10 @@ export class CenaMapa extends Phaser.Scene {
     tr.d += VELOCIDADE_PX_S * dt;
     const p = pontoNoCaminho(tr.pontos, tr.d);
     this.romario.setPosition(Math.round(p.x), Math.round(p.y));
-    if (Math.abs(p.dx) > 0.2) this.romario.setFlipX(p.dx < 0);
+    // Romário visto de cima (spec 008 US6): de frente, de costas ou de lado conforme o rumo do trecho.
+    const rumo = Math.abs(p.dy) > Math.abs(p.dx) ? (p.dy > 0 ? 'baixo' : 'cima') : 'lado';
+    this.romario.anims.play(`mapa-romario-${rumo}`, true);
+    this.romario.setFlipX(rumo === 'lado' && p.dx < 0);
     if (tr.d >= tr.total) this.chegar(tr);
   }
 
@@ -393,8 +457,8 @@ export class CenaMapa extends Phaser.Scene {
     }
     this.trajeto = null;
     this.no = tr.para;
-    this.romario.anims.stop();
-    this.romario.setFrame('0');
+    this.romario.anims.play('mapa-romario-parado', true);
+    this.romario.setFlipX(false);
     if (this.save.mapa.posicao !== this.no) this.ctx.saves.gravar(moverNoMapa(this.save, this.no));
     this.atualizarPainel();
   }

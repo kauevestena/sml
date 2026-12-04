@@ -6,6 +6,7 @@ import {
   caminho,
   ErroMapa,
   idAresta,
+  marcoDoNo,
   nosAlcancaveis,
   vizinhoNaDirecao,
   vizinhos,
@@ -103,5 +104,23 @@ describe('andar pelo mapa (US1, FR-002)', () => {
       [108, 150],
       [84, 150],
     ]);
+  });
+});
+
+describe('marco de cada nó no mapa (spec 008 US6)', () => {
+  it('fase com saída alternativa é vermelha; a última fase de cada mundo é o marco geodésico', () => {
+    const marcos = Object.fromEntries(mapa.nos.map((n) => [n.id, marcoDoNo(mapa, n.id)]));
+    expect(marcos).toMatchObject({
+      '1-4': 'alternativa',
+      '2-4': 'alternativa',
+      '1-5': 'fimDeMundo',
+      '2-5': 'fimDeMundo',
+    });
+    for (const id of ['base', 'ponte', '1-1', '1-2', '1-3', '2-1', '2-2', '2-3', '1-B', '2-B'])
+      expect(marcos[id], id).toBe('comum');
+  });
+
+  it('nó desconhecido é comum', () => {
+    expect(marcoDoNo(mapa, 'zzz')).toBe('comum');
   });
 });

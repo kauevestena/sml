@@ -160,3 +160,24 @@ export function vizinhoNaDirecao(
   }
   return melhor;
 }
+
+export type MarcoNo = 'comum' | 'alternativa' | 'fimDeMundo';
+
+/**
+ * Aparência do marco de uma fase no mapa (spec 008 US6): `alternativa` se a fase tem saída alternativa (revela
+ * algum caminho por ela), `fimDeMundo` se é a última do mundo (nenhum caminho dela leva a outra fase do mesmo mundo;
+ * fases secretas não contam), senão `comum`. Base e passagens são sempre `comum`.
+ */
+export function marcoDoNo(m: Mapa, id: string): MarcoNo {
+  const n = m.nos.find((q) => q.id === id);
+  if (!n || n.tipo !== 'fase') return 'comum';
+  if (m.arestas.some((a) => a.revela?.no === id && a.revela.saida === 'alternativa')) return 'alternativa';
+  const adjacentes = m.arestas.filter((a) => a.de === id || a.para === id);
+  const secreto = adjacentes.length > 0 && adjacentes.every((a) => a.revela?.saida === 'alternativa');
+  const segue = m.arestas.some((a) => {
+    if (a.de !== id) return false;
+    const destino = m.nos.find((q) => q.id === a.para);
+    return destino?.tipo === 'fase' && destino.mundo === n.mundo;
+  });
+  return secreto || segue ? 'comum' : 'fimDeMundo';
+}

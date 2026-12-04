@@ -106,6 +106,42 @@ com Romário e Lagartonho para conferir que são distinguíveis sem depender de 
 4. **Given** o teste às cegas, **Then** < 20 % associam Luizão ou Teiúzito a um personagem existente específico
    (inclusive o irmão de um encanador de jogos clássicos).
 
+### User Story 6 - Mapa-múndi com cara de plataforma clássica de 16 bits (Priority: P2)
+
+O autor pediu (2026-12-04) que o mapa-múndi da spec 006 tenha o **estilo e a sensação** de mapa-múndi de plataforma
+clássica de 16 bits — como o jogo já tem nas fases —, porque o mapa atual (grama chapada com ruído, trilha pontilhada
+fina, marcos ovais lisos) "está muito longe disso". Vale **só como estilo** (Princípio III): relevo em camadas com
+paredões e contorno escuro, água animada com espuma na margem, estradas largas contornadas, marcos de fase
+"em relevo", herói de cima que anda em quatro direções e cenário animado. Nenhum tile, ícone, castelo, casa,
+morro com olhos, nome ou layout de mapa de jogo existente; os temas são os nossos: **chapadas** do cerrado com
+paredões de arenito, vereda com buritis, campus, serra e Mata Atlântica com cachoeira.
+
+**Why this priority**: o mapa é a tela que o estudante mais vê entre as fases; hoje destoa da arte das fases.
+
+**Independent Test**: captura de tela do mapa num save novo e num save avançado, revisada contra o checklist do
+Princípio III e contra a lista de elementos de estilo abaixo; e2e do mapa (spec 006) continua passando.
+
+**Acceptance Scenarios**:
+
+1. **Given** o Mundo 1, **Then** o terreno tem planície de capim com textura em tiles, **chapada** elevada com
+   paredão de arenito em faixas (contorno escuro e sombra no chão), um morro arredondado (sem rosto), vereda com
+   buritis e lagoa, campus com prédio e a base de campo; o rio que separa os mundos tem margem de areia, espuma e
+   brilho animado, e a ponte faz parte do cenário.
+2. **Given** o Mundo 2, **Then** a serra rochosa ocupa o alto, a mata atlântica forma maciços de copas com contorno
+   só na borda, e uma **cachoeira** animada desce da serra para um lago.
+3. **Given** um caminho revelado, **Then** ele aparece como **estrada larga** (≥ 4 px) de terra batida com borda
+   escura e realce, que sobe os paredões por **escadas** talhadas; a revelação continua animada com piquetes
+   (spec 006 FR-003).
+4. **Given** os marcos, **Then** cada um é um disco em relevo (face, espessura e contorno) com sombra: amarelo para
+   fase aberta, **vermelho** para fase com saída alternativa, com **bandeirola de baliza** depois de concluída;
+   cinza para bloqueado; o fim de cada mundo é um **marco geodésico** (pilar de concreto com chapa), a base de
+   campo é uma barraca com fogueira e fumaça. Os estados se distinguem também por forma, não só por cor
+   (Princípio VII).
+5. **Given** Romário no mapa, **Then** ele é visto de cima com capacete e uniforme, anda em **quatro direções**
+   (frente, costas e perfil) com dois quadros cada e sombra no chão, e balança levemente parado sobre um marco.
+6. **Given** o painel do nó (spec 006 FR-004), **Then** ele fica numa faixa com moldura no topo ou na base da tela,
+   sem esconder o marco em que Romário está.
+
 ### Edge Cases
 
 - Placeholders (Kenney CC0) em produção: permitidos até a arte final, listados em `ASSETS.md`.
@@ -156,6 +192,17 @@ com Romário e Lagartonho para conferir que são distinguíveis sem depender de 
 - **Fora de escopo (áudio)**: gravações, *sampling*, melodias de domínio público que soem como tema de outro jogo,
   música adaptativa complexa e áudio espacial além do pan.
 
+- **FR-018**: O mapa-múndi (spec 006) MUST seguir a US6: arte **gerada por código** (`src/game/arte/mapa.ts`),
+  determinística, com terreno em camadas (planície, chapada com paredão, morro, serra), água com ao menos 3 quadros de
+  animação, estradas largas contornadas desenhadas só nos caminhos revelados, marcos em relevo com sombra e Romário
+  em 4 direções. Os nomes dos quadros de estado dos marcos (`aberto`, `concluido`, `bloqueado`, `construcao`,
+  `base`, `ponte`) MUST continuar os mesmos (contrato com os testes da 006); variantes (saída alternativa, fim de
+  mundo) são texturas à parte.
+- **FR-019**: Nenhum elemento do mapa MUST reproduzir tile, ícone, construção, personagem ou composição de mapa de
+  jogo existente; o checklist do Princípio III MUST ser anexado ao PR (FR-005) e os assets registrados em
+  `ASSETS.md` (FR-004).
+- **FR-020**: O mapa MUST manter ≥ 60 fps e o orçamento de download (a arte é gerada no navegador, sem imagens).
+
 ### Key Entities
 
 - **Folha de sprites**: personagem, animações, quadros, licença.
@@ -173,6 +220,8 @@ com Romário e Lagartonho para conferir que são distinguíveis sem depender de 
 - **SC-004**: Teste às cegas da trilha: < 20 % de associação a uma música específica de jogo existente, e a viola
   caipira reconhecida como tal por ≥ 80 % de quem conhece o instrumento.
 - **SC-005**: 100 % das faixas e efeitos com autor, licença ("MIT, composição do projeto") e origem em `ASSETS.md`.
+- **SC-006**: Teste às cegas do mapa: < 20 % associam o mapa a um mapa específico de jogo existente, e ≥ 80 % o
+  descrevem como "mapa de jogo de plataforma clássico" (estilo reconhecido sem cópia).
 
 ## Assumptions
 
@@ -180,5 +229,5 @@ com Romário e Lagartonho para conferir que são distinguíveis sem depender de 
 - Emblema "S" no capacete mantido (pedido do autor), com forma própria.
 - Luizão e Teiúzito são introduzidos para a disputa (spec 009); no jogo solo (specs 001–007) o protagonista segue
   sendo Romário com Lagartonho.
-- **Status (2026-12-04):** o áudio (US4, FR-011–FR-017) está implementado — ver `plan.md` e `tasks.md`; os itens
-  visuais (animações mínimas, contraste, Luizão e Teiúzito) e os testes às cegas continuam pendentes.
+- **Status (2026-12-04):** áudio (US4), animações mínimas, contraste e Luizão/Teiúzito (US5) estão implementados;
+  o mapa-múndi de 16 bits (US6, FR-018–FR-020) entra por último; os testes às cegas são do autor — ver `tasks.md`.
