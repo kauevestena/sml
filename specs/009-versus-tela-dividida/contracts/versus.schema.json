@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "versus.schema.json",
+  "title": "Parâmetros da disputa em tela dividida (spec 009, FR-016)",
+  "type": "object",
+  "required": ["versaoEsquema", "tipo", "pesoTempo", "pesoPrecisao", "fatorLimite", "penalidadeS", "janelaFinalS", "limiteSegurancaS", "contagemS", "recargaItemS", "itens"],
+  "additionalProperties": false,
+  "properties": {
+    "versaoEsquema": { "const": 1 },
+    "tipo": { "const": "jogo" },
+    "nota": { "type": "string" },
+    "pesoTempo": { "type": "number", "minimum": 0, "maximum": 1 },
+    "pesoPrecisao": { "type": "number", "minimum": 0, "maximum": 1 },
+    "fatorLimite": { "type": "number", "exclusiveMinimum": 1 },
+    "penalidadeS": { "type": "number", "minimum": 0 },
+    "janelaFinalS": { "type": "number", "exclusiveMinimum": 0 },
+    "limiteSegurancaS": { "type": "number", "exclusiveMinimum": 0 },
+    "contagemS": { "type": "number", "exclusiveMinimum": 0 },
+    "recargaItemS": { "type": "number", "minimum": 0 },
+    "itens": { "type": "array", "minItems": 1, "items": { "enum": ["tatu-bola", "redemoinho"] } }
+  }
+}

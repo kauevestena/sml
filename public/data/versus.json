@@ -1,0 +1,14 @@
+{
+  "versaoEsquema": 1,
+  "tipo": "jogo",
+  "nota": "Parâmetros da disputa em tela dividida (spec 009). Todos são parâmetros de jogo, a calibrar por playtest; nenhum é normativo (a tolerância continua sendo t = n·√k, spec 002).",
+  "pesoTempo": 0.5,
+  "pesoPrecisao": 0.5,
+  "fatorLimite": 2,
+  "penalidadeS": 10,
+  "janelaFinalS": 60,
+  "limiteSegurancaS": 900,
+  "contagemS": 3,
+  "recargaItemS": 15,
+  "itens": ["tatu-bola", "redemoinho"]
+}

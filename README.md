@@ -152,7 +152,7 @@ Bestiário (spec 005, só no Speedrun Difícil):
 
 As skills do Spec Kit estão em `.claude/skills/` (Claude Code). Fluxo por feature:
 `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement`.
-As specs 001–007 estão implementadas (playtests SC-002/SC-004 da 007 ficam para o autor). A próxima é a 008; as specs 008–009 ainda precisam de plano e tarefas. Para criar fases, veja o [guia](docs/guia-fases.md).
+As specs 001–008 estão implementadas (playtests e testes às cegas ficam para o autor). A 009 (disputa em tela dividida) está em andamento: o domínio e os dados estão prontos (etapa A); ver `specs/009-versus-tela-dividida/tasks.md`. Para criar fases, veja o [guia](docs/guia-fases.md).
 
 ## Pendências / Open questions
 
