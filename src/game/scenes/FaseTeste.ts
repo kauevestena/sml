@@ -153,6 +153,8 @@ export class CenaFase extends Phaser.Scene {
   private quadroAnimacao = 0;
   private reaparecerEm = 0;
   private fimAvisado = false;
+  /** Quadros restantes da pose de dano (spec 008, FR-002). */
+  private quadrosDeDano = 0;
   private pausa: TelaPausa | null = null;
   private controle: ControleLevantamento | null = null;
   private miniPerfil: MiniPerfil | null = null;
@@ -232,6 +234,7 @@ export class CenaFase extends Phaser.Scene {
     this.quadroAnimacao = 0;
     this.reaparecerEm = 0;
     this.fimAvisado = false;
+    this.quadrosDeDano = 0;
     this.pausa = null;
     this.limpar = [];
     this.pausas = [];
@@ -674,6 +677,7 @@ export class CenaFase extends Phaser.Scene {
           4000,
         );
       else if (ev.tipo === 'dano') {
+        this.quadrosDeDano = 24;
         const r = sofrerDano(this.epi, p);
         if (r === 'perneira') this.hud.avisar(t('epi.perneiraPerdida'), 3000);
         else if (r === 'derrota') {
@@ -933,6 +937,14 @@ export class CenaFase extends Phaser.Scene {
   private quadroDoSprite(): string {
     const j = this.jogador;
     const q = this.quadroAnimacao;
+    if (this.quadrosDeDano > 0) {
+      this.quadrosDeDano--;
+      return 'dano';
+    }
+    // Poses do levantamento (FR-002): arremessando o bastão e fincando a mira (parado, durante o lance).
+    const estado = this.controle?.estado;
+    if (estado === 'mirando' || estado === 'voando') return 'arremessar';
+    if (j.estado === 'parado' && (estado === 'indo' || estado === 'lendoRe')) return 'instalar';
     switch (j.estado) {
       case 'subindo':
         return 'pular';

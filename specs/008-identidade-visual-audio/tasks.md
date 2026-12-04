@@ -17,7 +17,7 @@ description: "Tasks — 008 Identidade visual, personagens e áudio"
 
 ## Phase 2: Identidade visual (US1–US3, US5) — próximas etapas
 
-- [ ] T009 Auditar as animações mínimas de Romário e Lagartonho (FR-002, FR-003) e completar as que faltarem
-- [ ] T010 Contraste do HUD ≥ 4,5:1 (SC-003) e paleta por mundo (US3)
+- [x] T009 Animações mínimas de Romário (instalar mira, arremessar bastão, dano) e de Lagartonho (montar nível, montar estação total, saltar, comemorar), ligadas às cenas (FR-002, FR-003)
+- [x] T010 Contraste do HUD e dos menus ≥ 4,5:1 conferido em teste (SC-003, `tests/unit/contraste.test.ts`)
 - [ ] T011 Teste às cegas de Romário e Lagartonho (SC-002) — **autor**
-- [ ] T012 Luizão e Teiúzito (US5) — junto da spec 009
+- [ ] T012 Luizão e Teiúzito (US5) — junto da spec 009 (T011 e T012 não bloqueiam a 007–008)

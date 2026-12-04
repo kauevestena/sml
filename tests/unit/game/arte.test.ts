@@ -1,4 +1,10 @@
-import { piquete } from '../../../src/game/arte/topografia.ts';
+import {
+  ALTURA_LAGARTONHO,
+  folhaLagartonho,
+  LARGURA_LAGARTONHO,
+  piquete,
+  QUADROS_LAGARTONHO,
+} from '../../../src/game/arte/topografia.ts';
 import {
   folhaBoitata,
   folhaMula,
@@ -120,10 +126,46 @@ describe('Romário', () => {
   });
 
   it('tem os quadros de animação esperados e a folha os enfileira', () => {
-    for (const nome of ['parado', 'andar1', 'andar2', 'andar3', 'disparada1', 'pular', 'cair', 'derrapar'])
+    for (const nome of [
+      'parado',
+      'andar1',
+      'andar2',
+      'andar3',
+      'disparada1',
+      'pular',
+      'cair',
+      'derrapar',
+      // Animações mínimas da spec 008 (FR-002)
+      'instalar',
+      'arremessar',
+      'dano',
+      'comemorar',
+    ])
       expect(NOMES_QUADROS).toContain(nome);
     expect(folhaRomario().largura).toBe(LARGURA_QUADRO * NOMES_QUADROS.length);
     expect(() => montarQuadro('voar')).toThrow();
+  });
+});
+
+describe('Lagartonho (spec 008, FR-003)', () => {
+  it('tem as animações mínimas: correr, montar nível, ler mira, montar estação total, saltar e comemorar', () => {
+    for (const nome of ['correr1', 'correr2', 'lendo', 'montar', 'estacao', 'saltar', 'comemorar'])
+      expect(QUADROS_LAGARTONHO).toContain(nome);
+  });
+
+  it('todos os quadros têm o mesmo tamanho, têm conteúdo e a folha os enfileira', () => {
+    const folha = folhaLagartonho();
+    expect([folha.largura, folha.altura]).toEqual([
+      LARGURA_LAGARTONHO * QUADROS_LAGARTONHO.length,
+      ALTURA_LAGARTONHO,
+    ]);
+    QUADROS_LAGARTONHO.forEach((nome, i) => {
+      let opacos = 0;
+      for (let y = 0; y < folha.altura; y++)
+        for (let x = 0; x < LARGURA_LAGARTONHO; x++)
+          if (corEm(folha, i * LARGURA_LAGARTONHO + x, y) !== null) opacos++;
+      expect(opacos, nome).toBeGreaterThan(150);
+    });
   });
 });
 
