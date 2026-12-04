@@ -302,12 +302,13 @@ function romario(d: Desenho): void {
 
   // Braço da frente erguido, punho fechado (luva de raspa): comemoração.
   d.tubo(
-    'M 150 282 C 122 272, 102 254, 94 232 C 86 206, 76 178, 72 150',
+    'M 150 282 C 126 274, 110 260, 104 242 C 98 224, 92 204, 90 184',
     42,
     C.camisa,
     C.camisaSombra,
     [4, 2],
   );
+  d.bruto('<g transform="translate(18 34)">');
   d.parte(
     'M 44 124 C 40 104, 50 86, 70 82 C 92 78, 108 90, 106 110 C 106 130, 94 144, 74 146 C 58 146, 48 138, 44 124 Z',
     C.luva,
@@ -327,6 +328,7 @@ function romario(d: Desenho): void {
     traco: 3.5,
   });
   d.linha('M 52 132 C 60 136, 72 138, 84 136', C.luvaSombra, 3);
+  d.bruto('</g>');
 
   // Cabeça (3/4 para a esquerda): orelha, rosto, cabelo, nariz, olhos, bigode e boca aberta. Assentada no meio dos
   // ombros, sem pescoço.
@@ -663,7 +665,7 @@ export function ilustracaoAbertura(): string {
   d.bruto('</g><g transform="rotate(3 200 520)">');
   romario(d);
   // Traços de comemoração em volta do punho erguido.
-  for (const t of ['M 34 70 L 22 58', 'M 60 56 L 58 40', 'M 92 64 L 102 50', 'M 24 100 L 8 98'])
+  for (const t of ['M 52 104 L 40 92', 'M 78 90 L 76 74', 'M 110 98 L 120 84', 'M 42 134 L 26 132'])
     d.linha(t, '#ffffff', 5);
   d.bruto('</g>');
   return d.svg(LARGURA_ILUSTRACAO, ALTURA_ILUSTRACAO, ORIGEM);
