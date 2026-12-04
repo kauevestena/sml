@@ -7,10 +7,14 @@ import {
 } from '../../../src/game/arte/topografia.ts';
 import {
   folhaBoitata,
+  folhaCaixa,
+  folhaCaixaDisputa,
   folhaMula,
   LARGURA_BOITATA,
+  LARGURA_CAIXA,
   LARGURA_MULA,
   QUADROS_BOITATA,
+  QUADROS_CAIXA,
   QUADROS_MULA,
 } from '../../../src/game/arte/criaturas.ts';
 import {
@@ -251,6 +255,15 @@ describe('bestiário e EPIs (spec 005)', () => {
       expect(temConteudo(folha)).toBe(true);
       for (const nome of quadros) expect(nome).not.toMatch(/mort|dead|esmag/);
     }
+  });
+
+  it('a caixa de disputa tem os mesmos quadros da de equipamento, mas desenho e cor próprios (spec 009)', () => {
+    const eq = folhaCaixa();
+    const disp = folhaCaixaDisputa();
+    expect([disp.largura, disp.altura]).toEqual([eq.largura, eq.altura]);
+    expect(disp.largura).toBe(LARGURA_CAIXA * QUADROS_CAIXA.length);
+    expect(temConteudo(disp)).toBe(true);
+    expect(Array.from(disp.dados)).not.toEqual(Array.from(eq.dados));
   });
 
   it('há ícone 16 × 16 com conteúdo para cada um dos 7 EPIs', () => {

@@ -25,9 +25,18 @@ interface SessaoDisputa {
   resultado: { vencedor: string; motivo: string; modo: string } | null;
 }
 
+interface EstadoItens {
+  emMaos: string | null;
+  recargaS: number;
+  recebidos: number;
+  caixas: { id: string; x: number; z: number; aberta: boolean }[];
+}
+
 interface Pista {
   levantamento(): Diagnostico | null;
   jogador(): { x: number; vx: number; noChao: boolean };
+  sessao(): { item: EstadoItens; criaturas: { id: string; tipo: string; estado: string; x: number }[] };
+  irPara(xM: number): void;
 }
 
 type Janela = {
@@ -384,4 +393,98 @@ test('partida completa em Precisão: as duas pistas fecham, resultado com placar
     ]),
   ).toEqual([null, null]);
   expect(erros).toEqual([]);
+});
+
+// ——— itens de disputa (spec 009, US4, FR-010) ———
+
+const itens = (page: Page, i: 0 | 1) =>
+  page.evaluate((k) => (window as unknown as Janela).__STR_PISTAS__[k]!.sessao().item, i);
+const criaturas = (page: Page, i: 0 | 1) =>
+  page.evaluate((k) => (window as unknown as Janela).__STR_PISTAS__[k]!.sessao().criaturas, i);
+const irPara = (page: Page, i: 0 | 1, xM: number) =>
+  page.evaluate(([k, v]) => (window as unknown as Janela).__STR_PISTAS__[k!]!.irPara(v!), [i, xM] as const);
+
+test('itens: abrir caixa, um item por vez, lançar na pista do rival, recarga e nenhum animal ferido', async ({
+  page,
+}) => {
+  const erros: string[] = [];
+  page.on('pageerror', (e) => erros.push(e.message));
+  await abrirLobby(page);
+  await doisNoTeclado(page);
+  await escolherModo(page, 'Precisão');
+  await comecar(page);
+
+  // As duas pistas têm as mesmas caixas (mesmos ids e posições), todas fechadas e sem item em mãos.
+  const cx0 = (await itens(page, 0)).caixas;
+  const cx1 = (await itens(page, 1)).caixas;
+  expect(cx0.length).toBeGreaterThanOrEqual(3);
+  expect(cx0.map((c) => [c.id, c.x])).toEqual(cx1.map((c) => [c.id, c.x]));
+  expect(cx0.every((c) => !c.aberta)).toBe(true);
+  expect((await itens(page, 0)).emMaos).toBeNull();
+  await expect(page.locator('.pista .hud-item').nth(0)).toContainText('abra uma caixa');
+
+  // P1 vai à primeira caixa e a abre com o botão de ação (F).
+  await irPara(page, 0, cx0[0]!.x);
+  await page.waitForFunction(() => (window as unknown as Janela).__STR_PISTAS__[0]!.jogador().noChao);
+  await page.keyboard.press('KeyF');
+  await expect.poll(async () => (await itens(page, 0)).emMaos).not.toBeNull();
+  const item = (await itens(page, 0)).emMaos!;
+  expect(['tatu-bola', 'redemoinho']).toContain(item);
+  expect((await itens(page, 0)).caixas[0]!.aberta).toBe(true);
+  await expect(page.locator('.pista .hud-item').nth(0)).toContainText('(R)');
+
+  // Com o item em mãos não abre outra caixa (US4.5).
+  await irPara(page, 0, cx0[1]!.x);
+  await page.waitForFunction(() => (window as unknown as Janela).__STR_PISTAS__[0]!.jogador().noChao);
+  await page.keyboard.press('KeyF');
+  await page.waitForTimeout(150);
+  expect((await itens(page, 0)).emMaos).toBe(item);
+  expect((await itens(page, 0)).caixas[1]!.aberta).toBe(false);
+
+  // "Usar item" (R) lança na pista do rival, não na dela; começa a recarga.
+  expect(await criaturas(page, 1)).toEqual([]);
+  await page.keyboard.press('KeyR');
+  await expect.poll(async () => (await itens(page, 0)).emMaos).toBeNull();
+  const rival = await criaturas(page, 1);
+  expect(rival).toHaveLength(1);
+  expect(rival[0]).toMatchObject({ tipo: item === 'tatu-bola' ? 'tatu' : 'saci' });
+  expect(await criaturas(page, 0)).toEqual([]);
+  expect((await itens(page, 1)).recebidos).toBe(1);
+  const recarga = (await itens(page, 0)).recargaS;
+  expect(recarga).toBeGreaterThan(10);
+  await expect(page.locator('.pista .hud-item').nth(0)).toContainText('recarregando');
+
+  // Em recarga, a caixa 2 continua fechada mesmo com o botão de ação.
+  await page.keyboard.press('KeyF');
+  await page.waitForTimeout(150);
+  expect((await itens(page, 0)).emMaos).toBeNull();
+  expect((await itens(page, 0)).caixas[1]!.aberta).toBe(false);
+
+  // A criatura lançada nunca morre nem fere: termina rolando/enrolada/fugindo e some (SC-001 da 005).
+  await expect
+    .poll(async () => (await criaturas(page, 1))[0]!.estado, { timeout: 25_000 })
+    .toMatch(/^(fora|fugindo|dissipada|enrolada)$/);
+  expect(erros).toEqual([]);
+});
+
+test('itens: "Atrapalhar o rival: não" remove as caixas e o botão de item não faz nada', async ({ page }) => {
+  await abrirLobby(page);
+  await doisNoTeclado(page);
+  await escolherModo(page, 'Precisão');
+  await page.getByRole('menuitem', { name: 'Atrapalhar o rival: sim' }).click();
+  await expect(page.getByRole('menuitem', { name: 'Atrapalhar o rival: não' })).toBeVisible();
+  await comecar(page);
+  expect((await itens(page, 0)).caixas).toEqual([]);
+  expect((await itens(page, 1)).caixas).toEqual([]);
+  await expect(page.locator('.pista .hud-item')).toHaveCount(0);
+  await page.keyboard.press('KeyR');
+  await page.keyboard.press('Slash');
+  await page.waitForTimeout(200);
+  expect(await criaturas(page, 0)).toEqual([]);
+  expect(await criaturas(page, 1)).toEqual([]);
+  // A preferência fica na chave própria da disputa.
+  const guardado = await page.evaluate(
+    () => JSON.parse(localStorage.getItem('str.disputa') ?? 'null') as { semAtrapalhar: boolean },
+  );
+  expect(guardado.semAtrapalhar).toBe(true);
 });

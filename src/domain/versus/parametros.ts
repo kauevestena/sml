@@ -19,6 +19,10 @@ export interface ParametrosVersus {
   readonly contagemS: number;
   /** Recarga (s) depois de usar um item, antes de abrir a próxima caixa. */
   readonly recargaItemS: number;
+  /** Intervalo (m) entre as caixas de disputa ao longo da pista. */
+  readonly caixasEspacamentoM: number;
+  /** Distância (m) à frente do rival em que o item lançado aparece. */
+  readonly lancamentoAFrenteM: number;
   readonly itens: readonly TipoItem[];
 }
 
@@ -41,6 +45,8 @@ export function carregarVersus(dado: unknown): ParametrosVersus {
   exigir(num(d.limiteSegurancaS) && d.limiteSegurancaS > 0, 'limiteSegurancaS > 0.');
   exigir(num(d.contagemS) && d.contagemS > 0, 'contagemS > 0.');
   exigir(num(d.recargaItemS) && d.recargaItemS >= 0, 'recargaItemS ≥ 0.');
+  exigir(num(d.caixasEspacamentoM) && d.caixasEspacamentoM > 0, 'caixasEspacamentoM > 0.');
+  exigir(num(d.lancamentoAFrenteM) && d.lancamentoAFrenteM >= 2, 'lancamentoAFrenteM ≥ 2.');
   exigir(Array.isArray(d.itens) && d.itens.length > 0, 'itens não pode ser vazio.');
   for (const i of d.itens) exigir(TIPOS_ITEM.includes(i as TipoItem), `item desconhecido: ${String(i)}.`);
   return {
@@ -52,6 +58,8 @@ export function carregarVersus(dado: unknown): ParametrosVersus {
     limiteSegurancaS: d.limiteSegurancaS,
     contagemS: d.contagemS,
     recargaItemS: d.recargaItemS,
+    caixasEspacamentoM: d.caixasEspacamentoM,
+    lancamentoAFrenteM: d.lancamentoAFrenteM,
     itens: d.itens as TipoItem[],
   };
 }

@@ -434,6 +434,24 @@ export function folhaCaixa(): Imagem {
   return folha;
 }
 
+/** Caixa de disputa (spec 009, US4): mesma maleta, faixa ciano e anel branco no lugar do capacete. */
+const CAIXA_DISPUTA: Paleta = { ...CAIXA, O: 0x2bb7d6 };
+const CAIXA_DISPUTA_FECHADA = [
+  ...CAIXA_FECHADA.slice(0, 4),
+  'OOOOWWWWOOOOOs',
+  'OOOWWOOWWOOOOs',
+  'aaaWWaaWWaaaas',
+  'aaaaWWWWaaaaas',
+  ...CAIXA_FECHADA.slice(8),
+];
+export function folhaCaixaDisputa(): Imagem {
+  const folha = criarImagem(LARGURA_CAIXA * 2, 12);
+  [CAIXA_DISPUTA_FECHADA, CAIXA_ABERTA].forEach((q, i) =>
+    colarBase(folha, contornar(deMatriz(q, CAIXA_DISPUTA), CONTORNO), i * LARGURA_CAIXA, LARGURA_CAIXA, 12),
+  );
+  return folha;
+}
+
 /** Névoa leve do repelente em volta de Romário (pontilhado claro). */
 export function nevoaRepelente(): Imagem {
   const img = criarImagem(30, 36);

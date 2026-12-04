@@ -35,7 +35,7 @@ trigonometric leveling.* [English below](#english).
 >
 > - **Trilha sonora:** 6 faixas originais sintetizadas com viola caipira (cururu, toada, baião, choro) e efeitos com pan; volumes nas Opções.
 >
-> **Disputa em tela dividida (spec 009, em andamento):** título → “Disputa (2 jogadores)”; Velocidade, Precisão ou Pontos, com controle ou teclado. Próxima etapa: itens da disputa; a 008 só aguarda os testes às cegas.
+> **Disputa em tela dividida (spec 009):** título → “Disputa (2 jogadores)”; Velocidade, Precisão ou Pontos, com controle ou teclado; caixas de disputa dão a tatu-bola e o redemoinho do Saci para atrapalhar o rival (desligável no lobby). Faltam só os playtests e o teste às cegas, do autor.
 > Desenvolvimento orientado por specs com [GitHub Spec Kit](https://github.github.com/spec-kit/).
 >
 > **Jogar**: <https://kauevestena.github.io/str/> (publicado pelo GitHub Actions a cada merge na `main`).
@@ -152,7 +152,7 @@ Bestiário (spec 005, só no Speedrun Difícil):
 
 As skills do Spec Kit estão em `.claude/skills/` (Claude Code). Fluxo por feature:
 `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement`.
-As specs 001–008 estão implementadas (playtests e testes às cegas ficam para o autor). A 009 (disputa em tela dividida) está em andamento: domínio, dados, entrada de dois jogadores e as duas pistas jogáveis (lobby, contagem, pausa, resultado, revanche) estão prontos; faltam os itens que atrapalham o rival e a medição de desempenho; ver `specs/009-versus-tela-dividida/tasks.md`. Para criar fases, veja o [guia](docs/guia-fases.md).
+As specs 001–009 estão implementadas (playtests e testes às cegas ficam para o autor; ver `specs/009-versus-tela-dividida/tasks.md`). Para criar fases, veja o [guia](docs/guia-fases.md).
 
 ## Pendências / Open questions
 

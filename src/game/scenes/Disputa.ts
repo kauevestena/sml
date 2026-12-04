@@ -279,7 +279,9 @@ export class CenaDisputa extends Phaser.Scene {
   // ——— lobby ———
 
   private salvarPrefs(
-    patch: Partial<Pick<Contexto['prefsDisputa'], 'modo' | 'fase' | 'dificuldade' | 'layout'>>,
+    patch: Partial<
+      Pick<Contexto['prefsDisputa'], 'modo' | 'fase' | 'dificuldade' | 'layout' | 'semAtrapalhar'>
+    >,
   ): void {
     this.ctx.salvarPrefsDisputa({ ...this.ctx.prefsDisputa, ...patch });
   }
@@ -289,7 +291,7 @@ export class CenaDisputa extends Phaser.Scene {
     return `${id} — ${def?.nome[idiomaAtual()] ?? id}`;
   }
 
-  private abrirLobby(inicial = 8): void {
+  private abrirLobby(inicial = 9): void {
     const ctx = this.ctx;
     this.etapa = 'lobby';
     this.menu?.destruir();
@@ -340,6 +342,17 @@ export class CenaDisputa extends Phaser.Scene {
           this.menu?.desenhar();
         },
       },
+      {
+        rotulo: () =>
+          t('disputa.lobby.atrapalhar', {
+            estado: t(prefs().semAtrapalhar ? 'disputa.lobby.nao' : 'disputa.lobby.sim'),
+          }),
+        detalhe: () => t('disputa.lobby.atrapalhar.desc'),
+        acao: () => {
+          this.salvarPrefs({ semAtrapalhar: !prefs().semAtrapalhar });
+          this.menu?.desenhar();
+        },
+      },
       linhaJogador(0),
       linhaJogador(1),
       {
@@ -385,7 +398,7 @@ export class CenaDisputa extends Phaser.Scene {
     this.camada?.remove();
     this.camada = null;
     // As teclas da disputa são remapeadas aqui sem as ações de jogo ligadas: só o menu usa o teclado.
-    new TelaTeclasDisputa(this.ctx, () => this.abrirLobby(7));
+    new TelaTeclasDisputa(this.ctx, () => this.abrirLobby(8));
   }
 
   // ——— partida ———
@@ -499,6 +512,11 @@ export class CenaDisputa extends Phaser.Scene {
       aoConcluir: (nf) => (this.concluidas[i] = nf),
       aoPenalizar: (motivo) => this.penalidades.push({ pista: i, motivo }),
       semAtrapalhar: prefs.semAtrapalhar,
+      // O item vai para a pista do outro jogador (US4); a pista dele decide se pode recebê-lo.
+      lancarNoRival: (item) => {
+        const rival: IndicePista = i === 0 ? 1 : 0;
+        return (this.scene.get(CHAVES_PISTA[rival]) as CenaFase).receberItemDoRival(item);
+      },
     };
   }
 

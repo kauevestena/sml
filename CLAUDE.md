@@ -16,6 +16,8 @@ Guia para agentes trabalhando neste repositório.
   `tipo jogo`; o `validar-fases` confere a margem do "fantasma" de referência (SC-002).
 - Parâmetros das criaturas e dos EPIs (spec 005) em `public/data/bestiario.json` (tipo jogo); fichas do bestiário
   e dos EPIs só nos catálogos de i18n. Nenhum animal morre no jogo (SC-001 da 005).
+- Parâmetros da disputa (spec 009: pesos, penalidade, janela final, recarga e espaçamento dos itens) em
+  `public/data/versus.json`, todos `tipo jogo`; preferências da disputa em chave própria de `localStorage`, nunca nos saves.
 - Terminologia: **fase** (stage) ≠ **nível** (instrumento). Ver `docs/glossario.md`.
 - Nunca use assets, nomes ou músicas de jogos existentes; registre todo asset em `ASSETS.md`.
 - Música e efeitos (spec 008) são sintetizados em código; partituras em `public/data/musica/`. Estilo de plataforma

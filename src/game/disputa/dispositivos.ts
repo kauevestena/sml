@@ -33,7 +33,7 @@ export function nomeDaAcao(
   fonte: Fonte | null,
   teclas: TeclasDisputa,
   j: Jogador,
-  acao: 'correr' | 'instalar',
+  acao: 'correr' | 'instalar' | 'item',
 ): string {
   return fonte?.tipo === 'gamepad' ? t(`disputa.botao.${acao}`) : nomeDaTecla(teclas[j][acao]);
 }

@@ -96,6 +96,15 @@ import { faixaDaFase } from '../audio/faixas.ts';
 import { ALTURA_PISTA, LARGURA_PISTA, type DadosPistaDisputa } from '../disputa/tipos.ts';
 import type { ControladorEntrada } from '../input/acoes.ts';
 import { regrasDaDisputa } from '../../domain/versus/regras.ts';
+import {
+  caixaDisputaAoAlcance,
+  caixasDeDisputa,
+  itemDaCaixa,
+  type CaixaDisputa,
+} from '../../domain/versus/caixas.ts';
+import { ReservaItem } from '../../domain/versus/itens.ts';
+import { criaturaDoItem } from '../../domain/versus/lancamento.ts';
+import type { TipoItem } from '../../domain/versus/parametros.ts';
 import { fechamentoDaDisputa } from '../../domain/versus/fechamento.ts';
 import { pontos } from '../../domain/versus/pontuacao.ts';
 import { carregarSave } from '../../persistencia/saves.ts';
@@ -197,6 +206,11 @@ export class CenaFase extends Phaser.Scene {
   private obstaculosFase: readonly Obstaculo[] | null = null;
   private caixas: CaixaEquipamento[] = [];
   private readonly caixasAbertas = new Set<string>();
+  // Itens de disputa (spec 009, US4): caixas da pista, item em mãos e itens recebidos do rival.
+  private caixasDisputa: CaixaDisputa[] = [];
+  private readonly caixasDisputaAbertas = new Set<string>();
+  private reserva = new ReservaItem();
+  private itensRecebidos = 0;
   private epi: EstadoEPI = criarEPI();
   private controleCriaturas: ControleCriaturas | null = null;
   private nevoa: Phaser.GameObjects.Image | null = null;
@@ -236,6 +250,10 @@ export class CenaFase extends Phaser.Scene {
     this.obstaculosFase = null;
     this.caixas = [];
     this.caixasAbertas.clear();
+    this.caixasDisputa = [];
+    this.caixasDisputaAbertas.clear();
+    this.reserva = new ReservaItem();
+    this.itensRecebidos = 0;
     this.epi = criarEPI();
     this.controleCriaturas = null;
     this.nevoa = null;
@@ -395,6 +413,17 @@ export class CenaFase extends Phaser.Scene {
           mostrarMotivos: this.save.mostrarMotivos,
           epi: { ...this.epi },
           caixasAbertas: [...this.caixasAbertas],
+          item: {
+            emMaos: this.reserva.item,
+            recargaS: this.reserva.recargaRestanteS(this.tempoS),
+            recebidos: this.itensRecebidos,
+            caixas: this.caixasDisputa.map((c) => ({
+              id: c.id,
+              x: c.x,
+              z: c.z,
+              aberta: this.caixasDisputaAbertas.has(c.id),
+            })),
+          },
           criaturas: this.criaturas.map((c) => ({
             id: c.id,
             tipo: c.tipo,
@@ -404,6 +433,8 @@ export class CenaFase extends Phaser.Scene {
           })),
         }),
         resultadoAberto: () => this.resultado !== null,
+        /** Só no e2e: põe o jogador num x (m) do chão, para testar caixas e itens sem andar a fase toda. */
+        irPara: (xM: number) => reposicionar(this.jogador, mundo, xM),
         idioma: idiomaAtual,
         pausado: () => this.pausa !== null,
         pausas: () => [...this.pausas],
@@ -507,8 +538,17 @@ export class CenaFase extends Phaser.Scene {
       ]);
     if (sessao.janelaRestanteS !== null && !sessao.jaConcluiu(disp.indice))
       linhas.push(['hud-colapso alerta', t('hud.janelaFinal', { s: Math.ceil(sessao.janelaRestanteS) })]);
+    if (this.itensAtivos && !sessao.jaConcluiu(disp.indice)) linhas.push(['hud-item', this.linhaItem()]);
     if (sessao.jaConcluiu(disp.indice)) linhas.push(['hud-concluido', t('hud.concluido')]);
     return linhas;
+  }
+
+  /** Item em mãos (com a tecla de usar) ou recarga; nunca depende só de cor. */
+  private linhaItem(): string {
+    const item = this.reserva.item;
+    if (item) return t('hud.item', { item: t(`item.${item}`), tecla: this.nomeTecla('item') });
+    const r = this.reserva.recargaRestanteS(this.tempoS);
+    return r > 0 ? t('hud.itemRecarga', { s: Math.ceil(r) }) : t('hud.itemVazio');
   }
 
   /** Fase encerrada (fechamento final ou chegada na RN final sem nivelamento): sem colapso nem derrota. */
@@ -547,7 +587,11 @@ export class CenaFase extends Phaser.Scene {
     if (!this.terminou) this.tempoS += DT;
     this.efeitos(eventos);
     this.recolherPiquetes();
-    if (!this.terminou && (this.criaturas.length || this.caixas.length) && this.passoBestiario(apertos))
+    if (
+      !this.terminou &&
+      (this.criaturas.length || this.caixas.length || this.itensAtivos) &&
+      this.passoBestiario(apertos)
+    )
       return;
 
     // Frente de colapso (Speedrun): derrota se alcançar a mira protegida ou Romário (FR-004).
@@ -648,7 +692,18 @@ export class CenaFase extends Phaser.Scene {
     const ativas = entidadesAtivas(def.entidades ?? [], this.partida);
     this.criaturas = criarCriaturas(ativas, perfil);
     this.caixas = caixasDaFase(ativas, perfil);
-    if (this.criaturas.length === 0 && this.caixas.length === 0) return;
+    const disp = this.disputa;
+    if (this.itensAtivos && disp) {
+      const rnFinal = def.rns.find((r) => r.tipo === 'final');
+      this.caixasDisputa = caixasDeDisputa(
+        perfil,
+        def.inicio.xRomario,
+        rnFinal?.x ?? def.limites.xMax,
+        disp.params.caixasEspacamentoM,
+        this.caixas.map((c) => c.x),
+      );
+    }
+    if (this.criaturas.length === 0 && this.caixas.length === 0 && !this.itensAtivos) return;
     this.controleCriaturas = new ControleCriaturas(
       this,
       this.fase,
@@ -657,6 +712,7 @@ export class CenaFase extends Phaser.Scene {
       topoDaFase(this.fase),
       this.hud.camada,
     );
+    for (const cx of this.caixasDisputa) this.controleCriaturas.adicionarCaixaDisputa(cx);
     this.nevoa = this.add
       .image(0, 0, 'nevoa')
       .setOrigin(0.5, 1)
@@ -682,6 +738,12 @@ export class CenaFase extends Phaser.Scene {
         this.controleCriaturas?.abrirCaixa(caixa.id, caixa.conteudo);
         this.hud.avisar(`${t(`epi.${caixa.conteudo}.nome`)}! ${t(`epi.${caixa.conteudo}.funcao`)}`, 6000);
       }
+    }
+
+    // Caixa de disputa (spec 009, US4): um item por vez em mãos, com recarga depois de lançar.
+    if (this.itensAtivos) {
+      if (apertos.has('correr') && j.noChao) this.abrirCaixaDisputa(x, z);
+      if (apertos.has('item')) this.usarItem();
     }
 
     // Os animais fogem do desmoronamento (Speedrun).
@@ -775,7 +837,7 @@ export class CenaFase extends Phaser.Scene {
   /** Etiqueta "[tecla]: abrir" sobre a caixa de equipamento fechada ao alcance de Romário. */
   private etiquetarCaixa(): void {
     const cc = this.controleCriaturas;
-    if (!cc || this.caixas.length === 0) return;
+    if (!cc || (this.caixas.length === 0 && this.caixasDisputa.length === 0)) return;
     const { mundo } = this.fase;
     const j = this.jogador;
     const caixa = caixaAoAlcance(
@@ -786,7 +848,17 @@ export class CenaFase extends Phaser.Scene {
       this.bestiario,
     );
     const cam = this.cameras.main;
-    cc.etiquetarCaixa(caixa, t('caixa.abrir', { tecla: this.nomeTecla('correr') }), cam.scrollX, cam.scrollY);
+    if (caixa) {
+      cc.etiquetarCaixa(
+        caixa,
+        t('caixa.abrir', { tecla: this.nomeTecla('correr') }),
+        cam.scrollX,
+        cam.scrollY,
+      );
+      return;
+    }
+    const deDisputa = this.caixaDisputaPerto();
+    cc.etiquetarCaixa(deDisputa, deDisputa ? this.textoCaixaDisputa() : '', cam.scrollX, cam.scrollY);
   }
 
   /** Plataformas sólidas e barreiras ativas, em metros, que barram o tatu (retângulos do domínio). */
@@ -1019,10 +1091,107 @@ export class CenaFase extends Phaser.Scene {
   }
 
   /** Tecla (ou botão) de uma ação nas dicas: a do jogador na disputa, a do mapa de teclas no jogo solo. */
-  private nomeTecla(acao: 'correr' | 'instalar'): string {
-    return this.disputa
-      ? this.disputa.nomeTecla(acao)
-      : this.ctx.config.teclado[acao].map(nomeDaTecla).join('/');
+  private nomeTecla(acao: 'correr' | 'instalar' | 'item'): string {
+    if (this.disputa) return this.disputa.nomeTecla(acao);
+    return acao === 'item' ? '' : this.ctx.config.teclado[acao].map(nomeDaTecla).join('/');
+  }
+
+  // ——— itens de disputa (spec 009, FR-010, US4) ———
+
+  /** Há caixas e itens nesta pista: só na disputa e sem a opção "sem atrapalhar". */
+  private get itensAtivos(): boolean {
+    return this.disputa !== null && !this.disputa.semAtrapalhar;
+  }
+
+  private caixaDisputaPerto(): CaixaDisputa | null {
+    if (this.caixasDisputa.length === 0) return null;
+    const { mundo } = this.fase;
+    return caixaDisputaAoAlcance(
+      this.caixasDisputa,
+      this.caixasDisputaAbertas,
+      mundo.metrosDeX(this.jogador.x),
+      mundo.zDeY(this.jogador.y),
+      this.bestiario.epi.alcanceCaixaM,
+    );
+  }
+
+  /** Texto da etiqueta sobre a caixa de disputa: abrir, ou por que ainda não dá (mão cheia / recarga). */
+  private textoCaixaDisputa(): string {
+    if (this.reserva.podeAbrir(this.tempoS)) return t('caixa.abrir', { tecla: this.nomeTecla('correr') });
+    if (this.reserva.item) return t('disputa.caixa.maoCheia', { tecla: this.nomeTecla('item') });
+    return t('disputa.caixa.recarga', { s: Math.ceil(this.reserva.recargaRestanteS(this.tempoS)) });
+  }
+
+  private abrirCaixaDisputa(x: number, z: number): void {
+    const disp = this.disputa!;
+    const caixa = caixaDisputaAoAlcance(
+      this.caixasDisputa,
+      this.caixasDisputaAbertas,
+      x,
+      z,
+      this.bestiario.epi.alcanceCaixaM,
+    );
+    if (!caixa || !this.reserva.podeAbrir(this.tempoS)) return;
+    const item = itemDaCaixa(this.semente, caixa.indice, disp.params.itens);
+    this.reserva.abrir(item, this.tempoS);
+    this.caixasDisputaAbertas.add(caixa.id);
+    this.controleCriaturas?.abrirCaixaDisputa(caixa.id, item);
+    this.som('piquete');
+    this.hud.avisar(
+      t('disputa.item.recebeu', { item: t(`item.${item}`), tecla: this.nomeTecla('item') }),
+      4000,
+    );
+  }
+
+  /** "Usar item": lança o item da mão na pista do rival; se ele não puder recebê-lo agora, o item fica na mão. */
+  private usarItem(): void {
+    const disp = this.disputa!;
+    const item = this.reserva.item;
+    if (!item) return;
+    if (!disp.lancarNoRival(item)) {
+      this.hud.avisar(t('disputa.item.semAlvo'), 2500);
+      return;
+    }
+    this.reserva.usar(this.tempoS, disp.params.recargaItemS);
+    this.som('fita');
+    this.hud.avisar(t('disputa.item.lancado', { item: t(`item.${item}`) }), 3000);
+  }
+
+  /**
+   * Item lançado pelo rival: vira uma criatura da spec 005 à frente de quem joga, indo para a mira de ré dele.
+   * Devolve false se a pista não pode recebê-lo (terminou, derrotada, sem chão à frente ou sem itens).
+   */
+  receberItemDoRival(tipo: TipoItem): boolean {
+    const disp = this.disputa;
+    const cc = this.controleCriaturas;
+    if (
+      !disp ||
+      !cc ||
+      !this.itensAtivos ||
+      !this.jogador ||
+      this.terminou ||
+      this.derrotado ||
+      this.encerrada
+    )
+      return false;
+    const { mundo, perfil, def } = this.fase;
+    const c = criaturaDoItem(
+      tipo,
+      {
+        xRival: mundo.metrosDeX(this.jogador.x),
+        dirRival: this.jogador.direcao,
+        xMiraEmEspera: this.controle?.xMiraEmEspera ?? null,
+        xMin: def.limites.xMin,
+        xMax: def.limites.xMax,
+      },
+      perfil,
+      disp.params.lancamentoAFrenteM,
+      `item-${++this.itensRecebidos}`,
+    );
+    if (!c) return false;
+    this.criaturas.push(c);
+    cc.adicionar(c);
+    return true;
   }
 
   private penalizar(motivo: string): void {

@@ -10,5 +10,7 @@
   "limiteSegurancaS": 900,
   "contagemS": 3,
   "recargaItemS": 15,
+  "caixasEspacamentoM": 45,
+  "lancamentoAFrenteM": 10,
   "itens": ["tatu-bola", "redemoinho"]
 }

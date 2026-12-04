@@ -11,6 +11,8 @@ const params: ParametrosVersus = {
   limiteSegurancaS: 600,
   contagemS: 3,
   recargaItemS: 15,
+  caixasEspacamentoM: 45,
+  lancamentoAFrenteM: 10,
   itens: ['tatu-bola', 'redemoinho'],
 };
 const nova = (modo: 'velocidade' | 'precisao' | 'pontos' = 'velocidade') =>

@@ -20,6 +20,7 @@ import {
   casaMarimbondos,
   folhaBoitata,
   folhaCaixa,
+  folhaCaixaDisputa,
   folhaMarimbondos,
   folhaMula,
   folhaPernilongos,
@@ -152,6 +153,7 @@ export function gerarTexturas(cena: Phaser.Scene): void {
   registrar(cena, 'boitata', folhaBoitata, { nomes: QUADROS_BOITATA, largura: LARGURA_BOITATA });
   registrar(cena, 'mula', folhaMula, { nomes: QUADROS_MULA, largura: LARGURA_MULA });
   registrar(cena, 'caixa', folhaCaixa, { nomes: QUADROS_CAIXA, largura: LARGURA_CAIXA });
+  registrar(cena, 'caixa-disputa', folhaCaixaDisputa, { nomes: QUADROS_CAIXA, largura: LARGURA_CAIXA });
   registrar(cena, 'nevoa', nevoaRepelente);
   for (const epi of TODOS_EPIS) registrar(cena, `epi-${epi}`, () => iconeEpi(epi));
   registrar(cena, 'marco-rn', marcoRn);
