@@ -105,6 +105,22 @@ Registradas em `specs/005-inimigos-epi/research.md`:
 | Contato com a bola rolando | Não fere Romário. | Simplicidade: a bola serve para chutar e afugentar. |
 | Teste sem colapso | `&semColapso` desliga a frente, só no modo e2e. | No Difícil, o colapso chega à RN-A em cerca de 5 s, pouco para testar as criaturas. |
 
+### Spec 006 (mapa-múndi)
+
+Registradas em `specs/006-mapa-mundi/research.md` e na implementação:
+
+| Tema | Decisão | Por quê |
+|---|---|---|
+| Cena do mapa | A cena `Mapa` deixa de ser a lista provisória da 004: o mundo é Phaser (fundo, nós, Romário e câmera), e painel, aviso e botão da base são HTML sobre o canvas. | Segue a fronteira do projeto (mundo em Phaser, interface em HTML) e mantém o texto nos catálogos de i18n. |
+| Movimento | Pontos do caminho em `movimento.ts` (domínio, testado): trajeto a 90 px/s, nó de passagem (a ponte) que não para, escolha do ramo pela seta apertada (cone de ≈ 67°), toque que anda até o vizinho. | Caminho guiado e sem erro de pontaria; a cena só desenha o resultado. |
+| Saída da fase | `FaseTeste` grava a saída usada (`nivelamento.saidaFase`, final ou alternativa) na conclusão; `saidas` no save revela as arestas. | A RN alternativa da 1-4 abre o bônus 1-B sem alterar saves antigos (fase concluída conta como saída final). |
+| Revelação | Caminhos novos aparecem com piquetes (um a cada 8 px) depois de 0,5 s; as arestas são marcadas como vistas ao começar, então recarregar não repete. Caminhos fixos (base → 1-1) não animam. | O jogador percebe o que mudou sem ter de comparar o mapa. |
+| Nós | Bloqueados parecem pedras; o bônus (nó só alcançável por saída alternativa) fica oculto até abrir; fase sem arquivo mostra o cone de obra e o aviso "em construção". | A 1-1 é o único nó aberto num save novo, o que ajuda SC-001. |
+| Painel do nó | Fica do lado oposto a Romário (acima ou abaixo da metade da tela) e não captura toques. | Não esconde o personagem nem atrapalha o toque. |
+| Base de campo | Menu único (opções, EPIs e bestiário, glossário, tutorial, exportar, importar, fases de teste, reiniciar). A lista de fases da 004 vira "Fases de teste" para o professor. | FR-006; a entrada direta (`?fase=`) continua para os testes. |
+| Exportar e importar | O arquivo traz `app`, `versao`, data e o save. Importar valida e recusa arquivo inválido, de outro jogo ou do outro save, pede confirmação e só substitui o save aberto. Reiniciar exige confirmação, com "Cancelar" selecionado. | SC-002 e 004 SC-004: um save nunca altera o outro. |
+| Base de campo enxuta | Glossário com 13 termos e tutorial com 6 passos, em PT-BR e EN. | Basta para a 006; a ajuda completa fica para a 007/008. |
+
 ### Spec 009 (disputa em tela dividida) — 2026-12-03
 
 Pedido do autor ("no fim da fila"): modo de tela dividida com desafiante e três modos de disputa; personagens

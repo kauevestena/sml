@@ -776,3 +776,96 @@ body.com-toque .toque:not([hidden]) {
 .etiqueta-caixa {
   color: #ffd23a;
 }
+
+/* Mapa-múndi (spec 006): painel do nó e botão da base de campo */
+.painel-mapa {
+  /* Camada própria: o painel só informa (toques passam para o mapa); o botão é clicável. */
+  font-size: calc(var(--u) * 6);
+}
+
+.painel-no {
+  position: absolute;
+  left: calc(var(--u) * 4);
+  width: calc(var(--u) * 300);
+  max-width: calc(100% - var(--u) * 8);
+  box-sizing: border-box;
+  padding: calc(var(--u) * 3) calc(var(--u) * 5);
+  background: linear-gradient(180deg, rgba(52, 44, 102, 0.93), rgba(30, 24, 60, 0.93));
+  border-radius: calc(var(--u) * 2);
+  box-shadow:
+    0 0 0 var(--u) var(--tinta),
+    inset 0 0 0 var(--u) #7d70cc,
+    0 calc(var(--u) * 2) 0 var(--u) rgba(12, 8, 28, 0.45);
+  text-shadow: var(--contorno);
+  pointer-events: none;
+}
+
+.painel-no.cima {
+  top: calc(var(--u) * 4);
+}
+
+.painel-no.baixo {
+  bottom: calc(var(--u) * 4);
+}
+
+.painel-no p {
+  margin: calc(var(--u) * 1) 0 0;
+}
+
+.painel-linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: calc(var(--u) * 4);
+}
+
+.painel-titulo {
+  font-size: calc(var(--u) * 8);
+  color: var(--laranja-claro);
+}
+
+.painel-mundo {
+  font-size: calc(var(--u) * 5);
+  color: #c9c3e8;
+  text-align: right;
+}
+
+.painel-texto {
+  color: var(--creme);
+}
+
+.painel-recordes {
+  color: #fff;
+}
+
+.painel-aviso {
+  color: #ffd23a;
+}
+
+.painel-dica {
+  font-size: calc(var(--u) * 5);
+  color: #c9c3e8;
+}
+
+.mapa-botao-base {
+  position: absolute;
+  top: calc(var(--u) * 4);
+  right: calc(var(--u) * 4);
+  pointer-events: auto;
+  font: inherit;
+  font-size: calc(var(--u) * 6);
+  color: #fff;
+  cursor: pointer;
+  padding: calc(var(--u) * 2) calc(var(--u) * 4);
+  background: linear-gradient(180deg, rgba(52, 44, 102, 0.95), rgba(30, 24, 60, 0.95));
+  border: none;
+  border-radius: calc(var(--u) * 2);
+  box-shadow:
+    0 0 0 var(--u) var(--tinta),
+    inset 0 0 0 var(--u) #7d70cc;
+  text-shadow: var(--contorno);
+}
+
+.mapa-botao-base:hover {
+  color: var(--laranja-claro);
+}

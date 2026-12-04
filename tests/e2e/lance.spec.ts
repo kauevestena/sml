@@ -131,10 +131,12 @@ test('nivelamento: recusa com motivo, lances, caderneta na pausa, fechamento e C
   }));
   expect(saves.sr).toBeNull();
   const tr = JSON.parse(saves.tr!) as {
-    mapa: { concluidas: string[] };
+    mapa: { concluidas: string[]; saidas: string[] };
     recordes: Record<string, Record<string, { tempoS: number; estrelas: number }>>;
   };
   expect(tr.mapa.concluidas).toEqual(['teste-002']);
+  // Spec 006 (FR-003): a conclusão grava a saída usada (aqui, a final), que revela os caminhos do mapa.
+  expect(tr.mapa.saidas).toEqual(['teste-002:final']);
   expect(tr.recordes['teste-002']!.treinamento!.tempoS).toBeGreaterThan(10);
   expect(erros).toEqual([]);
 });

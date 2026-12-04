@@ -7,6 +7,18 @@ import {
   QUADROS_BOITATA,
   QUADROS_MULA,
 } from '../../../src/game/arte/criaturas.ts';
+import {
+  ALTURA_MAPA,
+  ALTURA_ROMARIO_MAPA,
+  folhaNos,
+  folhaRomarioMapa,
+  fundoMapa,
+  LADO_NO,
+  LARGURA_MAPA,
+  LARGURA_ROMARIO_MAPA,
+  QUADROS_NOS,
+  QUADROS_ROMARIO_MAPA,
+} from '../../../src/game/arte/mapa.ts';
 import { iconeEpi, retratoCriatura, TODOS_EPIS } from '../../../src/game/arte/epis.ts';
 import { TIPOS_CRIATURA } from '../../../src/domain/inimigos/parametros.ts';
 import { describe, expect, it } from 'vitest';
@@ -213,5 +225,54 @@ describe('bestiário e EPIs (spec 005)', () => {
       expect(temConteudo(retratoCriatura(tipo)), tipo).toBe(true);
       expect(tipo).not.toMatch(/mort|dead|esmag/);
     }
+  });
+});
+
+describe('mapa-múndi (spec 006)', () => {
+  it('fundo de 768 × 216: terrenos diferentes nos dois mundos e rio entre eles', () => {
+    const f = fundoMapa([{ x: 84, y: 150 }]);
+    expect([f.largura, f.altura]).toEqual([LARGURA_MAPA, ALTURA_MAPA]);
+    expect(temConteudo(f)).toBe(true);
+    expect(corEm(f, 100, 100)).not.toBe(corEm(f, 600, 100));
+    // O rio (azul) cruza a altura toda, perto de x = 352.
+    const azul = (y: number) => [345, 352, 359].some((x) => (corEm(f, x, y)! & 0xff) > 0xc0);
+    expect([0, 100, 215].every(azul)).toBe(true);
+  });
+
+  it('o fundo é determinístico', () => {
+    expect(fundoMapa().dados).toEqual(fundoMapa().dados);
+  });
+
+  it('um marco 20 × 20 com conteúdo para cada estado, e todos diferentes', () => {
+    const folha = folhaNos();
+    expect(folha.largura).toBe(LADO_NO * QUADROS_NOS.length);
+    const quadro = (i: number) => {
+      const q = criarImagem(LADO_NO, LADO_NO);
+      for (let y = 0; y < LADO_NO; y++)
+        for (let x = 0; x < LADO_NO; x++) {
+          const c = corEm(folha, i * LADO_NO + x, y);
+          if (c !== null) pintar(q, x, y, c);
+        }
+      return q;
+    };
+    const assinaturas = new Set<string>();
+    QUADROS_NOS.forEach((nome, i) => {
+      expect(temConteudo(quadro(i)), nome).toBe(true);
+      assinaturas.add(Array.from(quadro(i).dados).join(','));
+    });
+    expect(assinaturas.size).toBe(QUADROS_NOS.length);
+  });
+
+  it('Romário visto de cima: dois quadros que diferem nos pés', () => {
+    const f = folhaRomarioMapa();
+    expect([f.largura, f.altura]).toEqual([
+      LARGURA_ROMARIO_MAPA * QUADROS_ROMARIO_MAPA.length,
+      ALTURA_ROMARIO_MAPA,
+    ]);
+    expect(temConteudo(f)).toBe(true);
+    const y = 9; // linha das botas
+    const linha = (q: number) =>
+      Array.from({ length: LARGURA_ROMARIO_MAPA }, (_, x) => corEm(f, q * LARGURA_ROMARIO_MAPA + x, y));
+    expect(linha(0)).not.toEqual(linha(1));
   });
 });

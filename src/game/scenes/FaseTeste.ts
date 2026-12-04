@@ -532,7 +532,15 @@ export class CenaFase extends Phaser.Scene {
 
   private gravarConclusao(estrelas: Estrelas): { novoTempo: boolean; novasEstrelas: boolean } {
     const chave = this.modo === 'treinamento' ? 'treinamento' : this.dificuldade;
-    const r = registrarConclusao(this.save, this.faseId, chave, { tempoS: this.tempoS, estrelas }, hoje());
+    const saida = this.nivelamento?.saidaFase ?? 'final';
+    const r = registrarConclusao(
+      this.save,
+      this.faseId,
+      chave,
+      { tempoS: this.tempoS, estrelas },
+      hoje(),
+      saida,
+    );
     this.gravar(r.save);
     return r;
   }

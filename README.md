@@ -7,9 +7,14 @@ nivelamento geométrico pelo método das visadas iguais e nivelamento trigonomé
 trigonometric leveling.* [English below](#english).
 
 > **Status**: specs 001 (fundação de plataforma), 002 (nivelamento geométrico por visadas iguais), 003
-> (nivelamento trigonométrico para atravessar abismos), 004 (modos, dificuldades, vidas e checkpoints) e
-> 005 (bestiário, Boitatá e Mula-sem-cabeça, e EPIs) implementadas.
-> - **Fases de teste:** plataforma, nivelamento, abismo, travessia longa (com RN intermediária) e bestiário.
+> (nivelamento trigonométrico para atravessar abismos), 004 (modos, dificuldades, vidas e checkpoints),
+> 005 (bestiário, Boitatá e Mula-sem-cabeça, e EPIs) e 006 (mapa-múndi) implementadas.
+> - **Mapa-múndi:**
+>   - dois mundos (Campus e Cerrado; Serra e Mata Atlântica, ainda em construção);
+>   - Romário anda só pelos caminhos revelados, com escolha nas bifurcações;
+>   - concluir uma fase revela novos caminhos com piquetes, e a RN alternativa da 1-4 abre um bônus;
+>   - base de campo: opções, EPIs e bestiário, glossário, tutorial, exportar e importar o save.
+> - **Fases de teste:** plataforma, nivelamento, abismo, travessia longa (com RN intermediária), bestiário e bônus.
 > - **Nivelamento geométrico:** miras que se alternam, Lagartonho montando o nível no ponto médio, leituras
 >   simuladas com erros, fechamento na RN final com tolerância n·√k e caderneta em CSV.
 > - **Abismos:** fita zebrada; bastão com prisma arremessado para a zona-alvo e estação total sobre o último PM,
@@ -26,7 +31,7 @@ trigonometric leveling.* [English below](#english).
 >   - fichas de EPIs e de criaturas, com ícones e silhuetas das ainda não encontradas.
 > - **Arte:** pixel art de 16 bits própria (cerrado, obra e topografia).
 >
-> Próxima etapa: spec 006 (mapa-múndi).
+> Próxima etapa: spec 007 (campanha: fases dos dois mundos).
 > Desenvolvimento orientado por specs com [GitHub Spec Kit](https://github.github.com/spec-kit/).
 >
 > **Jogar**: <https://kauevestena.github.io/str/> (publicado pelo GitHub Actions a cada merge na `main`).
@@ -108,6 +113,12 @@ Para ir direto a uma fase, use `?fase=<id>`:
 Controles padrão: setas/WASD movem, Z/Espaço pula, X/Shift corre, C instala/troca, Esc/Enter pausa
 (remapeáveis em Opções; nunca com Ctrl/Alt/Cmd). Gamepad: direcional, A pula, B/X corre, Y instala, Start pausa.
 
+Mapa-múndi (spec 006): setas/WASD (ou direcional) andam pelos caminhos revelados; numa bifurcação, aperte a seta
+do ramo desejado (as diagonais valem). Z/Espaço/Enter entra na fase do nó (no Speedrun, abre a dificuldade); Esc, X ou o
+botão "Base de campo" abrem a base. No toque ou com o mouse, toque no ponto vizinho para ir até ele e no ponto onde
+Romário está para entrar. A base reúne opções, EPIs e bestiário, glossário, tutorial, exportar e importar o save
+(arquivo JSON, sem servidor), as fases de teste e reiniciar o save. Importar substitui só o save aberto.
+
 Nivelamento: leve a mira até a faixa ciano e aperte C (Y no controle) para fincá-la como vante. Pare antes de
 instalar, para a mira não ficar inclinada. A última mira vai sobre a RN final, com a bandeira.
 
@@ -131,13 +142,13 @@ Bestiário (spec 005, só no Speedrun Difícil):
 - **Sem pisão:** saúvas, pernilongos, marimbondos, o Boitatá (serpente de fogo ondulante) e a Mula-sem-cabeça (investidas) não podem ser pisados.
 - **Saci:** passe por ele em disparada para desfazer o redemoinho antes que ele mexa na mira de ré.
 - **Caixas de equipamento:** mostram "X: abrir" quando Romário está perto; abrem com X (botão de ação) e dão perneira, luvas de raspa ou repelente.
-- **Fichas:** em "EPIs e bestiário", no título, na pausa ou na lista de fases.
+- **Fichas:** em "EPIs e bestiário", no título, na pausa ou na base de campo.
 
 ## Como contribuir (Spec Kit)
 
 As skills do Spec Kit estão em `.claude/skills/` (Claude Code). Fluxo por feature:
 `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement`.
-As specs 001–005 estão implementadas. A próxima é a 006; as specs 006–009 ainda precisam de plano e tarefas.
+As specs 001–006 estão implementadas. A próxima é a 007; as specs 007–009 ainda precisam de plano e tarefas.
 
 ## Pendências / Open questions
 
