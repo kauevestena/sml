@@ -86,6 +86,7 @@ import { TelaResultado } from '../nivelamento/Resultado.ts';
 import type { LinhaCaderneta } from '../../domain/nivelamento/caderneta.ts';
 import { tabelaCaderneta } from '../ui/caderneta.ts';
 import { nomeDaTecla } from './Opcoes.ts';
+import { Passada } from '../render/passada.ts';
 import { camadasCerrado, Parallax } from '../render/parallax.ts';
 import { RenderColapso } from '../render/colapso.ts';
 import { desenharCenario, PROFUNDIDADE, topoDaFase } from '../render/terrenoRenderer.ts';
@@ -153,7 +154,6 @@ function hoje(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
-const CICLO_ANDAR = ['andar1', 'andar2', 'andar1', 'andar3'] as const;
 
 export class CenaFase extends Phaser.Scene {
   private ctx!: Contexto;
@@ -171,6 +171,11 @@ export class CenaFase extends Phaser.Scene {
   private hud!: Hud;
   private laco = new PassoFixo();
   private anterior = { x: 0, y: 0 };
+  /** Rolagem da câmera no passo anterior, para interpolar junto com Romário (sem tremido de 1 px). */
+  private camAnterior = { x: 0, y: 0 };
+  /** Rolagem efetivamente aplicada (inteira) no último quadro desenhado. */
+  private rolagem = { x: 0, y: 0 };
+  private passada = new Passada();
   private quadros = 0;
   private quadroAnimacao = 0;
   private reaparecerEm = 0;
@@ -263,6 +268,7 @@ export class CenaFase extends Phaser.Scene {
     this.resultado = null;
     this.encerrada = false;
     this.laco = new PassoFixo();
+    this.passada = new Passada();
     this.quadros = 0;
     this.quadroAnimacao = 0;
     this.reaparecerEm = 0;
@@ -340,11 +346,11 @@ export class CenaFase extends Phaser.Scene {
       larguraMundo: larguraPx,
       alturaMundo: alturaPx,
     });
-    this.camera.centralizar(this.alvoCamera());
-    this.aplicarCamera();
-    this.fundo = new Parallax(this, camadasCerrado(Math.round(this.jogador.y / SUB - this.camera.scrollY)));
-    this.fundo.referencia(this.camera.scrollY);
-    this.fundo.atualizar(this.camera.scrollX, this.camera.scrollY, 0);
+    this.centralizarCamera();
+    this.desenharJogador(0);
+    this.fundo = new Parallax(this, camadasCerrado(Math.round(this.jogador.y / SUB - this.rolagem.y)));
+    this.fundo.referencia(this.rolagem.y);
+    this.fundo.atualizar(this.rolagem.x, this.rolagem.y, 0);
 
     this.hud = new Hud(this.ctx, disp?.raizHtml ?? null);
     // Levantamento (specs 002 e 003) em toda fase com nivelamento; fases só de plataforma declaram "nivelamento": false.
@@ -463,18 +469,19 @@ export class CenaFase extends Phaser.Scene {
       this.atualizarStatus();
       return;
     }
-    const alfa = this.laco.avancar(delta, () => this.passoFixo());
-    const x = this.anterior.x + (this.jogador.x - this.anterior.x) * alfa;
-    const y = this.anterior.y + (this.jogador.y - this.anterior.y) * alfa;
-    this.sprite.setPosition(Math.round(x / SUB), Math.round(y / SUB));
+    const alfa = this.laco.avancar(delta, () => {
+      this.camAnterior = { x: this.camera.scrollX, y: this.camera.scrollY };
+      this.passoFixo();
+      // A câmera anda no mesmo passo fixo da física (suavização igual em 60, 120 ou 144 Hz).
+      this.camera.atualizar(this.alvoCamera());
+    });
+    this.desenharJogador(alfa);
     this.sprite.setFlipX(this.jogador.direcao < 0);
     this.sprite.setFrame(this.quadroDoSprite());
     this.desenharEPI();
     this.controleCriaturas?.atualizar(this.criaturas, delta);
-    this.camera.atualizar(this.alvoCamera());
-    this.aplicarCamera();
     this.etiquetarCaixa();
-    this.fundo.atualizar(this.camera.scrollX, this.camera.scrollY, delta);
+    this.fundo.atualizar(this.rolagem.x, this.rolagem.y, delta);
     if (this.controle) {
       const cam = this.cameras.main;
       this.controle.atualizar(this.jogador, this.sprite.x, this.sprite.y, delta, cam.scrollX, cam.scrollY);
@@ -584,6 +591,8 @@ export class CenaFase extends Phaser.Scene {
     }
     this.quadros++;
     this.quadroAnimacao++;
+    this.passada.avancar(this.jogador.estado, this.jogador.vx / SUB);
+    if (this.quadrosDeDano > 0) this.quadrosDeDano--;
     if (!this.terminou) this.tempoS += DT;
     this.efeitos(eventos);
     this.recolherPiquetes();
@@ -622,7 +631,7 @@ export class CenaFase extends Phaser.Scene {
       // Com levantamento, reaparece sobre o último PM (a medição continua válida); senão, no início.
       reposicionar(this.jogador, this.fase.mundo, this.controle?.xRespawnM ?? this.fase.def.inicio.xRomario);
       this.anterior = { x: this.jogador.x, y: this.jogador.y };
-      this.camera.centralizar(this.alvoCamera());
+      this.centralizarCamera();
     }
 
     const rnFinal = this.fase.def.rns.find((r) => r.tipo === 'final');
@@ -1222,11 +1231,7 @@ export class CenaFase extends Phaser.Scene {
 
   private quadroDoSprite(): string {
     const j = this.jogador;
-    const q = this.quadroAnimacao;
-    if (this.quadrosDeDano > 0) {
-      this.quadrosDeDano--;
-      return 'dano';
-    }
+    if (this.quadrosDeDano > 0) return 'dano';
     // Poses do levantamento (FR-002): arremessando o bastão e fincando a mira (parado, durante o lance).
     const estado = this.controle?.estado;
     if (estado === 'mirando' || estado === 'voando') return 'arremessar';
@@ -1241,9 +1246,9 @@ export class CenaFase extends Phaser.Scene {
       case 'parado':
         return this.fimAvisado ? 'comemorar' : 'parado';
       case 'disparada':
-        return `disparada${1 + (Math.floor(q / 3) % 3)}`;
+        return this.passada.quadroDisparada;
       default:
-        return CICLO_ANDAR[Math.floor(q / (j.estado === 'correndo' ? 5 : 8)) % CICLO_ANDAR.length]!;
+        return this.passada.quadroAndar;
     }
   }
 
@@ -1294,8 +1299,27 @@ export class CenaFase extends Phaser.Scene {
     };
   }
 
-  private aplicarCamera(): void {
-    this.cameras.main.setScroll(Math.round(this.camera.scrollX), Math.round(this.camera.scrollY));
+  /** Centraliza a câmera no alvo (início, reaparecimento) sem interpolar a partir da posição antiga. */
+  private centralizarCamera(): void {
+    this.camera.centralizar(this.alvoCamera());
+    this.camAnterior = { x: this.camera.scrollX, y: this.camera.scrollY };
+  }
+
+  /**
+   * Posiciona Romário e a câmera interpolados com o mesmo fator do passo fixo. A câmera é arredondada para o
+   * pixel e Romário é posto a partir dela pela diferença arredondada: assim, quando a câmera o acompanha, ele
+   * fica parado na tela e o cenário rola em pixels inteiros, sem o vaivém de 1 px de arredondamentos separados.
+   */
+  private desenharJogador(alfa: number): void {
+    const x = (this.anterior.x + (this.jogador.x - this.anterior.x) * alfa) / SUB;
+    const y = (this.anterior.y + (this.jogador.y - this.anterior.y) * alfa) / SUB;
+    const cx = this.camAnterior.x + (this.camera.scrollX - this.camAnterior.x) * alfa;
+    const cy = this.camAnterior.y + (this.camera.scrollY - this.camAnterior.y) * alfa;
+    const rx = Math.round(cx);
+    const ry = Math.round(cy);
+    this.rolagem = { x: rx, y: ry };
+    this.cameras.main.setScroll(rx, ry);
+    this.sprite.setPosition(rx + Math.round(x - cx), ry + Math.round(y - cy));
   }
 
   private pausar(motivo = '', origem = 'acao'): void {

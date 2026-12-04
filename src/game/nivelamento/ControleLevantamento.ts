@@ -36,6 +36,7 @@ import { PRISMA_PX } from '../arte/topografia.ts';
 import { substituir } from '../arte/texturas.ts';
 import type { TopoDe } from '../arte/terreno.ts';
 import { PROFUNDIDADE } from '../render/terrenoRenderer.ts';
+import { seguirAlvo, type EstadoSeguidor } from '../render/seguidor.ts';
 import type { Hud } from '../scenes/Hud.ts';
 import { el } from '../ui/overlay.ts';
 import { estrelasTexto } from '../ui/tempo.ts';
@@ -128,6 +129,8 @@ export class ControleLevantamento {
   private previsto: Trajetoria | null = null;
   private voo: { t: Trajetoria; i: number } | null = null;
   private pulando = false;
+  /** Velocidade do auxiliar ao acompanhar o topógrafo (aceleração e frenagem suaves). */
+  private readonly seguidor: EstadoSeguidor = { x: 0, v: 0, andando: false };
   private ultimoJogador: EstadoJogador | null = null;
   /** Onde está a estação total no trigonométrico (ponto protegido enquanto mede — spec 004). */
   private xEstacaoM = 0;
@@ -540,11 +543,12 @@ export class ControleLevantamento {
 
   private correrLagarto(destino: number, aoChegar: () => void): void {
     const dist = Math.abs(destino - this.lagarto.x);
-    this.lagarto.setFlipX(destino < this.lagarto.x).play(`${this.auxiliar}-correr`);
+    this.correrAnimado().setFlipX(destino < this.lagarto.x);
     this.cena.tweens.add({
       targets: this.lagarto,
       x: destino,
       duration: duracaoLagartoS(dist) * 1000,
+      ease: 'Sine.easeInOut',
       onUpdate: () => this.lagarto.setY(this.yChao(this.lagarto.x) + 1),
       onComplete: aoChegar,
     });
@@ -564,11 +568,12 @@ export class ControleLevantamento {
     const xn = this.xPx(lance.xNivel);
     const destino = xn - 9;
     const dist = Math.abs(destino - this.lagarto.x);
-    this.lagarto.setFlipX(destino < this.lagarto.x).play(`${this.auxiliar}-correr`);
+    this.correrAnimado().setFlipX(destino < this.lagarto.x);
     cena.tweens.add({
       targets: this.lagarto,
       x: destino,
       duration: duracaoLagartoS(dist) * 1000,
+      ease: 'Sine.easeInOut',
       onUpdate: () => this.lagarto.setY(this.yChao(this.lagarto.x)),
       onComplete: () => {
         // Monta o nível (agachado, com o tripé à frente) e então se levanta para ler a mira.
@@ -971,6 +976,8 @@ export class ControleLevantamento {
 
   private saltar(destino: number): void {
     this.pulando = true;
+    this.seguidor.v = 0;
+    this.seguidor.andando = false;
     const x0 = this.lagarto.x;
     const y0 = this.lagarto.y;
     const y1 = this.yChao(destino) + 1;
@@ -994,15 +1001,30 @@ export class ControleLevantamento {
     });
   }
 
+  /** Inicia a corrida animada em ritmo normal (trajetos com tween); zera a velocidade de acompanhamento. */
+  private correrAnimado(): Phaser.GameObjects.Sprite {
+    this.seguidor.v = 0;
+    this.seguidor.andando = false;
+    this.lagarto.anims.timeScale = 1;
+    return this.lagarto.play(`${this.auxiliar}-correr`, true);
+  }
+
+  /** Acompanha o alvo com aceleração e frenagem suaves; o ritmo das patas segue a velocidade. */
   private andarLagarto(alvo: number, deltaMs: number): void {
-    const dx = alvo - this.lagarto.x;
-    if (Math.abs(dx) > 600) this.lagarto.x = alvo;
-    else if (Math.abs(dx) > 3) {
-      const passo =
-        Math.sign(dx) * Math.min(Math.abs(dx), Math.max(1.5, Math.abs(dx) * 0.08) * (deltaMs / 16.67));
-      this.lagarto.x += passo;
-      this.lagarto.setFlipX(dx < 0);
+    const s = this.seguidor;
+    if (Math.abs(alvo - this.lagarto.x) > 600) {
+      this.lagarto.x = alvo;
+      s.v = 0;
+      s.andando = false;
+    }
+    s.x = this.lagarto.x;
+    seguirAlvo(s, alvo, deltaMs / (1000 / 60));
+    this.lagarto.x = s.x;
+    const vel = Math.abs(s.v);
+    if (vel > 0.1) {
+      if (vel > 0.3) this.lagarto.setFlipX(s.v < 0);
       if (!this.lagarto.anims.isPlaying) this.lagarto.play(`${this.auxiliar}-correr`);
+      this.lagarto.anims.timeScale = Math.min(2.2, Math.max(0.45, vel / 1.6));
     } else if (this.lagarto.anims.isPlaying) {
       this.lagarto.stop().setFrame('correr1');
     }
