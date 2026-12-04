@@ -890,3 +890,138 @@ body.com-toque .toque:not([hidden]) {
 .mapa-botao-base:hover {
   color: var(--laranja-claro);
 }
+
+/* Disputa em tela dividida (spec 009): cada pista é uma caixa sobre a sua metade do canvas. A pista 1 leva moldura
+   contínua e a 2 tracejada, mais o selo J1/J2: a identificação nunca depende só de cor (Princípio VII). */
+.pistas {
+  pointer-events: none;
+}
+
+.pista {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pista::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.pista-1::after {
+  border: calc(var(--u) * 2) solid #ffd23a;
+}
+
+.pista-2::after {
+  border: calc(var(--u) * 2) dashed #6ad0ff;
+}
+
+.pista-selo {
+  position: absolute;
+  left: calc(var(--u) * 6);
+  bottom: calc(var(--u) * 6);
+  z-index: 1;
+  padding: calc(var(--u) * 1) calc(var(--u) * 4);
+  font-size: calc(var(--u) * 7);
+  font-weight: 700;
+  color: #fff;
+  background: rgba(12, 8, 28, 0.75);
+  text-shadow: var(--contorno);
+}
+
+.pista-1 .pista-selo {
+  border: calc(var(--u) * 1) solid #ffd23a;
+}
+
+.pista-2 .pista-selo {
+  border: calc(var(--u) * 1) dashed #6ad0ff;
+}
+
+.pista .hud-levantamento {
+  max-width: calc(var(--u) * 110);
+}
+
+.tela-contagem {
+  pointer-events: none;
+  background: none;
+}
+
+.contagem-numero {
+  font-size: calc(var(--u) * 48);
+  font-weight: 700;
+  color: var(--laranja-claro);
+  text-shadow: var(--contorno-sombra);
+}
+
+/* Lobby: mais compacto que os outros menus (são onze linhas e as dicas de dispositivo). */
+.menu-disputa {
+  padding: calc(var(--u) * 4) calc(var(--u) * 8);
+  font-size: calc(var(--u) * 7);
+}
+
+.menu-disputa .menu-titulo {
+  font-size: calc(var(--u) * 10);
+}
+
+.menu-disputa .menu-itens {
+  margin: calc(var(--u) * 2) 0;
+  text-align: left;
+}
+
+.menu-disputa .menu-item {
+  display: block;
+  text-align: left;
+}
+
+.menu-disputa .menu-item-detalhe {
+  display: block;
+  font-size: calc(var(--u) * 5);
+  color: #c9c3e8;
+}
+
+.menu-disputa .menu-subtitulo,
+.menu-disputa .menu-rodape {
+  font-size: calc(var(--u) * 6);
+}
+
+.menu-disputa .menu-rodape {
+  color: #ffd23a;
+}
+
+.disputa-tabela {
+  margin: calc(var(--u) * 3) auto;
+  border-collapse: collapse;
+  font-size: calc(var(--u) * 7);
+}
+
+.disputa-tabela th,
+.disputa-tabela td {
+  padding: calc(var(--u) * 1) calc(var(--u) * 5);
+  text-align: center;
+}
+
+.disputa-tabela .linha-rotulo {
+  text-align: left;
+  color: var(--laranja-claro);
+}
+
+.disputa-tabela .vencedor {
+  font-weight: 700;
+  color: #8fe06a;
+}
+
+.disputa-vencedor.vence-P1 {
+  color: #ffd23a;
+}
+
+.disputa-vencedor.vence-P2 {
+  color: #6ad0ff;
+}
+
+.disputa-vencedor.vence-empate,
+.disputa-vencedor.vence-semVencedor {
+  color: var(--creme);
+}

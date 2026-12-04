@@ -76,6 +76,8 @@ export interface OpcoesControle {
   readonly nomeTeclaInstalar: () => string;
   /** Efeito sonoro (spec 008, FR-016): instalar, recusada, fita, secao. */
   readonly som?: (nome: string) => void;
+  /** Auxiliar da pista (spec 009, FR-012): Lagartonho (padrão) ou Teiúzito, com a mesma função e animações. */
+  readonly auxiliar?: 'lagartonho' | 'teiuzito';
 }
 
 const LUNETA_PX = 24;
@@ -100,6 +102,7 @@ export class ControleLevantamento {
   private readonly miras = new Map<IdMira, Phaser.GameObjects.Image>();
   private readonly aljava: Phaser.GameObjects.Image;
   private readonly lagarto: Phaser.GameObjects.Sprite;
+  private readonly auxiliar: 'lagartonho' | 'teiuzito';
   private readonly linha: Phaser.GameObjects.Graphics;
   private faixa: Phaser.GameObjects.Image | null = null;
   private tripe: Phaser.GameObjects.Image | null = null;
@@ -133,6 +136,7 @@ export class ControleLevantamento {
     this.cena = cena;
     this.fase = fase;
     this.op = op;
+    this.auxiliar = op.auxiliar ?? 'lagartonho';
     const ini = this.lev.cfg.rnInicial;
     this.linha = cena.add.graphics().setDepth(PROFUNDIDADE.jogador + 1);
     this.trajeto = cena.add.graphics().setDepth(PROFUNDIDADE.jogador + 1);
@@ -156,7 +160,7 @@ export class ControleLevantamento {
     this.aljava = cena.add.image(0, 0, 'mira-aljava').setDepth(PROFUNDIDADE.jogador - 1);
     const xL = this.xPx(ini.x) - 24;
     this.lagarto = cena.add
-      .sprite(xL, this.yChao(xL), 'lagartonho', 'correr1')
+      .sprite(xL, this.yChao(xL), this.auxiliar, 'correr1')
       .setOrigin(0.5, 1)
       .setDepth(PROFUNDIDADE.jogador - 2);
     this.plantarMira(this.lev.re.miraId, this.lev.re.x, 0);
@@ -250,6 +254,7 @@ export class ControleLevantamento {
         rn: this.lev.cfg.rnFinal.id,
         fonte: fontes[regra as RegraFaixa] ?? '',
         tecla: this.op.nomeTeclaInstalar(),
+        auxiliar: t(`personagem.${this.auxiliar}`),
       }),
       4500,
     );
@@ -265,7 +270,13 @@ export class ControleLevantamento {
     this.angulo = P.anguloInicialGraus;
     this.faixa?.setVisible(false);
     this.desenharZona();
-    this.op.hud.avisar(t('nivel.trocaPrisma', { tecla: this.op.nomeTeclaInstalar() }), 7000);
+    this.op.hud.avisar(
+      t('nivel.trocaPrisma', {
+        tecla: this.op.nomeTeclaInstalar(),
+        auxiliar: t(`personagem.${this.auxiliar}`),
+      }),
+      7000,
+    );
     // Lagartonho leva a estação total ao último PM (a mira de lá fica guardada até o fim da medição).
     this.xEstacaoM = this.lev.re.x;
     const xPm = this.xPx(this.lev.re.x);
@@ -519,16 +530,17 @@ export class ControleLevantamento {
     const px = (i: { x0: number; x1: number }) => ({ x0: this.xPx(i.x0), x1: this.xPx(i.x1) });
     const recorte = pintarFaixa(this.op.topoDe, zona.intervalos.map(px), zona.motivos.map(px), COR_ZONA);
     if (!recorte) return;
-    substituir(this.cena, 'zona-alvo', recorte.img);
+    const chave = `${this.cena.scene.key}:zona-alvo`;
+    substituir(this.cena, chave, recorte.img);
     this.zona = this.cena.add
-      .image(recorte.x, recorte.y, 'zona-alvo')
+      .image(recorte.x, recorte.y, chave)
       .setOrigin(0, 0)
       .setDepth(PROFUNDIDADE.terreno + 1);
   }
 
   private correrLagarto(destino: number, aoChegar: () => void): void {
     const dist = Math.abs(destino - this.lagarto.x);
-    this.lagarto.setFlipX(destino < this.lagarto.x).play('lagartonho-correr');
+    this.lagarto.setFlipX(destino < this.lagarto.x).play(`${this.auxiliar}-correr`);
     this.cena.tweens.add({
       targets: this.lagarto,
       x: destino,
@@ -552,7 +564,7 @@ export class ControleLevantamento {
     const xn = this.xPx(lance.xNivel);
     const destino = xn - 9;
     const dist = Math.abs(destino - this.lagarto.x);
-    this.lagarto.setFlipX(destino < this.lagarto.x).play('lagartonho-correr');
+    this.lagarto.setFlipX(destino < this.lagarto.x).play(`${this.auxiliar}-correr`);
     cena.tweens.add({
       targets: this.lagarto,
       x: destino,
@@ -775,7 +787,7 @@ export class ControleLevantamento {
     this.faixa?.destroy();
     this.faixa = null;
     if (!recorte) return;
-    const chave = `faixa-${++this.versaoFaixa % 2}`;
+    const chave = `${this.cena.scene.key}:faixa-${++this.versaoFaixa % 2}`;
     substituir(this.cena, chave, recorte.img);
     this.faixa = this.cena.add
       .image(recorte.x, recorte.y, chave)
@@ -990,7 +1002,7 @@ export class ControleLevantamento {
         Math.sign(dx) * Math.min(Math.abs(dx), Math.max(1.5, Math.abs(dx) * 0.08) * (deltaMs / 16.67));
       this.lagarto.x += passo;
       this.lagarto.setFlipX(dx < 0);
-      if (!this.lagarto.anims.isPlaying) this.lagarto.play('lagartonho-correr');
+      if (!this.lagarto.anims.isPlaying) this.lagarto.play(`${this.auxiliar}-correr`);
     } else if (this.lagarto.anims.isPlaying) {
       this.lagarto.stop().setFrame('correr1');
     }

@@ -11,6 +11,7 @@ import { emblema } from '../arte/objetos.ts';
 import { paraCanvas, registrar } from '../arte/texturas.ts';
 import { CHAVE_CONTEXTO, type Contexto } from '../contexto.ts';
 import { camadasCerrado, Parallax } from '../render/parallax.ts';
+import { disputaSuportada } from '../disputa/suporte.ts';
 import { el } from '../ui/overlay.ts';
 import { conteudoBestiario } from '../ui/bestiario.ts';
 import { Menu } from '../ui/menu.ts';
@@ -79,6 +80,10 @@ export class CenaTitulo extends Phaser.Scene {
       [
         item('treinamento'),
         item('speedrun'),
+        // Disputa em tela dividida (spec 009): precisa de teclado ou controle, então some em aparelhos só de toque.
+        ...(disputaSuportada()
+          ? [{ rotulo: () => t('menu.disputa'), acao: () => this.scene.start('Disputa') }]
+          : []),
         { rotulo: () => t('menu.bestiario'), acao: () => this.abrirBestiario(ctx) },
         {
           rotulo: () => t('menu.opcoes'),
