@@ -76,7 +76,7 @@ test('nivelamento: recusa com motivo, lances, caderneta na pausa, fechamento e C
   page.on('pageerror', (e) => erros.push(e.message));
   await page.goto('./?e2e=1&fase=teste-002&semente=42');
   await page.waitForFunction(
-    () => (window as unknown as Janela).__STR__.levantamento?.()?.estado === 'livre',
+    () => (window as unknown as Janela).__STR__?.levantamento?.()?.estado === 'livre',
   );
   const inicio = await lev(page);
   expect(inicio).toMatchObject({ lances: 0, aljava: 2 });

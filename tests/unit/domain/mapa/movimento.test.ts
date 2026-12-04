@@ -59,8 +59,8 @@ describe('nó de passagem não para (research §3)', () => {
 
 describe('toque ou clique (edge case)', () => {
   const reveladas = arestasReveladas(mapa, {
-    concluidas: ['teste-001', 'teste-002'],
-    saidas: ['teste-001:final', 'teste-002:final'],
+    concluidas: ['1-1', '1-2'],
+    saidas: ['1-1:final', '1-2:final'],
   });
 
   it('toque num vizinho desbloqueado manda andar até ele', () => {

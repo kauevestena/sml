@@ -31,7 +31,9 @@ trigonometric leveling.* [English below](#english).
 >   - fichas de EPIs e de criaturas, com ícones e silhuetas das ainda não encontradas.
 > - **Arte:** pixel art de 16 bits própria (cerrado, obra e topografia).
 >
-> Próxima etapa: spec 007 (campanha: fases dos dois mundos).
+> - **Campanha:** 12 fases nos dois mundos (cerrado e serra), com bônus, abismos, obstruções de visada e RN alternativa.
+>
+> Próxima etapa: spec 008 (identidade visual e áudio).
 > Desenvolvimento orientado por specs com [GitHub Spec Kit](https://github.github.com/spec-kit/).
 >
 > **Jogar**: <https://kauevestena.github.io/str/> (publicado pelo GitHub Actions a cada merge na `main`).
@@ -148,7 +150,7 @@ Bestiário (spec 005, só no Speedrun Difícil):
 
 As skills do Spec Kit estão em `.claude/skills/` (Claude Code). Fluxo por feature:
 `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement`.
-As specs 001–006 estão implementadas. A próxima é a 007; as specs 007–009 ainda precisam de plano e tarefas.
+As specs 001–007 estão implementadas (playtests SC-002/SC-004 da 007 ficam para o autor). A próxima é a 008; as specs 008–009 ainda precisam de plano e tarefas. Para criar fases, veja o [guia](docs/guia-fases.md).
 
 ## Pendências / Open questions
 

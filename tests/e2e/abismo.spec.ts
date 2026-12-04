@@ -80,7 +80,7 @@ test('abismo: fita, troca para o prisma, arremesso, medição, travessia e cader
   page.on('pageerror', (e) => erros.push(e.message));
   await page.goto('./?e2e=1&fase=teste-003&semente=42');
   await page.waitForFunction(
-    () => (window as unknown as Janela).__STR__.levantamento?.()?.estado === 'livre',
+    () => (window as unknown as Janela).__STR__?.levantamento?.()?.estado === 'livre',
   );
   expect((await lev(page)).fitasAtivas).toEqual(['abismo-1']);
 

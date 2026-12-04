@@ -148,3 +148,15 @@ Luizão e Teiúzito; ideal com controle, mas jogável com 2 no teclado. Resposta
 Parâmetros de pontuação (pesos, `f`, penalidades, janelas) são **parâmetros de jogo**, a calibrar por playtest.
 Fora de escopo: desafiante CPU/fantasma, online, mais de 2 jogadores, melhor de N.
 
+
+### Spec 007 (campanha de 12 fases) — 2026-12-04
+
+| Tema | Decisão | Por quê |
+|---|---|---|
+| RN alternativa | Fica na **1-4** e na **2-4** (e não na 1-5/2-5 da tabela da spec). | O grafo da 006 já liga 1-4→1-B e 2-4→2-B; manter o grafo evita remendar o mapa e os saves. |
+| Prelúdios suaves | As fases íngremes (2-1, 2-4, 2-B) começam com um trecho de greide baixo. | Garante a extensão ≥ 200 m (FR-006) e a margem ≥ 20 % no Difícil (004 SC-002): a frente de colapso é mais rápida que uma subida de 25 %. |
+| Greide da 2-4 | Pico de 25 % sem RN intermediária. | Com RN-M, a seção encurtada cairia na margem do Difícil. |
+| Obstruções (2-3, 2-5) | Rochas/construções de ~1,1 m sobre rampas de subida. | Acima de ~1 m, o chão do nível não tem linha de visada (a mira de ré fica a 1,5 m e a folga mínima é 0,5 m). |
+| Bônus | Têm caixa e piquetes, mas nenhuma criatura. | Desafio de precisão (1-B) e de velocidade (2-B); os inimigos descaracterizariam. |
+| Fases de teste | Continuam na base de campo; saves antigos que citam `teste-00x` não são migrados. | O mapa agora usa os ids reais; os saves de teste eram provisórios. |
+| Avisos do validador | Tédio (> 15 s de caminhada sem decisão) e tempo mínimo fora de 25–180 s avisam sem reprovar; a paridade aparece como informação ("mínimo ímpar"). | O mínimo ímpar não é erro: o jogador completa com um lance a mais. |
