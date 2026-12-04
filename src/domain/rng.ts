@@ -44,3 +44,14 @@ export function criarRng(semente: number): Rng {
     },
   };
 }
+
+/** Mistura de 32 bits (finalizador do MurmurHash3) de dois inteiros. */
+export function misturarSementes(a: number, b: number): number {
+  let h = (Math.imul(a | 0, 0x9e3779b1) ^ Math.imul((b | 0) + 0x7f4a7c15, 0x85ebca6b)) >>> 0;
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x85ebca6b) >>> 0;
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35) >>> 0;
+  h ^= h >>> 16;
+  return h >>> 0;
+}

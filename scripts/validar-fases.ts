@@ -20,6 +20,10 @@ import esquemaMusica from '../specs/008-identidade-visual-audio/contracts/musica
 import esquemaEfeitos from '../specs/008-identidade-visual-audio/contracts/efeitos.schema.json' with { type: 'json' };
 import { carregarEfeitos } from '../src/domain/audio/efeitos.ts';
 import { carregarPartitura } from '../src/domain/audio/partitura.ts';
+import esquemaVersus from '../specs/009-versus-tela-dividida/contracts/versus.schema.json' with { type: 'json' };
+import arquivoVersus from '../public/data/versus.json' with { type: 'json' };
+import { carregarVersus } from '../src/domain/versus/parametros.ts';
+import { tempoReferenciaS } from '../src/domain/versus/referencia.ts';
 import { existsSync } from 'node:fs';
 import { carregarFase, type FaseCarregada } from '../src/domain/fase/carregarFase.ts';
 import { Levantamento } from '../src/domain/nivelamento/levantamento.ts';
@@ -84,6 +88,15 @@ const emObras = mapa.nos.filter((n) => n.tipo === 'fase' && !n.fase).length;
 console.log(
   `✔ public/data/mapa.json — ${mapa.nos.length} nós, ${mapa.arestas.length} caminhos, ${emObras} fase(s) em construção`,
 );
+// Disputa em tela dividida (spec 009, FR-016): esquema e parâmetros; t_ref conferido por fase abaixo.
+const validarVersus = ajv.compile(esquemaVersus);
+if (!validarVersus(arquivoVersus)) {
+  console.error(`✘ public/data/versus.json: ${JSON.stringify(validarVersus.errors)}`);
+  process.exit(1);
+}
+carregarVersus(arquivoVersus);
+console.log('✔ public/data/versus.json');
+
 // Trilha e efeitos (spec 008, FR-011): esquema e carregadores do domínio.
 const DIR_MUSICA = 'public/data/musica';
 const validarMusica = ajv.compile(esquemaMusica);
@@ -194,6 +207,14 @@ function conferirConclusao(fase: FaseCarregada, regras: Regras, aviso: (m: strin
   return `nivelável em ${lances} lance(s)${paridade}${trig ? ` (${trig} trigonométrico(s))` : ''}${porSecao} pelo caminho guloso`;
 }
 
+/** t_ref da disputa (spec 009 FR-006): definido e finito nas três dificuldades. */
+function conferirTRef(fase: FaseCarregada, regras: Regras): string {
+  const partes = DIFICULDADES.map(
+    (d) => `${d} ${tempoReferenciaS(fase, regras, d, modos, V_CORRER_MS).toFixed(0)} s`,
+  );
+  return `t_ref: ${partes.join(', ')}`;
+}
+
 for (const arquivo of readdirSync(DIR).filter((a) => a.endsWith('.json'))) {
   const caminho = `${DIR}/${arquivo}`;
   try {
@@ -208,7 +229,7 @@ for (const arquivo of readdirSync(DIR).filter((a) => a.endsWith('.json'))) {
     const regras = resolverRegras(regrasBase, def.regras);
     const nivelamento =
       def.nivelamento !== false
-        ? ` — ${conferirConclusao(carregada, regras, (m) => avisar(caminho, m))}; ${conferirSpeedrun(carregada, regras, (m) => avisar(caminho, m))}`
+        ? ` — ${conferirConclusao(carregada, regras, (m) => avisar(caminho, m))}; ${conferirSpeedrun(carregada, regras, (m) => avisar(caminho, m))}; ${conferirTRef(carregada, regras)}`
         : '';
     console.log(
       `✔ ${caminho} — ${perfil.trechos.length} trecho(s), ${perfil.lacunas().length} lacuna(s)${nivelamento}`,

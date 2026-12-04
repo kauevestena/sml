@@ -172,3 +172,14 @@ Fora de escopo: desafiante CPU/fantasma, online, mais de 2 jogadores, melhor de 
 | Volumes | Passos de 10 % nas Opções, curva quadrática, 100 % → 0 % (mudo). | Controle simples por teclado/toque, sem slider. |
 | Acessibilidade | Todo efeito tem aviso visual (HUD, poeira, piquete que some); nenhum aviso depende só de som. | Princípio VII e FR-016. |
 | Originalidade | Melodias novas; o "astral de plataforma clássica" só como estilo. Teste às cegas fica para o autor (SC-004). | Princípio III. |
+
+### Spec 009 (disputa em tela dividida) — etapa A, 2026-12-04
+
+| Tema | Decisão | Por quê |
+|---|---|---|
+| Entrega em etapas | A (domínio e dados), B (entrada de 2 jogadores), C (pistas na tela). | A feature é grande; o domínio testado primeiro reduz risco da cena. |
+| Duas pistas | Uma cena Phaser por pista, cada uma com seu contexto (entrada, HUD, sem save). | Reaproveita a `CenaFase` inteira sem separá-la em mundo e apresentação. |
+| Justiça | `Levantamento.erroPorLance`: erro de cada lance derivado de (semente, seção, tentativa, nº do lance). Opcional, desligado no jogo solo. | Perturbar o PM de um jogador (item) não pode mudar o erro do rival; o solo mantém os sorteios de antes. |
+| `t_ref` | Calculado pela corrida de referência na dificuldade escolhida (≈ 50 ms). | Normaliza os pontos entre fases; é o mesmo "fantasma" do `validar-fases`. |
+| Janela final em Precisão | O que resta do limite de segurança (900 s). | A Precisão não tem colapso; o limite evita partidas eternas. |
+| Parâmetros | `versus.json`, todos `tipo jogo`: pesos 0,5/0,5, f = 2, penalidade 10 s, janela 60 s, contagem 3 s, recarga 15 s. | Valores iniciais da spec; a calibrar por playtest. |

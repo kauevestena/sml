@@ -2,7 +2,7 @@
  * Estado do levantamento de uma seção (US1, US2): duas miras que se alternam (a de ré volta à aljava — NBR 13133,
  * 5.17.3), pontos de mudança, faixa válida, lances simulados e fechamento na RN final. Determinístico por semente.
  */
-import { criarRng, type Rng } from '../rng.ts';
+import { criarRng, misturarSementes, type Rng } from '../rng.ts';
 import {
   avaliarVante,
   calcularFaixa,
@@ -53,6 +53,11 @@ export interface ConfigLevantamento {
   readonly miraInicial?: IdMira;
   /** Índice da seção na fase: entra na semente do sorteio (a seção 0 sorteia como antes). */
   readonly secao?: number;
+  /**
+   * Disputa (spec 009, FR-009): os erros de cada lance só dependem de (semente, tentativa, seção, nº do lance),
+   * e não da ordem de consumo do RNG, para que os dois jogadores recebam o mesmo erro por lance.
+   */
+  readonly erroPorLance?: boolean;
   /** RN alternativa antes da RN final (saída secreta — spec 006 FR-003): fechar nela também termina a seção. */
   readonly rnAlternativa?: RNSecao;
 }
@@ -91,6 +96,13 @@ export class Levantamento {
     this.instrumento = sortearErrosInstrumento(criarRng(cfg.semente), cfg.regras);
     this.tentativa = (cfg.tentativa ?? 1) - 1;
     this.reiniciarSecao();
+  }
+
+  /** RNG do sorteio de um lance (`tag` 0) ou da perturbação do PM seguinte (`tag` 1). */
+  private rngDoLance(tag: 0 | 1): Rng {
+    if (!this.cfg.erroPorLance) return this.rng;
+    const base = misturarSementes(this.cfg.semente, (this.cfg.secao ?? 0) * 1000 + this.tentativa);
+    return criarRng(misturarSementes(base, this.proximoNumero * 2 + tag));
   }
 
   /** Recomeça a seção na RN inicial (nova tentativa, novo sorteio dos erros aleatórios). */
@@ -152,7 +164,7 @@ export class Levantamento {
       vante,
       this.instrumento,
       cfg.regras,
-      this.rng,
+      this.rngDoLance(0),
     );
     this.lances.push(lance);
     // A mira de ré volta "magicamente" à aljava; a vante vira a ré do próximo lance, sem sair do lugar.
@@ -207,8 +219,9 @@ export class Levantamento {
     if (this.lances.length === 0) return { ok: false, motivo: 'rn' };
     if (this.re.perturbacaoMm !== 0) return { ok: false, motivo: 'jaPerturbado' };
     const [min, max] = this.cfg.regras.erro.perturbacaoPmMm;
-    const sinal = this.rng.proximo() < 0.5 ? -1 : 1;
-    const mm = Math.round(sinal * this.rng.uniforme(min, max) * 10) / 10;
+    const rng = this.rngDoLance(1);
+    const sinal = rng.proximo() < 0.5 ? -1 : 1;
+    const mm = Math.round(sinal * rng.uniforme(min, max) * 10) / 10;
     // Novo objeto: o lance anterior (em que este ponto foi vante) não muda.
     this.re = { ...this.re, perturbacaoMm: mm };
     return { ok: true, mm };
@@ -283,7 +296,7 @@ export class Levantamento {
       inclinacaoGraus: 0,
       perturbacaoMm: 0,
     };
-    const lance = simularLanceTrig(this.proximoNumero, this.re, vante, cfg.regras, this.rng);
+    const lance = simularLanceTrig(this.proximoNumero, this.re, vante, cfg.regras, this.rngDoLance(0));
     this.lances.push(lance);
     this.aljava = this.re.miraId;
     this.re = vante;

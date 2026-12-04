@@ -164,3 +164,56 @@ describe('levantamento com abismo: nivelamento trigonométrico (spec 003)', () =
     expect(novo().trocarEquipamento(60)).toEqual({ ok: false, regra: 'longeDoAbismo' });
   });
 });
+
+describe('erro por lance (spec 009, FR-009, SC-002)', () => {
+  const com = (erroPorLance: boolean) =>
+    new Levantamento({
+      terreno: { perfil, obstaculos: [], obstrucoes: [] },
+      regras,
+      rnInicial: { id: 'RN-A', x: 10, cota: 100 },
+      rnFinal: { id: 'RN-B', x: 250, cota: 100 },
+      semente: 99,
+      vCorrerPxQ: 2.25,
+      erroPorLance,
+    });
+
+  /** Dois jogadores com o mesmo plano de lances; o segundo é perturbado no meio do caminho. */
+  function jogar(perturbar: boolean, erroPorLance: boolean) {
+    const l = com(erroPorLance);
+    for (const x of [60, 110, 160]) {
+      l.instalar(x, 0, true);
+      if (perturbar && x === 60) l.perturbarRe();
+    }
+    return l.lances.map((lance) => JSON.stringify({ ...lance, re: undefined, vante: undefined }));
+  }
+
+  it('com erroPorLance, perturbar o PM de um jogador não muda os erros dos lances seguintes', () => {
+    expect(jogar(true, true).slice(0, 1)).toEqual(jogar(false, true).slice(0, 1));
+    // Os lances 2 e 3 só diferem pelo erro de perturbação carregado no PM (não pelo sorteio de leitura).
+    const a = com(true);
+    const b = com(true);
+    for (const l of [a, b]) l.instalar(60, 0, true);
+    b.perturbarRe();
+    a.instalar(110, 0, true);
+    b.instalar(110, 0, true);
+    const [la, lb] = [a.lances[1]!, b.lances[1]!];
+    expect(la.tipo).toBe('geometrico');
+    if (la.tipo === 'geometrico' && lb.tipo === 'geometrico') {
+      expect(lb.vante).toEqual(la.vante);
+    }
+  });
+
+  it('sem erroPorLance (jogo solo), perturbar consome o RNG e muda os sorteios seguintes (o motivo da opção)', () => {
+    const a = com(false);
+    const b = com(false);
+    for (const l of [a, b]) l.instalar(60, 0, true);
+    b.perturbarRe();
+    a.instalar(110, 0, true);
+    b.instalar(110, 0, true);
+    const [la, lb] = [a.lances[1]!, b.lances[1]!];
+    expect(lb.tipo === 'geometrico' && la.tipo === 'geometrico' && lb.vante).not.toEqual(
+      la.tipo === 'geometrico' && la.vante,
+    );
+    expect(jogar(false, false)).toEqual(jogar(false, false));
+  });
+});
