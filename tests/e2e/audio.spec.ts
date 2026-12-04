@@ -3,6 +3,7 @@
  * Opções persistem; a fase escolhe a faixa do mundo; a aba oculta suspende o áudio.
  */
 import { expect, test, type Page } from '@playwright/test';
+import { abrirTitulo, esperarCena, passarAbertura } from './apoio.ts';
 
 interface DiagnosticoAudio {
   ativo: boolean;
@@ -24,7 +25,9 @@ test('nada toca antes do gesto; o primeiro toque liga a faixa do título; a aba 
   const erros: string[] = [];
   page.on('pageerror', (e) => erros.push(e.message));
   await page.goto('./?e2e=1');
-  await expect(page.locator('.menu-titulo')).toBeVisible();
+  // A abertura (spec 008 US7) já pede a faixa do título, que espera o primeiro gesto.
+  await esperarCena(page, 'Abertura');
+  await expect(page.locator('.abertura-arte')).toBeVisible();
   expect(await audio(page)).toMatchObject({ ativo: false, faixa: null, pendente: 'titulo' });
 
   await page.keyboard.press('ArrowDown');
@@ -48,7 +51,7 @@ test('nada toca antes do gesto; o primeiro toque liga a faixa do título; a aba 
 });
 
 test('volumes nas Opções: passos de 10 %, persistem e valem para o serviço', async ({ page }) => {
-  await page.goto('./?e2e=1');
+  await abrirTitulo(page);
   await page.getByRole('menuitem', { name: 'Opções' }).click();
   await expect(page.getByRole('menuitem', { name: 'Música: 70 %' })).toBeVisible();
   await page.getByRole('menuitem', { name: 'Música: 70 %' }).click();
@@ -60,6 +63,7 @@ test('volumes nas Opções: passos de 10 %, persistem e valem para o serviço', 
   expect(salvo).toEqual({ musica: 0.8, efeitos: 0.9 });
 
   await page.reload();
+  await passarAbertura(page);
   await page.getByRole('menuitem', { name: 'Opções' }).click();
   await expect(page.getByRole('menuitem', { name: 'Música: 80 %' })).toBeVisible();
   // Passando de 100 % volta a 0 (mudo).

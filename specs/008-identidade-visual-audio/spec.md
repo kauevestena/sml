@@ -142,6 +142,36 @@ Princípio III e contra a lista de elementos de estilo abaixo; e2e do mapa (spec
 6. **Given** o painel do nó (spec 006 FR-004), **Then** ele fica numa faixa com moldura no topo ou na base da tela,
    sem esconder o marco em que Romário está.
 
+### User Story 7 - Tela de abertura com ilustração promocional (Priority: P2)
+
+O autor pediu (2026-12-04) uma **tela de abertura** antes da tela de título, com **Continuar** e **Novo jogo** (este
+com um "Tem certeza?") e uma ilustração em alta resolução no espírito das **artes promocionais** de plataforma
+clássica dos anos 90: Romário animado à esquerda e Lagartonho "durão" à direita (braços cruzados, língua bífida para
+fora, ameaçador sem exagero), **costas com costas**, desenhados com mais volume e detalhe que os sprites. Vale só
+como estilo (Princípio III): fundo chapado, personagens grandes com contorno grosso e sombreamento de cel, logotipo
+com contorno e sombra. O logotipo continua o nosso (FR-006) e o fundo leva curvas de nível, identidade do projeto.
+
+**Why this priority**: é a primeira impressão do jogo e a porta de entrada dos dois saves.
+
+**Independent Test**: captura da abertura com e sem progresso e com o modal aberto, revisada contra o checklist do
+Princípio III; e2e da abertura e do título.
+
+**Acceptance Scenarios**:
+
+1. **Given** o jogo aberto pela URL principal, **Then** a abertura aparece antes do título, com a ilustração (vetorial,
+   nítida em qualquer resolução), o logotipo e os botões; a música do título já toca a partir do primeiro gesto.
+2. **Given** algum save (Treinamento ou Speedrun) com progresso, **Then** "Continuar" vem selecionado, mostra um
+   resumo dos dois saves e leva à tela de título com os dois saves intactos.
+3. **Given** "Novo jogo" com progresso em algum save, **Then** um modal pergunta se o progresso dos **dois** saves
+   pode ser apagado, com "Cancelar" selecionado; Esc/B ou "Cancelar" volta à abertura sem mudar nada; confirmar
+   zera os dois saves e leva ao título.
+4. **Given** nenhum progresso, **Then** só "Novo jogo" aparece, sem modal, e nada é gravado.
+5. **Given** os links diretos (`?fase=`, `?disputa=`) ou "Voltar ao título" de dentro do jogo, **Then** a abertura não
+   aparece (vai-se direto à fase, à disputa ou ao título).
+6. **Given** a ilustração, **Then** Romário usa capacete branco com o emblema, camisa laranja com faixas refletivas,
+   calça azul-marinho (não macacão), botinas e luvas de raspa cor de couro; Lagartonho é um teiú escuro com faixas
+   claras, papo amarelo, colete laranja e capacete, **sem sela** e sem nada que lembre montaria.
+
 ### Edge Cases
 
 - Placeholders (Kenney CC0) em produção: permitidos até a arte final, listados em `ASSETS.md`.
@@ -202,6 +232,19 @@ Princípio III e contra a lista de elementos de estilo abaixo; e2e do mapa (spec
   jogo existente; o checklist do Princípio III MUST ser anexado ao PR (FR-005) e os assets registrados em
   `ASSETS.md` (FR-004).
 - **FR-020**: O mapa MUST manter ≥ 60 fps e o orçamento de download (a arte é gerada no navegador, sem imagens).
+- **FR-021**: A ilustração da abertura (US7) MUST ser **gerada por código** como SVG (`src/game/arte/ilustracao.ts`),
+  determinística, sem texto embutido (textos só nos catálogos de i18n, com texto alternativo traduzido) e com as
+  paletas dos sprites; o módulo pode ser trocado depois por arte encomendada.
+- **FR-022**: A abertura MUST oferecer "Continuar" (só com progresso em algum save; leva ao título com os saves
+  intactos) e "Novo jogo" (zera os **dois** saves e leva ao título). Progresso é fase concluída, saída, recorde,
+  piquete ou vida perdida; posição no mapa e dificuldade lembrada não contam, e sem progresso "Novo jogo" segue ao
+  título sem gravar nada. O bestiário e as preferências (`str.config`, `str.disputa`) MUST NOT ser apagados; saves
+  que já estão no estado inicial não são regravados.
+- **FR-023**: O "Tem certeza?" MUST ser um modal acessível (`role="dialog"`, `aria-modal`), com a opção segura
+  ("Cancelar") primeiro e selecionada, operável por teclado, controle e toque, sem atalhos com Ctrl/Cmd/Alt; só
+  aparece quando há progresso a perder.
+- **FR-024**: Nenhum elemento da abertura MUST reproduzir personagem, logotipo, tipografia ou composição de arte
+  promocional existente; checklist do Princípio III no PR (FR-005) e registro em `ASSETS.md` (FR-004).
 
 ### Key Entities
 
@@ -222,6 +265,8 @@ Princípio III e contra a lista de elementos de estilo abaixo; e2e do mapa (spec
 - **SC-005**: 100 % das faixas e efeitos com autor, licença ("MIT, composição do projeto") e origem em `ASSETS.md`.
 - **SC-006**: Teste às cegas do mapa: < 20 % associam o mapa a um mapa específico de jogo existente, e ≥ 80 % o
   descrevem como "mapa de jogo de plataforma clássico" (estilo reconhecido sem cópia).
+- **SC-007**: Teste às cegas da abertura: < 20 % associam a ilustração a uma arte promocional específica de jogo
+  existente, e ≥ 80 % reconhecem Romário e Lagartonho como os personagens do jogo.
 
 ## Assumptions
 
@@ -229,5 +274,6 @@ Princípio III e contra a lista de elementos de estilo abaixo; e2e do mapa (spec
 - Emblema "S" no capacete mantido (pedido do autor), com forma própria.
 - Luizão e Teiúzito são introduzidos para a disputa (spec 009); no jogo solo (specs 001–007) o protagonista segue
   sendo Romário com Lagartonho.
-- **Status (2026-12-04):** áudio (US4), animações mínimas, contraste e Luizão/Teiúzito (US5) estão implementados;
-  o mapa-múndi de 16 bits (US6, FR-018–FR-020) entra por último; os testes às cegas são do autor — ver `tasks.md`.
+- **Status (2026-12-04):** áudio (US4), animações mínimas, contraste, Luizão/Teiúzito (US5) e o mapa-múndi de 16 bits
+  (US6) estão implementados; a tela de abertura (US7, FR-021–FR-024) entra por último; os testes às cegas são do
+  autor — ver `tasks.md`.

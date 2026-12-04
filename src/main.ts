@@ -19,6 +19,7 @@ import { FonteTeclado } from './game/input/teclado.ts';
 import { FonteTecladoDisputa } from './game/input/tecladoDisputa.ts';
 import { carregarPrefsDisputa, salvarPrefsDisputa } from './persistencia/prefsDisputa.ts';
 import { FonteToque } from './game/input/toque.ts';
+import { CenaAbertura } from './game/scenes/Abertura.ts';
 import { CenaBoot } from './game/scenes/Boot.ts';
 import { CenaDisputa } from './game/scenes/Disputa.ts';
 import { CenaFase } from './game/scenes/FaseTeste.ts';
@@ -104,6 +105,8 @@ const jogo = new Phaser.Game({
   },
   scene: [
     CenaBoot,
+    // Tela de abertura (spec 008 US7) antes do título; os links diretos a pulam.
+    CenaAbertura,
     CenaTitulo,
     CenaMapa,
     CenaFase,

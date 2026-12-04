@@ -3,6 +3,7 @@
  * dois conjuntos impedido, gravação só na chave própria (sem tocar a config geral nem os saves).
  */
 import { expect, test, type Page } from '@playwright/test';
+import { abrirTitulo, passarAbertura } from './apoio.ts';
 
 test.use({ locale: 'pt-BR' });
 
@@ -15,7 +16,7 @@ const prefs = (page: Page) =>
   );
 
 async function abrirTeclasDisputa(page: Page) {
-  await page.goto('./?e2e=1');
+  await abrirTitulo(page);
   await page.getByRole('menuitem', { name: 'Opções' }).click();
   await page.getByRole('menuitem', { name: /Teclas da disputa/ }).click();
 }
@@ -49,6 +50,7 @@ test('P2 remapeia "Pular" sem afetar P1; conflito entre conjuntos é recusado; p
   expect(await page.evaluate(() => localStorage.getItem('str.config'))).toBeNull();
 
   await page.reload();
+  await passarAbertura(page);
   await page.getByRole('menuitem', { name: 'Opções' }).click();
   await page.getByRole('menuitem', { name: /Teclas da disputa/ }).click();
   await expect(page.getByRole('menuitem', { name: 'Jogador 2 · Pular: K' })).toBeVisible();

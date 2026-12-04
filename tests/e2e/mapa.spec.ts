@@ -5,6 +5,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { abrirTitulo } from './apoio.ts';
 
 interface EstadoMapa {
   no: string;
@@ -91,8 +92,7 @@ async function esperarMapa(page: Page, revelacao = true): Promise<void> {
 
 /** Abre o save do título: 0 = Treinamento, 1 = Speedrun (só teclado, o mouse parado não interfere). */
 async function abrirSave(page: Page, indice: 0 | 1, revelacao = true): Promise<void> {
-  await page.goto('./?e2e=1');
-  await page.locator('.menu-item').first().waitFor();
+  await abrirTitulo(page);
   for (let i = 0; i < indice; i++) await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await esperarMapa(page, revelacao);

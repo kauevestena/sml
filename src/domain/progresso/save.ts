@@ -222,3 +222,32 @@ export function resumoSave(save: Save): {
     novo: save.mapa.concluidas.length === 0 && Object.keys(save.recordes).length === 0,
   };
 }
+
+/**
+ * Progresso que "Novo jogo" apagaria (spec 008 US7, FR-022/FR-023): fases concluídas, saídas, recordes, piquetes ou
+ * vidas diferentes das iniciais. Andar no mapa e mudar preferências não contam (nada se perde de fato).
+ */
+export function temProgresso(save: Save, p: ParametrosModos): boolean {
+  return (
+    save.mapa.concluidas.length > 0 ||
+    save.mapa.saidas.length > 0 ||
+    Object.keys(save.recordes).length > 0 ||
+    save.piquetes > 0 ||
+    save.vidas !== p.vidasIniciais
+  );
+}
+
+function iguais(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const ka = Object.keys(a);
+  const kb = Object.keys(b);
+  if (ka.length !== kb.length) return false;
+  return ka.every((k) => iguais((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]));
+}
+
+/** O save está exatamente no estado inicial do seu modo ("Novo jogo" não precisa regravá-lo). */
+export function ehSaveNovo(save: Save, p: ParametrosModos): boolean {
+  return iguais(save, saveNovo(save.tipo, p));
+}

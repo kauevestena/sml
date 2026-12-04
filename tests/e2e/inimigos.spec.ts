@@ -4,6 +4,7 @@
  * (`semColapso`, só no modo e2e) para testar sem pressa.
  */
 import { expect, test, type Page } from '@playwright/test';
+import { abrirTitulo } from './apoio.ts';
 
 interface Sessao {
   vidas: number | null;
@@ -159,7 +160,7 @@ test('o Saci perturba a mira de ré e a caderneta marca "PM perturbado" (US3, FR
 });
 
 test('o Bestiário também abre pelo título, sem fase em andamento', async ({ page }) => {
-  await page.goto('./?e2e=1');
+  await abrirTitulo(page);
   await page.getByRole('menuitem', { name: 'EPIs e bestiário' }).click();
   await expect(page.locator('.bestiario')).toContainText('Perneira');
   await expect(page.locator('.bestiario .ficha-retrato')).toHaveCount(8);

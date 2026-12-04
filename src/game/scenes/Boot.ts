@@ -41,6 +41,6 @@ export class CenaBoot extends Phaser.Scene {
         modo: ehModo(modo) ? modo : 'treinamento',
         dificuldade: ehDificuldade(dificuldade) ? dificuldade : 'facil',
       });
-    else this.scene.start('Titulo');
+    else this.scene.start('Abertura');
   }
 }

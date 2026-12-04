@@ -5,6 +5,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { abrirTitulo } from './apoio.ts';
 
 interface Diagnostico {
   estado: string;
@@ -108,7 +109,7 @@ test('título leva ao lobby; atribui teclado e controles e recusa largar sem os 
     (window as unknown as Janela).__pads = [pad(0), pad(1)];
     navigator.getGamepads = () => (window as unknown as Janela).__pads as unknown as Gamepad[];
   });
-  await page.goto('./?e2e=1');
+  await abrirTitulo(page);
   await page.getByRole('menuitem', { name: 'Disputa (2 jogadores)' }).click();
   await page.waitForFunction(() => (window as unknown as Janela).__STR__?.cena?.() === 'Disputa');
   await expect(page.getByRole('heading', { name: 'Disputa em tela dividida' })).toBeVisible();

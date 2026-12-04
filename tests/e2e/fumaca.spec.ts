@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { abrirTitulo, passarAbertura } from './apoio.ts';
 
 interface Jogador {
   x: number;
@@ -25,6 +26,7 @@ test('título carrega, menu em PT-BR e troca para EN (US1, US3)', async ({ page 
   const erros = coletarErros(page);
   await page.goto('./?e2e=1');
   await expect(page.locator('canvas')).toBeVisible();
+  await passarAbertura(page);
   await expect(page.locator('.menu-titulo')).toHaveText('STR — Super Topógrafo Romário');
   // Spec 004: os dois saves, cada um com o resumo.
   await expect(page.locator('.menu-item').first()).toContainText('Treinamento');
@@ -32,13 +34,14 @@ test('título carrega, menu em PT-BR e troca para EN (US1, US3)', async ({ page 
   await page.getByRole('menuitem', { name: /Idioma/ }).click();
   await expect(page.locator('.menu-item').first()).toContainText('Training');
   await page.reload();
+  await passarAbertura(page);
   await expect(page.locator('.menu-item').first()).toContainText('Training');
   expect(erros).toEqual([]);
 });
 
 test('Enter inicia a fase; Romário anda, corre e pula (US1)', async ({ page }) => {
   const erros = coletarErros(page);
-  await page.goto('./?e2e=1');
+  await abrirTitulo(page);
   // Espera o menu existir antes de apertar Enter (um jogador também só aperta depois de ver o menu).
   await expect(page.locator('.menu-item.ativo')).toBeVisible();
   await page.keyboard.press('Enter');
