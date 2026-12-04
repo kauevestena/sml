@@ -199,6 +199,36 @@ const POSES: Readonly<Record<string, Pose>> = {
     -2,
     -1,
   ),
+  /** Finca a mira: braço da frente esticado à altura do peito, joelhos levemente flexionados (FR-002). */
+  instalar: pose(1, {
+    bracoFrente: { forma: 'frente', x: 11, y: 17 },
+    bracoTras: { forma: 'baixo', x: 8, y: 16 },
+    pernaFrente: { forma: 'frente', x: 11, y: 22 },
+    pernaTras: { forma: 'tras', x: 6, y: 22 },
+  }),
+  /** Arremessa o bastão: braço da frente para o alto, o de trás recolhido, passada aberta. */
+  arremessar: pose(
+    0,
+    {
+      bracoFrente: { forma: 'cima', x: 12, y: 8 },
+      bracoTras: { forma: 'tras', x: 6, y: 15 },
+      pernaFrente: { forma: 'frente', x: 11, y: 22 },
+      pernaTras: { forma: 'tras', x: 6, y: 22 },
+    },
+    1,
+  ),
+  /** Dano: cabeça para trás, braços para o alto, recuo (sem queda nem sangue). */
+  dano: pose(
+    0,
+    {
+      bracoFrente: { forma: 'cima', x: 12, y: 9 },
+      bracoTras: { forma: 'cima', x: 4, y: 9 },
+      pernaFrente: { forma: 'esticada', x: 10, y: 22 },
+      pernaTras: { forma: 'reto', x: 8, y: 22 },
+    },
+    -2,
+    -1,
+  ),
   comemorar: pose(0, {
     bracoFrente: { forma: 'diagonal', x: 14, y: 11 },
     bracoTras: { forma: 'cima', x: 4, y: 9 },

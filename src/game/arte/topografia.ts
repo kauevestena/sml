@@ -144,7 +144,15 @@ const EM_PE = [
   'WKKkk..kkk..',
 ];
 
-export const QUADROS_LAGARTONHO = ['correr1', 'correr2', 'lendo'] as const;
+export const QUADROS_LAGARTONHO = [
+  'correr1',
+  'correr2',
+  'lendo',
+  'montar',
+  'estacao',
+  'saltar',
+  'comemorar',
+] as const;
 export const LARGURA_LAGARTONHO = 40;
 export const ALTURA_LAGARTONHO = 24;
 
@@ -176,11 +184,74 @@ function quadroLendo(): Imagem {
   return q;
 }
 
+/** Pernas do tripé do nível montado pelo teiú (FR-003: montar nível). */
+const TRIPE_MINI = ['..M.M..', '..M.M..', '.M..M..', '.M...M.', 'M....M.', 'M.....M'];
+/** Estação total carregada nas patas da frente (FR-003: montar estação total). */
+const ESTACAO_MINI = ['.gg.', 'BBBB', 'BLlB', 'bbbb', '.gg.'];
+
+/** Agachado, olhando para baixo, com o tripé à frente (montando o nível). */
+function quadroMontar(): Imagem {
+  const q = criarImagem(LARGURA_LAGARTONHO, ALTURA_LAGARTONHO);
+  const base = ALTURA_LAGARTONHO - 1;
+  colar(q, parte(PATAS.reta!), 13, base - 5);
+  colar(q, parte(PATAS.reta!), 22, base - 5);
+  colar(q, parte(CAUDA), 0, base - 8);
+  colar(q, parte(CORPO), 12, base - 10);
+  colar(q, parte(CABECA), 25, base - 10);
+  colar(q, parte(CAPACETE), 26, base - 13);
+  colar(q, parte(TRIPE_MINI), 33, base - 6);
+  return q;
+}
+
+/** Em pé, segurando a estação total diante do corpo. */
+function quadroEstacao(): Imagem {
+  const q = quadroLendo();
+  colar(q, contornar(deMatriz(ESTACAO_MINI, PALETA_NIVEL), CONTORNO), 26, ALTURA_LAGARTONHO - 14);
+  return q;
+}
+
+/** Salto: corpo esticado e erguido, patas abertas para a frente e para trás. */
+function quadroSaltar(): Imagem {
+  const q = criarImagem(LARGURA_LAGARTONHO, ALTURA_LAGARTONHO);
+  const base = ALTURA_LAGARTONHO - 1;
+  colar(q, parte(PATAS.tras!), 9, base - 6);
+  colar(q, parte(PATAS.tras!), 15, base - 6);
+  colar(q, parte(CAUDA), 0, base - 12);
+  colar(q, parte(CORPO), 12, base - 14);
+  colar(q, parte(PATAS.frente!), 21, base - 8);
+  colar(q, parte(PATAS.frente!), 27, base - 8);
+  colar(q, parte(CABECA), 25, base - 18);
+  colar(q, parte(CAPACETE), 26, base - 21);
+  return q;
+}
+
+/** Comemoração: em pé, nas patas de trás, com a cauda erguida e faíscas amarelas ao redor. */
+function quadroComemorar(): Imagem {
+  const q = quadroLendo();
+  for (const [x, y] of [
+    [10, 3],
+    [31, 2],
+    [34, 8],
+    [8, 9],
+  ] as const) {
+    pintar(q, x, y, 0xffd23a);
+    pintar(q, x + 1, y, 0xfff0c0);
+    pintar(q, x, y + 1, 0xfff0c0);
+  }
+  return q;
+}
+
 export function folhaLagartonho(): Imagem {
   const folha = criarImagem(LARGURA_LAGARTONHO * QUADROS_LAGARTONHO.length, ALTURA_LAGARTONHO);
-  [quadroCorrida(0), quadroCorrida(1), quadroLendo()].forEach((q, i) =>
-    colar(folha, q, i * LARGURA_LAGARTONHO, 0),
-  );
+  [
+    quadroCorrida(0),
+    quadroCorrida(1),
+    quadroLendo(),
+    quadroMontar(),
+    quadroEstacao(),
+    quadroSaltar(),
+    quadroComemorar(),
+  ].forEach((q, i) => colar(folha, q, i * LARGURA_LAGARTONHO, 0));
   return folha;
 }
 

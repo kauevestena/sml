@@ -277,7 +277,7 @@ export class ControleLevantamento {
         .image(xPm, this.yChao(xPm) + 1, 'estacao')
         .setOrigin(0.5, 1)
         .setDepth(PROFUNDIDADE.jogador - 3);
-      this.lagarto.stop().setFrame('lendo').setFlipX(false);
+      this.lagarto.stop().setFrame('estacao').setFlipX(false);
       this.estacaoPronta = true;
       this.atualizarHud();
       if (this.medicaoPendente) this.medir();
@@ -559,7 +559,11 @@ export class ControleLevantamento {
       duration: duracaoLagartoS(dist) * 1000,
       onUpdate: () => this.lagarto.setY(this.yChao(this.lagarto.x)),
       onComplete: () => {
-        this.lagarto.stop().setFrame('lendo').setFlipX(true);
+        // Monta o nível (agachado, com o tripé à frente) e então se levanta para ler a mira.
+        this.lagarto.stop().setFrame('montar').setFlipX(true);
+        cena.time.delayedCall(350, () => {
+          if (this.estado === 'lendoRe' || this.estado === 'lendoVante') this.lagarto.setFrame('lendo');
+        });
         this.tripe?.destroy();
         this.tripe = cena.add
           .image(xn, this.yChao(xn) + 1, 'nivel')
@@ -870,6 +874,9 @@ export class ControleLevantamento {
 
     const livreParaSeguir = this.estado === 'livre' || this.estado === 'devolvendo' || this.estado === 'fim';
     if (livreParaSeguir && !this.pulando) this.seguir(xJogPx, dir, deltaMs);
+    // Fase concluída: Lagartonho comemora quando para de acompanhar Romário (FR-003).
+    if (this.estado === 'fim' && !this.pulando && !this.lagarto.anims.isPlaying)
+      this.lagarto.setFrame('comemorar');
     this.avisarFita(this.xM(xJogPx));
 
     for (const e of this.etiquetas) {
@@ -959,7 +966,7 @@ export class ControleLevantamento {
     this.lagarto
       .setFlipX(destino < x0)
       .stop()
-      .setFrame('correr2');
+      .setFrame('saltar');
     this.cena.tweens.add({
       targets: prog,
       t: 1,
