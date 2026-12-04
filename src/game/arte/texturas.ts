@@ -44,14 +44,21 @@ import {
   trilhaFormigas,
 } from './criaturas.ts';
 import { iconeEpi, TODOS_EPIS } from './epis.ts';
+import { idAresta, type Mapa } from '../../domain/mapa/grafo.ts';
+import { caminhoDaAresta } from '../../domain/mapa/movimento.ts';
 import {
+  aguaMapa,
   folhaNos,
   folhaRomarioMapa,
+  fumacaMapa,
   fundoMapa,
   LADO_NO,
   LARGURA_ROMARIO_MAPA,
+  QUADROS_AGUA,
   QUADROS_NOS,
   QUADROS_ROMARIO_MAPA,
+  sombraMapa,
+  VARIANTES_NO,
 } from './mapa.ts';
 import { criarImagem, pintar, type Imagem } from './pixel.ts';
 import { ALTURA_QUADRO, ESTILO_LUIZAO, folhaRomario, LARGURA_QUADRO, NOMES_QUADROS } from './romario.ts';
@@ -233,21 +240,41 @@ export function gerarTexturas(cena: Phaser.Scene): void {
     });
 }
 
-/** Texturas do mapa-múndi (spec 006); o fundo evita os nós, que só se conhecem depois de ler `mapa.json`. */
-export function registrarArteMapa(cena: Phaser.Scene, nos: readonly { x: number; y: number }[]): void {
-  registrar(cena, 'mapa-fundo', () => fundoMapa(nos));
-  registrar(cena, 'mapa-nos', folhaNos, { nomes: QUADROS_NOS, largura: LADO_NO });
+/** Chave da textura dos marcos de cada variante (spec 008 US6); os quadros são os estados (`QUADROS_NOS`). */
+export const texturaDosNos = (variante: (typeof VARIANTES_NO)[number]): string =>
+  variante === 'comum' ? 'mapa-nos' : `mapa-nos-${variante}`;
+
+export const texturaDaAgua = (k: number): string => `mapa-agua-${k}`;
+
+/**
+ * Texturas do mapa-múndi (spec 006; visual da spec 008 US6). O fundo deixa livres os nós e as estradas, que só se
+ * conhecem depois de ler `mapa.json`.
+ */
+export function registrarArteMapa(cena: Phaser.Scene, mapa: Mapa): void {
+  const caminhos = mapa.arestas.map((a) => caminhoDaAresta(mapa, idAresta(a.de, a.para)));
+  registrar(cena, 'mapa-fundo', () => fundoMapa(mapa.nos, caminhos));
+  for (let k = 0; k < QUADROS_AGUA; k++) registrar(cena, texturaDaAgua(k), () => aguaMapa(k));
+  for (const v of VARIANTES_NO)
+    registrar(cena, texturaDosNos(v), () => folhaNos(v), { nomes: QUADROS_NOS, largura: LADO_NO });
   registrar(cena, 'mapa-romario', folhaRomarioMapa, {
     nomes: QUADROS_ROMARIO_MAPA,
     largura: LARGURA_ROMARIO_MAPA,
   });
-  if (!cena.anims.exists('mapa-romario-andar'))
-    cena.anims.create({
-      key: 'mapa-romario-andar',
-      frames: QUADROS_ROMARIO_MAPA.map((frame) => ({ key: 'mapa-romario', frame })),
-      frameRate: 6,
-      repeat: -1,
-    });
+  registrar(cena, 'mapa-sombra', sombraMapa);
+  registrar(cena, 'mapa-fumaca', fumacaMapa);
+  const animar = (key: string, frames: readonly string[], frameRate: number) => {
+    if (!cena.anims.exists(key))
+      cena.anims.create({
+        key,
+        frames: frames.map((frame) => ({ key: 'mapa-romario', frame })),
+        frameRate,
+        repeat: -1,
+      });
+  };
+  for (const dir of ['baixo', 'cima', 'lado'] as const)
+    animar(`mapa-romario-${dir}`, [`${dir}0`, `${dir}1`], 8);
+  // Parado, Romário marca passo devagar, de frente para o jogador.
+  animar('mapa-romario-parado', ['baixo0', 'baixo1'], 2.5);
 }
 
 export { ALTURA_BALIZA, ALTURA_QUADRO, ALTURA_SACI };

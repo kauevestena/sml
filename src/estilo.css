@@ -798,8 +798,18 @@ body.com-toque .toque:not([hidden]) {
   color: #ffd23a;
 }
 
-/* Mapa-múndi (spec 006): painel do nó e botão da base de campo */
+/* Mapa-múndi (spec 006; visual da spec 008 US6): painel do nó e botão da base de campo em janela azul com moldura
+   clara, como as caixas de texto dos mapas de 16 bits. */
 .painel-mapa {
+  --janela-moldura:
+    0 0 0 var(--u) var(--tinta), inset 0 0 0 var(--u) #ffffff, inset 0 0 0 calc(var(--u) * 2) #7f9cf0,
+    inset 0 0 0 calc(var(--u) * 3) var(--tinta);
+  --janela-fundo: linear-gradient(
+    180deg,
+    rgba(48, 84, 206, 0.95),
+    rgba(26, 46, 140, 0.95) 60%,
+    rgba(18, 32, 104, 0.95)
+  );
   /* Camada própria: o painel só informa (toques passam para o mapa); o botão é clicável. */
   font-size: calc(var(--u) * 6);
 }
@@ -810,13 +820,12 @@ body.com-toque .toque:not([hidden]) {
   width: calc(var(--u) * 300);
   max-width: calc(100% - var(--u) * 8);
   box-sizing: border-box;
-  padding: calc(var(--u) * 3) calc(var(--u) * 5);
-  background: linear-gradient(180deg, rgba(52, 44, 102, 0.93), rgba(30, 24, 60, 0.93));
-  border-radius: calc(var(--u) * 2);
+  padding: calc(var(--u) * 4) calc(var(--u) * 6);
+  background: var(--janela-fundo);
+  border-radius: calc(var(--u) * 3);
   box-shadow:
-    0 0 0 var(--u) var(--tinta),
-    inset 0 0 0 var(--u) #7d70cc,
-    0 calc(var(--u) * 2) 0 var(--u) rgba(12, 8, 28, 0.45);
+    var(--janela-moldura),
+    0 calc(var(--u) * 2) 0 var(--u) rgba(8, 10, 28, 0.5);
   text-shadow: var(--contorno);
   pointer-events: none;
 }
@@ -842,12 +851,12 @@ body.com-toque .toque:not([hidden]) {
 
 .painel-titulo {
   font-size: calc(var(--u) * 8);
-  color: var(--laranja-claro);
+  color: #ffe14a;
 }
 
 .painel-mundo {
   font-size: calc(var(--u) * 5);
-  color: #c9c3e8;
+  color: #c4d2ff;
   text-align: right;
 }
 
@@ -865,7 +874,7 @@ body.com-toque .toque:not([hidden]) {
 
 .painel-dica {
   font-size: calc(var(--u) * 5);
-  color: #c9c3e8;
+  color: #c4d2ff;
 }
 
 .mapa-botao-base {
@@ -877,18 +886,16 @@ body.com-toque .toque:not([hidden]) {
   font-size: calc(var(--u) * 6);
   color: #fff;
   cursor: pointer;
-  padding: calc(var(--u) * 2) calc(var(--u) * 4);
-  background: linear-gradient(180deg, rgba(52, 44, 102, 0.95), rgba(30, 24, 60, 0.95));
+  padding: calc(var(--u) * 3) calc(var(--u) * 5);
+  background: var(--janela-fundo);
   border: none;
-  border-radius: calc(var(--u) * 2);
-  box-shadow:
-    0 0 0 var(--u) var(--tinta),
-    inset 0 0 0 var(--u) #7d70cc;
+  border-radius: calc(var(--u) * 3);
+  box-shadow: var(--janela-moldura);
   text-shadow: var(--contorno);
 }
 
 .mapa-botao-base:hover {
-  color: var(--laranja-claro);
+  color: #ffe14a;
 }
 
 /* Disputa em tela dividida (spec 009): cada pista é uma caixa sobre a sua metade do canvas. A pista 1 leva moldura

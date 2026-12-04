@@ -18,17 +18,31 @@ import {
   QUADROS_MULA,
 } from '../../../src/game/arte/criaturas.ts';
 import {
+  aguaMapa,
   ALTURA_MAPA,
   ALTURA_ROMARIO_MAPA,
+  COR_ESTRADA,
   folhaNos,
   folhaRomarioMapa,
+  fumacaMapa,
   fundoMapa,
   LADO_NO,
   LARGURA_MAPA,
   LARGURA_ROMARIO_MAPA,
+  pintarEstradas,
+  QUADROS_AGUA,
   QUADROS_NOS,
   QUADROS_ROMARIO_MAPA,
+  sombraMapa,
+  sulChapada,
+  TERRENO,
+  terrenoEm,
+  VARIANTES_NO,
+  xDoRio,
 } from '../../../src/game/arte/mapa.ts';
+import arquivoMapa from '../../../public/data/mapa.json' with { type: 'json' };
+import { carregarMapa, idAresta } from '../../../src/domain/mapa/grafo.ts';
+import { caminhoDaAresta } from '../../../src/domain/mapa/movimento.ts';
 import { iconeEpi, retratoCriatura, TODOS_EPIS } from '../../../src/game/arte/epis.ts';
 import { TIPOS_CRIATURA } from '../../../src/domain/inimigos/parametros.ts';
 import { describe, expect, it } from 'vitest';
@@ -54,6 +68,7 @@ import {
   misturar,
   opaco,
   pintar,
+  type Imagem,
 } from '../../../src/game/arte/pixel.ts';
 import {
   ALTURA_QUADRO,
@@ -283,51 +298,120 @@ describe('bestiário e EPIs (spec 005)', () => {
   });
 });
 
-describe('mapa-múndi (spec 006)', () => {
+describe('mapa-múndi (spec 006; visual de 16 bits da spec 008 US6)', () => {
+  const mapa = carregarMapa(arquivoMapa);
+  const caminhos = mapa.arestas.map((a) => caminhoDaAresta(mapa, idAresta(a.de, a.para)));
+  const fundo = fundoMapa(mapa.nos, caminhos);
+  /** Recorte de `largura` × `altura` de uma folha, a partir de (x0, y0). */
+  const recorte = (img: Imagem, x0: number, y0: number, largura: number, altura: number) => {
+    const q = criarImagem(largura, altura);
+    for (let y = 0; y < altura; y++)
+      for (let x = 0; x < largura; x++) {
+        const c = corEm(img, x0 + x, y0 + y);
+        if (c !== null) pintar(q, x, y, c);
+      }
+    return q;
+  };
+  const assinatura = (img: Imagem) => Array.from(img.dados).join(',');
+
   it('fundo de 768 × 216: terrenos diferentes nos dois mundos e rio entre eles', () => {
-    const f = fundoMapa([{ x: 84, y: 150 }]);
-    expect([f.largura, f.altura]).toEqual([LARGURA_MAPA, ALTURA_MAPA]);
-    expect(temConteudo(f)).toBe(true);
-    expect(corEm(f, 100, 100)).not.toBe(corEm(f, 600, 100));
+    expect([fundo.largura, fundo.altura]).toEqual([LARGURA_MAPA, ALTURA_MAPA]);
+    expect(temConteudo(fundo)).toBe(true);
+    expect(corEm(fundo, 100, 100)).not.toBe(corEm(fundo, 600, 100));
     // O rio (azul) cruza a altura toda, perto de x = 352.
-    const azul = (y: number) => [345, 352, 359].some((x) => (corEm(f, x, y)! & 0xff) > 0xc0);
+    const azul = (y: number) => [345, 352, 359].some((x) => (corEm(fundo, x, y)! & 0xff) > 0xc0);
     expect([0, 100, 215].every(azul)).toBe(true);
   });
 
-  it('o fundo é determinístico', () => {
+  it('relevo e água nos lugares do desenho: chapada com paredão, rio, cachoeira e lago', () => {
+    expect(terrenoEm(196, 72)).toBe(TERRENO.chapada); // a 1-3 fica no alto da chapada
+    expect(terrenoEm(200, sulChapada(200) + 5)).toBe(TERRENO.paredao);
+    expect(terrenoEm(84, 150)).toBe(TERRENO.grama);
+    expect(terrenoEm(xDoRio(112), 112)).toBe(TERRENO.agua);
+    expect(terrenoEm(717, 40)).toBe(TERRENO.cachoeira);
+    expect(terrenoEm(706, 188)).toBe(TERRENO.agua);
+    expect(terrenoEm(500, 10)).toBe(TERRENO.serra);
+    expect(terrenoEm(-1, 0)).toBe(-1);
+  });
+
+  it('o fundo é determinístico e a decoração deixa livres estradas e marcos', () => {
     expect(fundoMapa().dados).toEqual(fundoMapa().dados);
+    expect(fundoMapa(mapa.nos, caminhos).dados).toEqual(fundo.dados);
+    // Sobre cada nó de fase fora da água, o fundo é só chão (nenhuma copa ou contorno escuro).
+    for (const n of mapa.nos.filter((q) => q.tipo === 'fase')) {
+      const c = corEm(fundo, n.x, n.y)!;
+      const brilho = ((c >> 16) & 0xff) + ((c >> 8) & 0xff) + (c & 0xff);
+      expect(brilho, n.id).toBeGreaterThan(200);
+    }
   });
 
-  it('um marco 20 × 20 com conteúdo para cada estado, e todos diferentes', () => {
-    const folha = folhaNos();
-    expect(folha.largura).toBe(LADO_NO * QUADROS_NOS.length);
-    const quadro = (i: number) => {
-      const q = criarImagem(LADO_NO, LADO_NO);
-      for (let y = 0; y < LADO_NO; y++)
-        for (let x = 0; x < LADO_NO; x++) {
-          const c = corEm(folha, i * LADO_NO + x, y);
-          if (c !== null) pintar(q, x, y, c);
-        }
-      return q;
-    };
-    const assinaturas = new Set<string>();
-    QUADROS_NOS.forEach((nome, i) => {
-      expect(temConteudo(quadro(i)), nome).toBe(true);
-      assinaturas.add(Array.from(quadro(i).dados).join(','));
-    });
-    expect(assinaturas.size).toBe(QUADROS_NOS.length);
+  it('água animada: quadros diferentes, transparentes fora da água', () => {
+    const quadros = Array.from({ length: QUADROS_AGUA }, (_, k) => aguaMapa(k));
+    expect(QUADROS_AGUA).toBeGreaterThanOrEqual(3);
+    expect(new Set(quadros.map(assinatura)).size).toBe(QUADROS_AGUA);
+    for (const q of quadros) {
+      expect(temConteudo(q)).toBe(true);
+      expect(corEm(q, 84, 150)).toBeNull(); // capim
+      expect(corEm(q, 196, 72)).toBeNull(); // chapada
+    }
+    // A cachoeira cai: o quadro seguinte desloca os traços.
+    expect(corEm(quadros[0]!, 717, 30)).not.toBeNull();
   });
 
-  it('Romário visto de cima: dois quadros que diferem nos pés', () => {
+  it('estradas: terra no caminho, escada no paredão, nada sobre a água nem longe dela', () => {
+    expect(temConteudo(pintarEstradas([]))).toBe(false);
+    const e = pintarEstradas(caminhos);
+    expect([e.largura, e.altura]).toEqual([LARGURA_MAPA, ALTURA_MAPA]);
+    expect(corEm(e, 96, 150)).toBe(COR_ESTRADA.terra); // base → 1-1 → 1-2, trecho reto
+    expect(corEm(e, 96, 147)).toBe(COR_ESTRADA.borda);
+    expect(corEm(e, 96, 140)).toBeNull();
+    expect(corEm(e, xDoRio(112), 112)).toBeNull(); // a ponte é o marco
+    // 1-4 → 1-5 sobe a chapada pela lateral: há degraus onde o caminho cruza o paredão.
+    let degraus = 0;
+    for (let y = 0; y < ALTURA_MAPA; y++)
+      for (let x = 0; x < LARGURA_MAPA; x++)
+        if (terrenoEm(x, y) === TERRENO.paredao && corEm(e, x, y) !== null) degraus++;
+    expect(degraus).toBeGreaterThan(0);
+    // Com destino, pinta por cima dele e devolve o mesmo objeto (estrada que cresce na revelação).
+    const destino = criarImagem(LARGURA_MAPA, ALTURA_MAPA);
+    expect(pintarEstradas([caminhos[0]!], destino)).toBe(destino);
+    expect(temConteudo(destino)).toBe(true);
+  });
+
+  it('um marco 20 × 20 com conteúdo para cada estado e variante, todos diferentes na variante', () => {
+    for (const v of VARIANTES_NO) {
+      const folha = folhaNos(v);
+      expect([folha.largura, folha.altura]).toEqual([LADO_NO * QUADROS_NOS.length, LADO_NO]);
+      const assinaturas = new Set<string>();
+      QUADROS_NOS.forEach((nome, i) => {
+        const q = recorte(folha, i * LADO_NO, 0, LADO_NO, LADO_NO);
+        expect(temConteudo(q), `${v}/${nome}`).toBe(true);
+        assinaturas.add(assinatura(q));
+      });
+      expect(assinaturas.size, v).toBe(QUADROS_NOS.length);
+    }
+    // As variantes se distinguem no marco aberto (cor e forma).
+    const abertos = VARIANTES_NO.map((v) => assinatura(recorte(folhaNos(v), 0, 0, LADO_NO, LADO_NO)));
+    expect(new Set(abertos).size).toBe(VARIANTES_NO.length);
+  });
+
+  it('Romário visto de cima: três rumos com dois quadros cada, que diferem nos pés', () => {
     const f = folhaRomarioMapa();
     expect([f.largura, f.altura]).toEqual([
       LARGURA_ROMARIO_MAPA * QUADROS_ROMARIO_MAPA.length,
       ALTURA_ROMARIO_MAPA,
     ]);
-    expect(temConteudo(f)).toBe(true);
-    const y = 9; // linha das botas
-    const linha = (q: number) =>
-      Array.from({ length: LARGURA_ROMARIO_MAPA }, (_, x) => corEm(f, q * LARGURA_ROMARIO_MAPA + x, y));
-    expect(linha(0)).not.toEqual(linha(1));
+    expect(QUADROS_ROMARIO_MAPA).toEqual(['baixo0', 'baixo1', 'cima0', 'cima1', 'lado0', 'lado1']);
+    const quadro = (i: number) =>
+      assinatura(recorte(f, i * LARGURA_ROMARIO_MAPA, 0, LARGURA_ROMARIO_MAPA, ALTURA_ROMARIO_MAPA));
+    expect(new Set(QUADROS_ROMARIO_MAPA.map((_, i) => quadro(i))).size).toBe(QUADROS_ROMARIO_MAPA.length);
+    const pes = (i: number) =>
+      assinatura(recorte(f, i * LARGURA_ROMARIO_MAPA, ALTURA_ROMARIO_MAPA - 5, LARGURA_ROMARIO_MAPA, 5));
+    for (const i of [0, 2, 4]) expect(pes(i)).not.toBe(pes(i + 1));
+  });
+
+  it('sombra e fumaça têm conteúdo', () => {
+    expect(temConteudo(sombraMapa())).toBe(true);
+    expect(temConteudo(fumacaMapa())).toBe(true);
   });
 });

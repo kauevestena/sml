@@ -21,3 +21,11 @@ description: "Tasks — 008 Identidade visual, personagens e áudio"
 - [x] T010 Contraste do HUD e dos menus ≥ 4,5:1 conferido em teste (SC-003, `tests/unit/contraste.test.ts`)
 - [ ] T011 Teste às cegas de Romário e Lagartonho (SC-002) — **autor**
 - [x] T012 Luizão e Teiúzito (US5): arte, texturas, testes de equivalência e distinção, `ASSETS.md` e checklist; entram em cena com a disputa (spec 009) — teste às cegas (SC-002) é do **autor**
+
+## Phase 3: Mapa-múndi de 16 bits (US6, FR-018–FR-020)
+
+- [x] T013 Arte do mapa por código: terreno em camadas (chapada com paredão e escadas, morro, vereda e lagoa, campus, rio com margem, serra, mata atlântica, cachoeira), quadros animados de água, marcos em relevo (variantes saída alternativa e marco geodésico), Romário em 4 direções; testes em `tests/unit/game/arte.test.ts`
+- [x] T014 Cena do mapa: estradas largas contornadas, animações (água, cachoeira, fumaça, balanço de Romário), direção do sprite pelo trajeto, sombra, painel em faixa com moldura; e2e da 006 sem mudanças de contrato
+- [x] T015 `ASSETS.md` + checklist do Princípio III no PR; `docs/decisoes.md`
+- [ ] T016 Teste às cegas do mapa (SC-006) — **autor**
+

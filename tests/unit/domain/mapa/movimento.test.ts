@@ -8,6 +8,7 @@ import {
   piquetesDoCaminho,
   pontoNoCaminho,
   seguirAdiante,
+  trechoAte,
 } from '../../../../src/domain/mapa/movimento.ts';
 
 const mapa = carregarMapa(arquivo);
@@ -97,5 +98,31 @@ describe('revelação animada (US2.1, research §4)', () => {
       { x: 16, y: 0 },
     ]);
     expect(piquetesDoCaminho([[0, 0]], 8)).toEqual([]);
+  });
+});
+
+describe('trecho do caminho até uma distância (estrada sendo revelada, spec 008 US6)', () => {
+  const pontos = [
+    [0, 0],
+    [10, 0],
+    [10, 20],
+  ] as const;
+
+  it('corta no meio de um segmento e mantém os vértices anteriores', () => {
+    expect(trechoAte(pontos, 15)).toEqual([
+      [0, 0],
+      [10, 0],
+      [10, 5],
+    ]);
+  });
+
+  it('distância zero ou negativa dá só o início; além do fim dá o caminho inteiro', () => {
+    expect(trechoAte(pontos, 0)).toEqual([[0, 0]]);
+    expect(trechoAte(pontos, -3)).toEqual([[0, 0]]);
+    expect(trechoAte(pontos, 99)).toEqual(pontos.map((p) => [...p]));
+  });
+
+  it('caminho vazio continua vazio', () => {
+    expect(trechoAte([], 5)).toEqual([]);
   });
 });

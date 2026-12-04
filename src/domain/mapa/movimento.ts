@@ -36,6 +36,22 @@ export function pontoNoCaminho(
   return { x: fim[0], y: fim[1], dx, dy };
 }
 
+/** Trecho inicial do caminho, de comprimento `d` px (estrada sendo revelada): vértices até ali e o ponto do corte. */
+export function trechoAte(pontos: readonly Ponto[], d: number): [number, number][] {
+  if (pontos.length === 0) return [];
+  const saida: [number, number][] = [[pontos[0]![0], pontos[0]![1]]];
+  let resta = d;
+  for (let i = 1; i < pontos.length && resta > 0; i++) {
+    const [x0, y0] = pontos[i - 1]!;
+    const [x1, y1] = pontos[i]!;
+    const trecho = Math.hypot(x1 - x0, y1 - y0);
+    if (resta >= trecho) saida.push([x1, y1]);
+    else saida.push([x0 + ((x1 - x0) * resta) / trecho, y0 + ((y1 - y0) * resta) / trecho]);
+    resta -= trecho;
+  }
+  return saida;
+}
+
 /**
  * Nó de passagem não para: se, além do lado de onde Romário veio, há um único caminho revelado, ele segue por ali.
  * Devolve o próximo nó, ou null (fase, base ou passagem sem saída).
