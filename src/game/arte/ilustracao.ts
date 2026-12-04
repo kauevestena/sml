@@ -10,8 +10,8 @@ import { CONTORNO, PALETA_ROMARIO as R } from './romario.ts';
 import { PALETA_TEIU as T } from './topografia.ts';
 
 /** Recorte da ilustração (viewBox): origem e tamanho. */
-const ORIGEM: readonly [number, number] = [-12, 28];
-export const LARGURA_ILUSTRACAO = 612;
+const ORIGEM: readonly [number, number] = [4, 28];
+export const LARGURA_ILUSTRACAO = 596;
 export const ALTURA_ILUSTRACAO = 520;
 
 const hex = (c: Cor): string => `#${c.toString(16).padStart(6, '0')}`;
@@ -293,7 +293,7 @@ function romario(d: Desenho): void {
     brilho: [170, 290, 60, 50],
     volume: [120, 250, 170, 150],
   });
-  d.linha('M 166 262 L 182 286 L 198 262', TINTA, 4);
+  d.linha('M 192 262 L 208 286 L 224 262', TINTA, 4);
   d.parte('M 138 378 L 268 382 L 268 398 L 138 394 Z', C.cinto, { traco: 4 });
   d.parte('M 164 378 L 188 379 L 188 397 L 164 396 Z', C.fivela, {
     sombras: [['M 170 383 L 182 383 L 182 392 L 170 392 Z', C.cinto]],
@@ -302,13 +302,12 @@ function romario(d: Desenho): void {
 
   // Braço da frente erguido, punho fechado (luva de raspa): comemoração.
   d.tubo(
-    'M 150 282 C 118 272, 90 254, 80 230 C 70 204, 60 178, 56 150',
+    'M 150 282 C 122 272, 102 254, 94 232 C 86 206, 76 178, 72 150',
     42,
     C.camisa,
     C.camisaSombra,
     [4, 2],
   );
-  d.bruto('<g transform="translate(-16 0)">');
   d.parte(
     'M 44 124 C 40 104, 50 86, 70 82 C 92 78, 108 90, 106 110 C 106 130, 94 144, 74 146 C 58 146, 48 138, 44 124 Z',
     C.luva,
@@ -328,11 +327,10 @@ function romario(d: Desenho): void {
     traco: 3.5,
   });
   d.linha('M 52 132 C 60 136, 72 138, 84 136', C.luvaSombra, 3);
-  d.bruto('</g>');
 
-  // Cabeça (3/4 para a esquerda): orelha, rosto, cabelo, nariz, olhos, bigode e boca aberta. Assentada nos ombros,
-  // sem pescoço, com a nuca sobre o meio do tronco.
-  d.bruto('<g transform="translate(-22 4)">');
+  // Cabeça (3/4 para a esquerda): orelha, rosto, cabelo, nariz, olhos, bigode e boca aberta. Assentada no meio dos
+  // ombros, sem pescoço.
+  d.bruto('<g transform="translate(28 4)">');
   d.parte('M 222 190 C 238 182, 248 198, 242 214 C 238 226, 226 228, 220 220 Z', C.pele, {
     sombras: [['M 226 198 C 234 198, 238 208, 232 218 L 224 216 Z', C.peleSombra]],
   });
@@ -354,16 +352,16 @@ function romario(d: Desenho): void {
   );
   d.linha('M 222 172 C 226 196, 220 226, 196 254', C.jugular, 5);
   // Olhos castanhos, abertos e alegres; sobrancelhas erguidas.
-  d.elipse(178, 180, 11, 14, '#ffffff', true);
-  d.elipse(174, 182, 6.5, 8.5, C.iris);
-  d.elipse(173, 183, 3.5, 4.5, TINTA);
-  d.elipse(171, 178, 2.2, 2.2, '#ffffff');
-  d.elipse(140, 182, 8, 12, '#ffffff', true);
-  d.elipse(137, 184, 5, 7.5, C.iris);
-  d.elipse(136, 185, 2.8, 4, TINTA);
-  d.elipse(135, 180, 1.8, 1.8, '#ffffff');
-  d.linha('M 162 158 C 172 150, 186 150, 194 156', C.cabelo, 6);
-  d.linha('M 128 160 C 134 154, 142 154, 150 158', C.cabelo, 5);
+  d.elipse(181, 180, 11, 14, '#ffffff', true);
+  d.elipse(177, 182, 6.5, 8.5, C.iris);
+  d.elipse(176, 183, 3.5, 4.5, TINTA);
+  d.elipse(174, 178, 2.2, 2.2, '#ffffff');
+  d.elipse(130, 182, 8, 12, '#ffffff', true);
+  d.elipse(127, 184, 5, 7.5, C.iris);
+  d.elipse(126, 185, 2.8, 4, TINTA);
+  d.elipse(125, 180, 1.8, 1.8, '#ffffff');
+  d.linha('M 165 158 C 175 150, 189 150, 197 156', C.cabelo, 6);
+  d.linha('M 118 160 C 124 154, 132 154, 140 158', C.cabelo, 5);
   // Boca aberta num grito de comemoração.
   d.parte('M 126 226 C 132 256, 172 262, 186 230 C 168 240, 144 240, 126 226 Z', C.boca, {
     sombras: [
@@ -372,19 +370,23 @@ function romario(d: Desenho): void {
     ],
     traco: 4,
   });
-  // Nariz proporcional e bigode cheio.
-  d.parte('M 128 192 C 112 188, 102 200, 108 212 C 114 222, 130 220, 136 212 Z', C.pele, {
-    sombras: [
-      ['M 104 206 C 114 216, 126 218, 138 212 L 138 224 L 104 224 Z', C.peleSombra],
-      ['M 112 194 C 116 192, 120 192, 122 194 C 118 198, 114 200, 112 204 Z', C.peleLuz],
-    ],
-    traco: 4,
-  });
+  // Bigode cheio e, por cima dele, o nariz bem no meio (redondo, proporcional).
   d.parte(
     'M 106 218 C 116 206, 138 208, 150 216 C 162 206, 184 208, 190 222 C 182 234, 160 232, 150 224 C 138 234, 114 234, 106 218 Z',
     C.bigode,
     {
       sombras: [['M 112 214 C 124 208, 136 210, 146 216 C 134 214, 122 214, 112 220 Z', C.bigodeLuz]],
+      traco: 4,
+    },
+  );
+  d.parte(
+    'M 150 195 C 137 193, 130 203, 133 213 C 136 224, 155 227, 164 217 C 170 210, 164 197, 150 195 Z',
+    C.pele,
+    {
+      sombras: [
+        ['M 126 208 C 136 220, 156 222, 172 210 L 172 228 L 126 228 Z', C.peleSombra],
+        ['M 138 200 C 142 197, 147 196, 151 198 C 145 201, 141 205, 139 209 Z', C.peleLuz],
+      ],
       traco: 4,
     },
   );
@@ -661,7 +663,7 @@ export function ilustracaoAbertura(): string {
   d.bruto('</g><g transform="rotate(3 200 520)">');
   romario(d);
   // Traços de comemoração em volta do punho erguido.
-  for (const t of ['M 18 70 L 6 58', 'M 44 56 L 42 40', 'M 76 64 L 86 50', 'M 8 100 L -8 98'])
+  for (const t of ['M 34 70 L 22 58', 'M 60 56 L 58 40', 'M 92 64 L 102 50', 'M 24 100 L 8 98'])
     d.linha(t, '#ffffff', 5);
   d.bruto('</g>');
   return d.svg(LARGURA_ILUSTRACAO, ALTURA_ILUSTRACAO, ORIGEM);
