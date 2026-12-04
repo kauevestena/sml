@@ -43,6 +43,79 @@ export const PALETA_ROMARIO: Paleta = {
   q: 0x9c8656, // luva (sombra)
 };
 
+/**
+ * Luizão (spec 008 US5, FR-008): contraponto humano de Romário na disputa. Camisa de manga longa no amarelo-limão
+ * fluorescente "de marca-texto", calça de campo cinza-chumbo com faixa refletiva, botina preta, barba curta (sem o
+ * bigode), pele em outro tom e capacete branco com emblema próprio — um nível de bolha dentro de um círculo, não uma
+ * letra. Mesmas poses, partes e proporções do corpo (equivalência mecânica); a cabeça tem uma linha a mais (crista do
+ * capacete), então a silhueta passa de ≈ 28 para ≈ 29–30 px.
+ */
+export const PALETA_LUIZAO: Paleta = {
+  ...PALETA_ROMARIO,
+  S: 0x1f5fa8, // aro do emblema (azul)
+  Z: 0xc9ff1c, // bolha do nível (limão) e faixa refletiva da calça
+  A: 0x14121a, // cabelo
+  L: 0xc99063, // pele (luz)
+  K: 0x9d6540, // pele
+  k: 0x6c4124, // pele (sombra)
+  M: 0x2a201b, // barba
+  m: 0x4d3b30, // barba (luz)
+  P: 0xe6ff63, // camisa (luz)
+  O: 0xcdf51f, // camisa amarelo-limão fluorescente
+  o: 0x8fb300, // camisa (sombra)
+  U: 0x707a88, // calça (luz)
+  N: 0x474f5c, // calça cinza-chumbo
+  n: 0x2b313b, // calça (sombra)
+  Y: 0x1c1b22, // cinto
+  y: 0xb9bec8, // fivela
+  V: 0x3e3e48, // botina preta (luz)
+  B: 0x23232b, // botina preta
+  b: 0x0c0c10, // sola
+};
+
+/** Cabeça do Luizão: crista no capacete, emblema (círculo com nível de bolha) e barba curta no lugar do bigode. */
+const CABECA_LUIZAO = [
+  '....hHHHHh....',
+  '...WWWWWWHH...',
+  '.WWWHSSSSHHH..',
+  '.WHHHSWWZSHH..',
+  '.HHHHSSSSSHh..',
+  '.HHHHHHHHHhh..',
+  'hhhhhhhhhhhhhh',
+  '..AJkkkkkkk...',
+  '..AJKLKKeEK...',
+  '..AJkKKKeEKK..',
+  '..AJkKMMMMMK..',
+  '..AkKMMmMMMM..',
+  '...kMMMMMMM...',
+  '...kkMMMMk....',
+];
+
+export interface EstiloPersonagem {
+  readonly id: string;
+  readonly paleta: Paleta;
+  readonly cabeca: readonly string[];
+  /** Deslocamento vertical da cabeça (a cabeça mais alta sobe para manter o rosto no mesmo lugar). */
+  readonly dyCabeca: number;
+  /** Troca de caracteres por parte do corpo, aplicada depois dos EPIs (ex.: faixa refletiva de outra cor). */
+  readonly trocas?: Readonly<Partial<Record<'tronco' | 'braco' | 'perna', Readonly<Record<string, string>>>>>;
+}
+
+export const ESTILO_ROMARIO: EstiloPersonagem = {
+  id: 'romario',
+  paleta: PALETA_ROMARIO,
+  cabeca: [],
+  dyCabeca: 0,
+};
+
+export const ESTILO_LUIZAO: EstiloPersonagem = {
+  id: 'luizao',
+  paleta: PALETA_LUIZAO,
+  cabeca: CABECA_LUIZAO,
+  dyCabeca: -1,
+  trocas: { perna: { R: 'Z' } },
+};
+
 /** EPIs complementares visíveis no sprite (spec 005): perneira nas canelas e luvas de raspa nas mãos. */
 export interface EquipamentoVisivel {
   readonly perneira: boolean;
@@ -245,46 +318,67 @@ export const NOMES_QUADROS = Object.keys(POSES);
 
 const SOMBRA_TRAS = 0x1c1838;
 
-function parte(linhas: readonly string[], tras = false): Imagem {
-  const img = deMatriz(linhas, PALETA_ROMARIO);
+function parte(linhas: readonly string[], tras: boolean, paleta: Paleta): Imagem {
+  const img = deMatriz(linhas, paleta);
   return contornar(tras ? sombrear(img, SOMBRA_TRAS, 0.35) : img, CONTORNO);
 }
 
 const cache = new Map<string, Imagem>();
-function parteCache(chave: string, linhas: readonly string[], tras = false): Imagem {
-  const k = `${chave}:${tras}`;
+function parteCache(
+  estilo: EstiloPersonagem,
+  chave: string,
+  linhas: readonly string[],
+  tras = false,
+): Imagem {
+  const k = `${estilo.id}:${chave}:${tras}`;
   let img = cache.get(k);
-  if (!img) cache.set(k, (img = parte(linhas, tras)));
+  if (!img) cache.set(k, (img = parte(linhas, tras, estilo.paleta)));
   return img;
 }
 
-export function montarQuadro(nome: string, eq: EquipamentoVisivel = SEM_EQUIPAMENTO): Imagem {
+const trocar = (linhas: readonly string[], trocas: Readonly<Record<string, string>> | undefined) =>
+  trocas ? linhas.map((l) => l.replace(/./g, (c) => trocas[c] ?? c)) : linhas;
+
+export function montarQuadro(
+  nome: string,
+  eq: EquipamentoVisivel = SEM_EQUIPAMENTO,
+  estilo: EstiloPersonagem = ESTILO_ROMARIO,
+): Imagem {
   const p = POSES[nome];
   if (!p) throw new Error(`quadro desconhecido: ${nome}`);
   const q = criarImagem(LARGURA_QUADRO, ALTURA_QUADRO);
   const desenhar = (img: Imagem, x: number, y: number) => colar(q, img, x - 1, y - 1);
   const braco = (b: Parte, tras: boolean) => {
-    const linhas = BRACOS[b.forma]!;
+    const base = BRACOS[b.forma]!;
     const chave = `braco-${b.forma}${eq.luvas ? '-luvas' : ''}`;
-    desenhar(parteCache(chave, eq.luvas ? comLuvas(linhas) : linhas, tras), b.x, b.y);
+    const linhas = trocar(eq.luvas ? comLuvas(base) : base, estilo.trocas?.braco);
+    desenhar(parteCache(estilo, chave, linhas, tras), b.x, b.y);
   };
   const perna = (b: Parte, tras: boolean) => {
-    const linhas = PERNAS[b.forma]!;
+    const base = PERNAS[b.forma]!;
     const chave = `perna-${b.forma}${eq.perneira ? '-perneira' : ''}`;
-    desenhar(parteCache(chave, eq.perneira ? comPerneira(linhas) : linhas, tras), b.x, b.y);
+    const linhas = trocar(eq.perneira ? comPerneira(base) : base, estilo.trocas?.perna);
+    desenhar(parteCache(estilo, chave, linhas, tras), b.x, b.y);
   };
   braco(p.bracoTras, true);
   perna(p.pernaTras, true);
   perna(p.pernaFrente, false);
-  desenhar(parteCache('tronco', TRONCO), p.tronco[0], p.tronco[1]);
-  desenhar(parteCache('cabeca', CABECA), p.cabeca[0], p.cabeca[1]);
+  desenhar(parteCache(estilo, 'tronco', trocar(TRONCO, estilo.trocas?.tronco)), p.tronco[0], p.tronco[1]);
+  desenhar(
+    parteCache(estilo, 'cabeca', estilo.cabeca.length ? estilo.cabeca : CABECA),
+    p.cabeca[0],
+    p.cabeca[1] + estilo.dyCabeca,
+  );
   braco(p.bracoFrente, false);
   return q;
 }
 
 /** Folha horizontal com todos os quadros, na ordem de NOMES_QUADROS. */
-export function folhaRomario(eq: EquipamentoVisivel = SEM_EQUIPAMENTO): Imagem {
+export function folhaRomario(
+  eq: EquipamentoVisivel = SEM_EQUIPAMENTO,
+  estilo: EstiloPersonagem = ESTILO_ROMARIO,
+): Imagem {
   const folha = criarImagem(LARGURA_QUADRO * NOMES_QUADROS.length, ALTURA_QUADRO);
-  NOMES_QUADROS.forEach((nome, i) => colar(folha, montarQuadro(nome, eq), i * LARGURA_QUADRO, 0));
+  NOMES_QUADROS.forEach((nome, i) => colar(folha, montarQuadro(nome, eq, estilo), i * LARGURA_QUADRO, 0));
   return folha;
 }
