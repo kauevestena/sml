@@ -5,6 +5,7 @@
 import { definirIdioma, idiomaAtual, t, type Idioma } from '../../i18n/i18n.ts';
 import type { Contexto } from '../contexto.ts';
 import { ACOES, MAPA_PADRAO, remapear, type Acao, type MapaTeclado } from '../input/mapeamento.ts';
+import { CONFIG_PADRAO } from '../../persistencia/config.ts';
 import { Menu, type ItemMenu } from '../ui/menu.ts';
 
 const NOMES_TECLAS: Readonly<Record<string, string>> = {
@@ -30,6 +31,8 @@ export function nomeDaTecla(codigo: string): string {
   return codigo;
 }
 
+const porCento = (v: number): number => Math.round(v * 100);
+
 const outroIdioma = (i: Idioma): Idioma => (i === 'pt-BR' ? 'en' : 'pt-BR');
 
 export function alternarIdioma(ctx: Contexto): void {
@@ -54,6 +57,14 @@ export class TelaOpcoes {
         rotulo: () => `${t(`acao.${acao}`)}: ${ctx.config.teclado[acao].map(nomeDaTecla).join(' / ')}`,
         acao: () => this.capturar(acao),
       })),
+      {
+        rotulo: () => t('opcoes.volumeMusica', { pct: porCento(ctx.config.volumes.musica) }),
+        acao: () => this.ajustarVolume('musica'),
+      },
+      {
+        rotulo: () => t('opcoes.volumeEfeitos', { pct: porCento(ctx.config.volumes.efeitos) }),
+        acao: () => this.ajustarVolume('efeitos'),
+      },
       {
         rotulo: () => t('menu.idioma', { idioma: t(`idioma.${idiomaAtual()}`) }),
         acao: () => alternarIdioma(ctx),
@@ -82,8 +93,20 @@ export class TelaOpcoes {
     this.ctx.teclado.definirMapa(mapa);
   }
 
+  /** Sobe o volume em passos de 10 %; passando de 100 % volta a 0 (som desligado). Efeito toca como amostra. */
+  private ajustarVolume(canal: 'musica' | 'efeitos'): void {
+    const atual = this.ctx.config.volumes[canal];
+    const novo = atual >= 0.995 ? 0 : Math.min(1, Math.round((atual + 0.1) * 10) / 10);
+    this.ctx.salvarConfig({ ...this.ctx.config, volumes: { ...this.ctx.config.volumes, [canal]: novo } });
+    this.ctx.audio.aplicarVolumes();
+    if (canal === 'efeitos') this.ctx.audio.efeito('piquete');
+    this.menu.desenhar();
+  }
+
   private restaurar(): void {
     this.aplicar(MAPA_PADRAO);
+    this.ctx.salvarConfig({ ...this.ctx.config, volumes: CONFIG_PADRAO.volumes });
+    this.ctx.audio.aplicarVolumes();
     this.mensagem = t('opcoes.restaurado');
     this.menu.desenhar();
   }

@@ -4,6 +4,7 @@
 import type { Modo, ParametrosModos } from '../domain/modos/modos.ts';
 import type { Save } from '../domain/progresso/save.ts';
 import type { Config } from '../persistencia/config.ts';
+import type { ServicoAudio } from './audio/servico.ts';
 import type { ControladorEntrada } from './input/acoes.ts';
 import type { FonteGamepad } from './input/gamepad.ts';
 import type { FonteTeclado } from './input/teclado.ts';
@@ -16,6 +17,8 @@ export interface Contexto {
   readonly gamepad: FonteGamepad;
   readonly toque: FonteToque;
   readonly overlay: Overlay;
+  /** Trilha e efeitos sintetizados (spec 008). */
+  readonly audio: ServicoAudio;
   readonly e2e: boolean;
   config: Config;
   salvarConfig(config: Config): void;

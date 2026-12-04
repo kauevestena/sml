@@ -30,6 +30,7 @@ export class CenaTitulo extends Phaser.Scene {
     const ctx = this.registry.get(CHAVE_CONTEXTO) as Contexto;
     ctx.toque.mostrar(false);
     ctx.entrada.descartarApertos();
+    ctx.audio.tocarFaixa('titulo');
 
     this.fundo = cenarioDeFundo(this, true);
     this.rolagem = 0;

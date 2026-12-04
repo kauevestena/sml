@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "musica.schema.json",
+  "title": "Partitura de uma faixa (spec 008, FR-011)",
+  "type": "object",
+  "required": ["versaoEsquema", "id", "tipo", "titulo", "uso", "ritmo", "andamento", "compasso", "compassos", "laco", "tonica", "escala", "vozes"],
+  "additionalProperties": false,
+  "properties": {
+    "versaoEsquema": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "tipo": { "const": "jogo" },
+    "titulo": {
+      "type": "object",
+      "required": ["pt-BR", "en"],
+      "additionalProperties": false,
+      "properties": { "pt-BR": { "type": "string" }, "en": { "type": "string" } }
+    },
+    "uso": { "enum": ["titulo", "mapa", "fase1", "fase2", "vitoria", "derrota"] },
+    "ritmo": { "enum": ["baiao", "toada", "choro", "cururu", "moda"] },
+    "andamento": { "type": "number", "minimum": 40, "maximum": 240 },
+    "compasso": { "type": "integer", "minimum": 2, "maximum": 7 },
+    "compassos": { "type": "integer", "minimum": 1, "maximum": 64 },
+    "laco": { "type": "boolean" },
+    "tonica": { "type": "integer", "minimum": 24, "maximum": 96 },
+    "escala": { "enum": ["maior", "menor"] },
+    "vozes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": ["instrumento", "ganho", "notas"],
+        "additionalProperties": false,
+        "properties": {
+          "instrumento": { "enum": ["pulso", "triangulo", "ruido", "viola"] },
+          "ganho": { "type": "number", "minimum": 0, "maximum": 1 },
+          "duty": { "enum": [0.125, 0.25, 0.5] },
+          "harmonia": { "enum": ["terca", "sexta"] },
+          "notas": {
+            "type": "array",
+            "items": { "type": "array", "prefixItems": [{ "type": "number", "minimum": 0 }, { "type": "number", "exclusiveMinimum": 0 }, { "type": "integer", "minimum": 0, "maximum": 127 }], "minItems": 3, "maxItems": 3 }
+          },
+          "rasqueados": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "prefixItems": [{ "type": "number", "minimum": 0 }, { "type": "number", "exclusiveMinimum": 0 }, { "type": "integer" }, { "enum": ["M", "m"] }, { "enum": ["baixo", "cima"] }],
+              "minItems": 4,
+              "maxItems": 5
+            }
+          }
+        }
+      }
+    }
+  }
+}

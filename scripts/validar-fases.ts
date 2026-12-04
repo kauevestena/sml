@@ -16,6 +16,10 @@ import { carregarBestiario } from '../src/domain/inimigos/parametros.ts';
 import esquemaMapa from '../specs/006-mapa-mundi/contracts/mapa.schema.json' with { type: 'json' };
 import arquivoMapa from '../public/data/mapa.json' with { type: 'json' };
 import { carregarMapa } from '../src/domain/mapa/grafo.ts';
+import esquemaMusica from '../specs/008-identidade-visual-audio/contracts/musica.schema.json' with { type: 'json' };
+import esquemaEfeitos from '../specs/008-identidade-visual-audio/contracts/efeitos.schema.json' with { type: 'json' };
+import { carregarEfeitos } from '../src/domain/audio/efeitos.ts';
+import { carregarPartitura } from '../src/domain/audio/partitura.ts';
 import { existsSync } from 'node:fs';
 import { carregarFase, type FaseCarregada } from '../src/domain/fase/carregarFase.ts';
 import { Levantamento } from '../src/domain/nivelamento/levantamento.ts';
@@ -80,6 +84,29 @@ const emObras = mapa.nos.filter((n) => n.tipo === 'fase' && !n.fase).length;
 console.log(
   `✔ public/data/mapa.json — ${mapa.nos.length} nós, ${mapa.arestas.length} caminhos, ${emObras} fase(s) em construção`,
 );
+// Trilha e efeitos (spec 008, FR-011): esquema e carregadores do domínio.
+const DIR_MUSICA = 'public/data/musica';
+const validarMusica = ajv.compile(esquemaMusica);
+const validarEfeitos = ajv.compile(esquemaEfeitos);
+let faixas = 0;
+for (const arquivo of readdirSync(DIR_MUSICA).filter((a) => a.endsWith('.json'))) {
+  const bruto: unknown = JSON.parse(readFileSync(`${DIR_MUSICA}/${arquivo}`, 'utf8'));
+  const ehEfeitos = arquivo === 'efeitos.json';
+  const validador = ehEfeitos ? validarEfeitos : validarMusica;
+  if (!validador(bruto)) {
+    console.error(`✘ ${DIR_MUSICA}/${arquivo}: ${JSON.stringify(validador.errors)}`);
+    process.exit(1);
+  }
+  try {
+    if (ehEfeitos) carregarEfeitos(bruto);
+    else carregarPartitura(bruto);
+  } catch (erro) {
+    console.error(`✘ ${DIR_MUSICA}/${arquivo}: ${(erro as Error).message}`);
+    process.exit(1);
+  }
+  if (!ehEfeitos) faixas++;
+}
+console.log(`✔ ${DIR_MUSICA} — ${faixas} faixa(s) e os efeitos`);
 /** Correr (px/quadro a 60 Hz, 16 px/m) em m/s: velocidade do jogador de referência. */
 const V_CORRER_MS = (arquivoFisica.correrVelMax * 60) / 16;
 

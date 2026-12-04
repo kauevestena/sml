@@ -11,6 +11,7 @@ import './estilo.css';
 import { definirIdioma, detectarIdioma } from './i18n/i18n.ts';
 import { carregarConfig, salvarConfig, type Armazenamento } from './persistencia/config.ts';
 import { carregarSave, gravarSave } from './persistencia/saves.ts';
+import { ServicoAudio } from './game/audio/servico.ts';
 import { CHAVE_CONTEXTO, type Contexto } from './game/contexto.ts';
 import { ControladorEntrada } from './game/input/acoes.ts';
 import { FonteGamepad } from './game/input/gamepad.ts';
@@ -42,6 +43,7 @@ const overlay = new Overlay(document.getElementById('ui')!);
 const contexto: Contexto = {
   entrada,
   overlay,
+  audio: new ServicoAudio(() => contexto.config.volumes),
   teclado: new FonteTeclado(entrada, configInicial.teclado),
   gamepad: new FonteGamepad(entrada, () => contexto.aoDesconectarGamepad?.()),
   toque: new FonteToque(entrada, overlay.raiz, configInicial.toque.opacidade),
@@ -64,6 +66,9 @@ const contexto: Contexto = {
   aoDesconectarGamepad: null,
 };
 contexto.toque.mostrar(false);
+contexto.audio.conectarJanela();
+if (contexto.e2e)
+  (window as unknown as Record<string, unknown>).__STR_AUDIO__ = () => contexto.audio.diagnostico();
 
 const jogo = new Phaser.Game({
   type: Phaser.AUTO,

@@ -33,7 +33,9 @@ trigonometric leveling.* [English below](#english).
 >
 > - **Campanha:** 12 fases nos dois mundos (cerrado e serra), com bônus, abismos, obstruções de visada e RN alternativa.
 >
-> Próxima etapa: spec 008 (identidade visual e áudio).
+> - **Trilha sonora:** 6 faixas originais sintetizadas com viola caipira (cururu, toada, baião, choro) e efeitos com pan; volumes nas Opções.
+>
+> Próxima etapa: spec 008 (identidade visual: Romário/Lagartonho finais, paleta e Luizão/Teiúzito; o áudio já está pronto).
 > Desenvolvimento orientado por specs com [GitHub Spec Kit](https://github.github.com/spec-kit/).
 >
 > **Jogar**: <https://kauevestena.github.io/str/> (publicado pelo GitHub Actions a cada merge na `main`).

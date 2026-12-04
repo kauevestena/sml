@@ -91,6 +91,7 @@ import { desenharCenario, PROFUNDIDADE, topoDaFase } from '../render/terrenoRend
 import { Menu } from '../ui/menu.ts';
 import { el } from '../ui/overlay.ts';
 import { formatarTempo } from '../ui/tempo.ts';
+import { faixaDaFase } from '../audio/faixas.ts';
 import { Hud } from './Hud.ts';
 import { TelaPausa } from './Pausa.ts';
 
@@ -325,6 +326,7 @@ export class CenaFase extends Phaser.Scene {
     this.atualizarStatus();
     this.ctx.toque.mostrar(true);
     this.ctx.entrada.descartarApertos();
+    this.ctx.audio.tocarFaixa(faixaDaFase(def.mundo));
 
     // Pausa: tecla/botão, perda de foco, aba oculta, gamepad desconectado (FR-013).
     const aoPerderFoco = () => this.pausar('', 'foco');
@@ -662,6 +664,7 @@ export class CenaFase extends Phaser.Scene {
     for (const ev of eventos) {
       if (ev.tipo === 'pisou' && !quicou) {
         quicou = true;
+        this.ctx.audio.efeito('pisao');
         quicar(j, this.p, this.ctx.entrada.ativa('pular'), p.epi.quiqueSemPulo);
         this.poeira(j.x / SUB, j.y / SUB, 0);
       } else if (ev.tipo === 'dissipou') this.hud.avisar(t('saci.risada'), 3000);
@@ -791,6 +794,7 @@ export class CenaFase extends Phaser.Scene {
       mundo.zDeY(this.jogador.y),
     );
     if (novos.length === 0) return;
+    this.ctx.audio.efeito('piquete');
     for (const id of novos) {
       this.coletados.add(id);
       const sp = this.spritesPiquete.get(id);
@@ -832,6 +836,7 @@ export class CenaFase extends Phaser.Scene {
   private derrota(motivo: MotivoDerrota, texto?: string): void {
     if (this.derrotado) return;
     this.derrotado = true;
+    this.ctx.audio.tocarFaixa('derrota');
     const r = perderVida(this.save, this.ctx.modos!);
     this.gravar(r.save);
     this.sprite.setFrame('cair');
@@ -877,6 +882,7 @@ export class CenaFase extends Phaser.Scene {
       return;
     }
     this.derrotado = true;
+    this.ctx.audio.tocarFaixa('derrota');
     this.hud.avisar(t('nivel.rejeitadoTreino', { ec, lim: fmt(lim, 2), rn: lev.cfg.rnInicial.id }), 5000);
     this.time.delayedCall(2500, () => this.reiniciarNoCheckpoint());
   }
@@ -891,10 +897,13 @@ export class CenaFase extends Phaser.Scene {
       camadaEtiquetas: this.hud.camada,
       nomeTeclaInstalar: () => teclas.map((c) => nomeDaTecla(c)).join('/'),
       mostrarMotivos: () => this.save.mostrarMotivos,
+      som: (nome) => this.ctx.audio.efeito(nome),
       aoRejeitar: (r, lev) => this.aoRejeitar(r, lev),
       aoFechar: (nf) => {
         this.encerrada = true;
         this.concluida = true;
+        this.ctx.audio.efeito('conclusao');
+        this.time.delayedCall(900, () => this.ctx.audio.tocarFaixa('vitoria'));
         const recorde = this.gravarConclusao(nf.estrelas);
         this.ctx.toque.mostrar(false);
         this.resultado = new TelaResultado(
