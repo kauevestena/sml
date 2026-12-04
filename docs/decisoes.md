@@ -183,3 +183,13 @@ Fora de escopo: desafiante CPU/fantasma, online, mais de 2 jogadores, melhor de 
 | `t_ref` | Calculado pela corrida de referência na dificuldade escolhida (≈ 50 ms). | Normaliza os pontos entre fases; é o mesmo "fantasma" do `validar-fases`. |
 | Janela final em Precisão | O que resta do limite de segurança (900 s). | A Precisão não tem colapso; o limite evita partidas eternas. |
 | Parâmetros | `versus.json`, todos `tipo jogo`: pesos 0,5/0,5, f = 2, penalidade 10 s, janela 60 s, contagem 3 s, recarga 15 s. | Valores iniciais da spec; a calibrar por playtest. |
+
+### Spec 009 — etapa B (entrada de 2 jogadores), 2026-12-04
+
+| Tema | Decisão | Por quê |
+|---|---|---|
+| Atribuição | `Atribuicao` (domínio): controle novo fica com o primeiro lugar vazio; tecla do conjunto de J dá o teclado a J, ou ao outro jogador se J já tem controle; `trocar`, `liberar`, `desconectarGamepad` (esvazia o lugar e exige reatribuir). | US3.1/3.2/3.4; regra pura e testada, a leitura dos dispositivos fica em `src/game`. |
+| Teclas | Uma tecla por ação, sete ações (`item` é nova); P1 A/D/W/S/F/G/R, P2 ←/→/↑/↓/./,/`/`. Conflito impedido dentro e entre conjuntos; Ctrl/Cmd/Alt recusados; Esc e Enter reservadas à pausa. | FR-011; Esc/Enter já pausam/confirmam em todo o jogo. |
+| “Pular” sobe a mira | Na disputa, a tecla de pular também liga “cima” (mira, como no jogo solo). | Evita uma oitava ação e conflito com a tecla W/↑. |
+| Fontes | `FonteTecladoDisputa` (uma escuta, um `ControladorEntrada` por jogador, só ativa na disputa) e `FonteGamepadIndice` (controle fixo, sem adoção automática). O remapeamento reaproveita a captura do `FonteTeclado`. | Mantém os menus sem duplo tratamento da tecla capturada; não mexe no jogo solo. |
+| Preferências | `str.disputa` (versão 1), validada campo a campo; teclas inválidas voltam ao padrão. Nunca toca `str.config` nem os saves. | FR-014, SC-001. |

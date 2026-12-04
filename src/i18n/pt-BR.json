@@ -356,5 +356,14 @@
   "tutorial.passo5.texto": "Na RN final, o jogo compara o desnível obtido com o conhecido (Ec) e a tolerância t = n·√k. A caderneta, no menu de pausa, mostra cada lance.",
   "tutorial.passo6.nome": "6. Speedrun",
   "tutorial.passo6.texto": "No Speedrun o terreno desaba atrás de você. Colete piquetes (100 = 1 vida) e use os EPIs das caixas de equipamento no Difícil.",
-  "mapa.botaoBase": "Base de campo"
+  "mapa.botaoBase": "Base de campo",
+  "acao.item": "Usar item",
+  "opcoes.teclasDisputa": "Teclas da disputa (2 jogadores) ›",
+  "disputa.jogador": "Jogador {n}",
+  "disputa.teclas.titulo": "Teclas da disputa",
+  "disputa.teclas.subtitulo": "Cada jogador tem o seu conjunto (clique numa ação para trocar a tecla)",
+  "disputa.teclas.erroConflito": "Essa tecla já está em “{acao}” do {jogador}.",
+  "disputa.teclas.erroReservada": "Esc e Enter são reservadas à pausa.",
+  "disputa.teclas.restaurar": "Restaurar teclas da disputa",
+  "disputa.teclas.restaurado": "Teclas da disputa restauradas."
 }

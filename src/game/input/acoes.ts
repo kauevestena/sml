@@ -3,17 +3,20 @@
  * estado combinado e consome as "bordas" (apertos) a cada passo fixo, sem perder apertos curtos.
  */
 import type { Entrada } from '../../domain/fisica/controlador.ts';
-import type { Acao } from './mapeamento.ts';
+import { ACOES, type Acao } from './mapeamento.ts';
 
 export type Origem = 'teclado' | 'gamepad' | 'toque';
-export type OuvinteAperto = (acao: Acao, origem: Origem) => void;
+/** Ações do jogo + "item" (só usado na disputa, spec 009; no jogo solo nada o lê). */
+export type AcaoEntrada = Acao | 'item';
+export const ACOES_ENTRADA: readonly AcaoEntrada[] = [...ACOES, 'item'];
+export type OuvinteAperto = (acao: AcaoEntrada, origem: Origem) => void;
 
 export class ControladorEntrada {
-  private readonly ativas = new Map<Origem, Set<Acao>>();
-  private readonly pendentes = new Set<Acao>();
+  private readonly ativas = new Map<Origem, Set<AcaoEntrada>>();
+  private readonly pendentes = new Set<AcaoEntrada>();
   private readonly ouvintes = new Set<OuvinteAperto>();
 
-  definir(origem: Origem, acao: Acao, ativo: boolean): void {
+  definir(origem: Origem, acao: AcaoEntrada, ativo: boolean): void {
     let conjunto = this.ativas.get(origem);
     if (!conjunto) {
       conjunto = new Set();
@@ -36,13 +39,13 @@ export class ControladorEntrada {
     else this.ativas.clear();
   }
 
-  ativa(acao: Acao): boolean {
+  ativa(acao: AcaoEntrada): boolean {
     for (const conjunto of this.ativas.values()) if (conjunto.has(acao)) return true;
     return false;
   }
 
   /** Apertos desde a última chamada (para o próximo passo fixo). */
-  consumirApertos(): ReadonlySet<Acao> {
+  consumirApertos(): ReadonlySet<AcaoEntrada> {
     const copia = new Set(this.pendentes);
     this.pendentes.clear();
     return copia;
@@ -58,7 +61,7 @@ export class ControladorEntrada {
   }
 
   /** Converte para a entrada da física (domínio). */
-  paraFisica(apertos: ReadonlySet<Acao>): Entrada {
+  paraFisica(apertos: ReadonlySet<AcaoEntrada>): Entrada {
     const esquerda = this.ativa('esquerda');
     const direita = this.ativa('direita');
     return {
