@@ -10,8 +10,8 @@ import { CONTORNO, PALETA_ROMARIO as R } from './romario.ts';
 import { PALETA_TEIU as T } from './topografia.ts';
 
 /** Recorte da ilustração (viewBox): origem e tamanho. */
-const ORIGEM: readonly [number, number] = [4, 28];
-export const LARGURA_ILUSTRACAO = 596;
+const ORIGEM: readonly [number, number] = [-12, 28];
+export const LARGURA_ILUSTRACAO = 612;
 export const ALTURA_ILUSTRACAO = 520;
 
 const hex = (c: Cor): string => `#${c.toString(16).padStart(6, '0')}`;
@@ -293,7 +293,7 @@ function romario(d: Desenho): void {
     brilho: [170, 290, 60, 50],
     volume: [120, 250, 170, 150],
   });
-  d.linha('M 182 262 L 198 286 L 214 262', TINTA, 4);
+  d.linha('M 166 262 L 182 286 L 198 262', TINTA, 4);
   d.parte('M 138 378 L 268 382 L 268 398 L 138 394 Z', C.cinto, { traco: 4 });
   d.parte('M 164 378 L 188 379 L 188 397 L 164 396 Z', C.fivela, {
     sombras: [['M 170 383 L 182 383 L 182 392 L 170 392 Z', C.cinto]],
@@ -302,12 +302,13 @@ function romario(d: Desenho): void {
 
   // Braço da frente erguido, punho fechado (luva de raspa): comemoração.
   d.tubo(
-    'M 150 282 C 122 272, 102 254, 94 232 C 86 206, 76 178, 72 150',
+    'M 150 282 C 118 272, 90 254, 80 230 C 70 204, 60 178, 56 150',
     42,
     C.camisa,
     C.camisaSombra,
     [4, 2],
   );
+  d.bruto('<g transform="translate(-16 0)">');
   d.parte(
     'M 44 124 C 40 104, 50 86, 70 82 C 92 78, 108 90, 106 110 C 106 130, 94 144, 74 146 C 58 146, 48 138, 44 124 Z',
     C.luva,
@@ -327,8 +328,11 @@ function romario(d: Desenho): void {
     traco: 3.5,
   });
   d.linha('M 52 132 C 60 136, 72 138, 84 136', C.luvaSombra, 3);
+  d.bruto('</g>');
 
-  // Cabeça (3/4 para a esquerda): orelha, rosto, cabelo, nariz, olhos, bigode e boca aberta.
+  // Cabeça (3/4 para a esquerda): orelha, rosto, cabelo, nariz, olhos, bigode e boca aberta. Assentada nos ombros,
+  // sem pescoço, com a nuca sobre o meio do tronco.
+  d.bruto('<g transform="translate(-22 4)">');
   d.parte('M 222 190 C 238 182, 248 198, 242 214 C 238 226, 226 228, 220 220 Z', C.pele, {
     sombras: [['M 226 198 C 234 198, 238 208, 232 218 L 224 216 Z', C.peleSombra]],
   });
@@ -401,27 +405,86 @@ function romario(d: Desenho): void {
     { sombras: [['M 82 170 C 120 182, 240 182, 268 170 L 268 190 L 82 190 Z', C.capaceteSombra]] },
   );
   emblemaEm(d, 150, 124, 42);
+  d.bruto('</g>');
 }
 
 // ——————————————————————————————————————————————————————————— Lagartonho
 
+type Ponto = readonly [number, number];
+type Curva = readonly [Ponto, Ponto, Ponto, Ponto];
+
+/** Ponto, normal unitária e largura na fração `t` (0–1) de uma sequência de curvas cúbicas, afinando de w0 a w1. */
+function pontoDaCauda(
+  curvas: readonly Curva[],
+  w0: number,
+  w1: number,
+  t: number,
+): [number, number, number, number, number] {
+  const k = Math.min(curvas.length - 1, Math.floor(t * curvas.length));
+  const u = t * curvas.length - k;
+  const [p0, p1, p2, p3] = curvas[k]!;
+  const a = (1 - u) ** 3;
+  const b = 3 * (1 - u) ** 2 * u;
+  const c = 3 * (1 - u) * u ** 2;
+  const e = u ** 3;
+  const x = a * p0[0] + b * p1[0] + c * p2[0] + e * p3[0];
+  const y = a * p0[1] + b * p1[1] + c * p2[1] + e * p3[1];
+  const dx =
+    3 * (1 - u) ** 2 * (p1[0] - p0[0]) + 6 * (1 - u) * u * (p2[0] - p1[0]) + 3 * u ** 2 * (p3[0] - p2[0]);
+  const dy =
+    3 * (1 - u) ** 2 * (p1[1] - p0[1]) + 6 * (1 - u) * u * (p2[1] - p1[1]) + 3 * u ** 2 * (p3[1] - p2[1]);
+  const l = Math.hypot(dx, dy) || 1;
+  return [x, y, -dy / l, dx / l, w0 + (w1 - w0) * t];
+}
+
+/** Contorno de uma cauda que afina ao longo das curvas (polígono fino o bastante para parecer liso). */
+function caudaAfinada(
+  curvas: readonly Curva[],
+  w0: number,
+  w1: number,
+  deslocamento: Ponto = [0, 0],
+): string {
+  const n = 24 * curvas.length;
+  const lado1: string[] = [];
+  const lado2: string[] = [];
+  for (let i = 0; i <= n; i++) {
+    const [x, y, nx, ny, w] = pontoDaCauda(curvas, w0, w1, Math.min(i / n, 0.9999));
+    const f = (v: number) => v.toFixed(1);
+    lado1.push(`${f(x + (nx * w) / 2 + deslocamento[0])} ${f(y + (ny * w) / 2 + deslocamento[1])}`);
+    lado2.push(`${f(x - (nx * w) / 2 + deslocamento[0])} ${f(y - (ny * w) / 2 + deslocamento[1])}`);
+  }
+  return `M ${lado1.join(' L ')} L ${lado2.reverse().join(' L ')} Z`;
+}
+
 function lagartonho(d: Desenho): void {
-  // Cauda: sai das costas, passa por trás das pernas e enrola à frente, à direita.
-  d.tubo(
-    'M 330 420 C 322 480, 360 520, 440 526 C 510 530, 556 510, 568 474 C 576 446, 560 430, 546 436',
-    38,
-    C.teiu,
-    C.teiuSombra,
-    [3, 4],
-  );
-  for (const [x, y] of [
-    [345, 488],
-    [390, 520],
-    [452, 528],
-    [510, 520],
-    [556, 488],
-  ] as const)
-    for (let k = -1; k <= 1; k++) d.elipse(x + k * 2, y + k * 10, 3.4, 2.6, C.teiuFaixa);
+  // Cauda erguida: sai de trás do quadril, sobe pela direita e enrola a ponta no alto, sem tocar o chão.
+  const curvas: Curva[] = [
+    [
+      [440, 432],
+      [522, 448],
+      [592, 420],
+      [592, 350],
+    ],
+    [
+      [592, 350],
+      [592, 296],
+      [566, 264],
+      [540, 272],
+    ],
+    [
+      [540, 272],
+      [524, 278],
+      [526, 300],
+      [542, 300],
+    ],
+  ];
+  d.parte(caudaAfinada(curvas, 46, 7), C.teiuSombra, {
+    sombras: [[caudaAfinada(curvas, 46, 7, [-5, -6]), C.teiu]],
+  });
+  for (const t of [0.18, 0.32, 0.46, 0.6, 0.74]) {
+    const [x, y, nx, ny, w] = pontoDaCauda(curvas, 46, 7, t);
+    for (const k of [-0.28, 0, 0.28]) d.elipse(x + nx * w * k - 2, y + ny * w * k - 3, 3.2, 2.6, C.teiuFaixa);
+  }
 
   // Pernas fortes, dobradas, e pés de dedos longos com garras.
   d.tubo('M 360 456 L 364 500', 40, C.teiu, C.teiuSombra, [6, 0]);
@@ -598,7 +661,7 @@ export function ilustracaoAbertura(): string {
   d.bruto('</g><g transform="rotate(3 200 520)">');
   romario(d);
   // Traços de comemoração em volta do punho erguido.
-  for (const t of ['M 34 70 L 22 58', 'M 60 56 L 58 40', 'M 92 64 L 102 50', 'M 24 100 L 8 98'])
+  for (const t of ['M 18 70 L 6 58', 'M 44 56 L 42 40', 'M 76 64 L 86 50', 'M 8 100 L -8 98'])
     d.linha(t, '#ffffff', 5);
   d.bruto('</g>');
   return d.svg(LARGURA_ILUSTRACAO, ALTURA_ILUSTRACAO, ORIGEM);

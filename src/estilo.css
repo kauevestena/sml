@@ -1060,7 +1060,7 @@ body.com-toque .toque:not([hidden]) {
 
 .abertura-arte {
   align-self: end;
-  height: calc(var(--u) * 206);
+  height: calc(var(--u) * 200);
   width: auto;
   image-rendering: auto;
   pointer-events: none;
