@@ -42,8 +42,16 @@ test('Enter inicia a fase; Romário anda, corre e pula (US1)', async ({ page }) 
   // Espera o menu existir antes de apertar Enter (um jogador também só aperta depois de ver o menu).
   await expect(page.locator('.menu-item.ativo')).toBeVisible();
   await page.keyboard.press('Enter');
-  // Save Treinamento → lista de fases (spec 004) → primeira fase.
-  await expect(page.locator('.menu-mapa .menu-item.ativo')).toBeVisible();
+  // Save Treinamento → mapa-múndi (spec 006): Romário anda da base até a 1-1 e Enter entra na fase.
+  await expect(page.locator('.painel-no')).toBeVisible();
+  await page.keyboard.down('ArrowRight');
+  await page.waitForFunction(
+    () => (window as unknown as { __STR__: { mapa(): { no: string } } }).__STR__.mapa().no === '1-1',
+  );
+  await page.keyboard.up('ArrowRight');
+  await page.waitForFunction(
+    () => !(window as unknown as { __STR__: { mapa(): { andando: boolean } } }).__STR__.mapa().andando,
+  );
   await page.keyboard.press('Enter');
   await expect.poll(async () => (await jogador(page).catch(() => null))?.noChao).toBe(true);
   const inicio = await jogador(page);
